@@ -1,0 +1,14 @@
+# Fragmento para ~/.hermes/config.yaml (no incluye llaves: configúralas en Hermes).
+mcp_servers:
+  ventas:
+    url: "http://localhost:8080/mcp/"
+    tools:
+      include:
+        - buscar_servicios
+        - detalle_servicio
+        - cotizar
+        - registrar_lead
+        - actualizar_lead
+        - ver_disponibilidad
+        - agendar
+        - escalar_a_humano
