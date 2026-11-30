@@ -1,6 +1,7 @@
 from dobles import Sistema
 from fastapi.testclient import TestClient
 
+from gateway.agente_llm.enrutador import Enrutador
 from gateway.api import crear_app
 from gateway.conversacion.contexto import Contexto
 from gateway.conversacion.flujo import Flujo
@@ -12,7 +13,7 @@ def cliente(limitador: Limitador | None = None) -> TestClient:
     s = Sistema()
     app = crear_app(
         s.herramientas,
-        Flujo(Contexto(s.herramientas)),
+        Enrutador(Flujo(Contexto(s.herramientas))),
         EstadoSistema({"catalogo": ("grpc", "127.0.0.1:1")}, ""),
         ["http://localhost:8080"],
         limitador,
@@ -43,5 +44,5 @@ def test_estado_marca_caidos() -> None:
 
 def test_sirve_la_web() -> None:
     c = cliente()
-    assert "Habla con el asistente" in c.get("/").text
+    assert "Hablar con una asesora" in c.get("/").text
     assert c.get("/panel.html").status_code == 200

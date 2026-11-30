@@ -187,6 +187,9 @@ services:
       GATEWAY_KAFKA_BOOTSTRAP: kafka:9092
       GATEWAY_TOKEN_INTERNO: ${TOKEN_INTERNO:-cambia-este-token}
       GATEWAY_ORIGENES_PERMITIDOS: http://localhost:8080
+      GATEWAY_LLM_API_KEY: ${OPENROUTER_API_KEY:-}
+      GATEWAY_LLM_MODELO: ${OPENROUTER_MODELO:-openai/gpt-4o-mini}
+      GATEWAY_NOMBRE_ASESORA: ${NOMBRE_ASESORA:-Sofía}
     # Sin depends_on estrictos a propósito: el gateway arranca aunque falte un servicio
     # y degrada con elegancia (escenarios de caos).
     depends_on: [kafka-init]

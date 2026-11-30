@@ -31,6 +31,7 @@ class Sesion:
     paso: Paso = Paso.CONSENTIMIENTO
     datos: dict[str, Any] = field(default_factory=dict)
     opciones: dict[str, str] = field(default_factory=dict)  # etiqueta mostrada → valor
+    historial: list[dict[str, Any]] = field(default_factory=list)  # solo modo LLM
     ultimo_uso: float = field(default_factory=time.monotonic)
 
     @property

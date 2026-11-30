@@ -102,7 +102,9 @@ Abre `.env` (con `nano .env` o en VS Code) y ajusta:
 | `TOKEN_INTERNO` | Un valor aleatorio: genera uno con `openssl rand -hex 24` | Funciona, pero no es seguro para uso real |
 | `TELEGRAM_TOKEN` / `TELEGRAM_CHAT_ID` | Ver «Avisos por Telegram» abajo | Los avisos y PDF salen en los logs |
 | `SEGUIMIENTO_HORAS` | `48` en uso real; `0.02` (≈72 s) para mostrarlo en la demo | 48 h |
-| `OPENROUTER_*` | Solo si usarás Hermes con LLM | El chat web funciona igual (modo guiado) |
+| `OPENROUTER_API_KEY` | Tu clave de https://openrouter.ai/keys (con saldo) | El chat funciona en modo guiado por botones |
+| `OPENROUTER_MODELO` | `openai/gpt-4o-mini` (económico y bueno con herramientas) | Ese mismo |
+| `NOMBRE_ASESORA` | Nombre con el que se presenta la asesora del chat | Sofía |
 
 `.env` nunca se sube a GitHub (está en `.gitignore`).
 
@@ -111,7 +113,23 @@ Abre `.env` (con `nano .env` o en VS Code) y ajusta:
 1. En Telegram habla con **@BotFather** → `/newbot` → copia el token en `TELEGRAM_TOKEN`.
 2. Escríbele cualquier mensaje a tu bot nuevo.
 3. Abre en el navegador `https://api.telegram.org/bot<TU_TOKEN>/getUpdates` y copia el número
-   de `"chat":{"id": ...}` en `TELEGRAM_CHAT_ID`.
+   de `"chat":{"id": ...}` en `TELEGRAM_CHAT_ID` (solo el número, sin comillas ni espacios).
+4. Aplica los cambios y prueba:
+   ```bash
+   docker compose up -d       # recrea los contenedores que leen .env
+   make probar-telegram       # revisa token y chat y envía un mensaje de prueba
+   ```
+   ✅ Imprime `✓ Mensaje de prueba enviado` y te llega el mensaje. Si falla, dice la causa exacta
+   (token inválido, chat_id incorrecto, no le has escrito al bot, sin internet…). El panel
+   (http://localhost:8080/panel.html) también muestra el estado en «Avisos al ingeniero».
+
+### Conversación natural con LLM (recomendado)
+
+Con `OPENROUTER_API_KEY` en `.env` y `docker compose up -d`, el chat conversa con lenguaje
+natural. El LLM solo conversa: precios, horarios y registro salen de las herramientas (motor de
+reglas, agenda, CRM). Si el LLM falla o se queda sin saldo, esa conversación sigue sola en modo
+guiado. ✅ El panel muestra «Chat del sitio: Conversación natural con LLM» y
+http://localhost:8080/health responde `"chat":"llm"`.
 
 ## 4. Levantar el sistema
 
@@ -212,7 +230,8 @@ docker compose down -v     # detiene y BORRA los datos (empezar de cero)
 | `make: command not found` | Falta make | `sudo apt install make` (Linux/WSL) o `xcode-select --install` (macOS) |
 | `uv: command not found` | Falta cargar el PATH | `source ~/.bashrc` (o `~/.zshrc`) o abre otra terminal |
 | El panel sigue en rojo tras restaurar | Reconexión gRPC con espera | Espera 15–20 s y recarga |
-| No llegan mensajes a Telegram | Token o chat_id mal, o no le escribiste al bot | Revisa `.env`, escribe al bot y `docker compose up -d notificaciones` |
+| No llegan mensajes a Telegram | Token o chat_id mal, no le escribiste al bot, o sin internet en Docker | `make probar-telegram` te dice la causa; corrige `.env` y `docker compose up -d` |
+| El chat sigue con botones aunque puse la clave | El gateway no se recreó, o la clave no tiene saldo | `docker compose up -d`; mira `docker compose logs gateway \| grep LLM` |
 | Cambié `.env` y no se nota | Los contenedores leen `.env` al crearse | `docker compose up -d` (los recrea con los valores nuevos) |
 
 Para ver qué pasa en un servicio concreto: `docker compose logs -f gateway` (o `cotizador`,

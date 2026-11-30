@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from comun.http_util import instalar_correlacion
-from gateway.conversacion.flujo import Flujo
+from gateway.agente_llm.enrutador import Enrutador
 from gateway.conversacion.sesion import AlmacenSesiones
 from gateway.estado_sistema import EstadoSistema
 from gateway.herramientas import Herramientas
@@ -34,7 +34,7 @@ class RespuestaChat(BaseModel):
 
 def crear_app(
     herramientas: Herramientas,
-    flujo: Flujo,
+    chat: Enrutador,
     estado: EstadoSistema,
     origenes: list[str],
     limitador: Limitador | None = None,
@@ -57,13 +57,13 @@ def crear_app(
 
     @app.get("/health")
     def salud() -> dict[str, str]:
-        return {"estado": "ok"}
+        return {"estado": "ok", "chat": chat.modo}
 
     @app.post("/api/chat")
-    def chat(mensaje: MensajeChat) -> RespuestaChat:
+    def conversar(mensaje: MensajeChat) -> RespuestaChat:
         sesion = sesiones.obtener_o_crear(mensaje.sesion_id)
         limitador.verificar(sesion.id)
-        respuesta = flujo.responder(sesion, mensaje.texto)
+        respuesta = chat.responder(sesion, mensaje.texto)
         return RespuestaChat(
             sesion_id=sesion.id, mensajes=respuesta.mensajes, opciones=respuesta.opciones
         )

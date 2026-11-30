@@ -10,6 +10,10 @@ class Canal(Protocol):
 
     def enviar_documento(self, nombre: str, contenido: bytes, leyenda: str) -> None: ...
 
+    def verificar(self) -> str:
+        """«ok …» si el canal puede entregar; si no, la causa en lenguaje claro."""
+        ...
+
 
 class RegistroIdempotencia(Protocol):
     def ya_procesado(self, evento_id: str) -> bool: ...
