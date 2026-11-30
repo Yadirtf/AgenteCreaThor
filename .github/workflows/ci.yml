@@ -48,7 +48,7 @@ jobs:
           --junitxml=reporte-pruebas.xml
       - name: Subir reportes (se borran en 1 día para no llenar el almacenamiento)
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: reportes-pruebas
           path: |
@@ -71,7 +71,7 @@ jobs:
         run: uv run pytest -m integracion --junitxml=reporte-integracion.xml -p no:warnings
       - name: Subir reporte (se borra en 1 día)
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: reporte-integracion
           path: reporte-integracion.xml
