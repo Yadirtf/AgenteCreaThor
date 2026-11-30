@@ -1,0 +1,37 @@
+# Catálogo inicial. Editable por el ingeniero; se carga en PostgreSQL al iniciar si la tabla está vacía.
+servicios:
+  - id: hotelos
+    nombre: HotelOS
+    descripcion: Software de gestión hotelera con reservas, habitaciones, check-in y reportes.
+    categoria: software
+    precio_base_cop: 3500000
+    semanas_estimadas: 6
+    casos_de_uso: [hotel, hostal, glamping, reservas, alojamiento, hotelería]
+  - id: tiquetera-qr
+    nombre: Tiquetera QR
+    descripcion: App de tiqueteras y pases con código QR para restaurantes, gimnasios y eventos.
+    categoria: apps
+    precio_base_cop: 2500000
+    semanas_estimadas: 4
+    casos_de_uso: [restaurante, gimnasio, eventos, almuerzos, fidelización]
+  - id: landing-ia
+    nombre: Landing page con IA
+    descripcion: Página web de ventas con textos e imágenes generados con IA y formulario de contacto.
+    categoria: web
+    precio_base_cop: 1200000
+    semanas_estimadas: 2
+    casos_de_uso: [emprendedor, tienda, marca personal, negocio local, página web]
+  - id: app-android
+    nombre: App Android
+    descripcion: Aplicación nativa Android publicada en Play Store.
+    categoria: apps
+    precio_base_cop: 4000000
+    semanas_estimadas: 8
+    casos_de_uso: [domicilios, clientes, celular, móvil, play store]
+  - id: desarrollo-medida
+    nombre: Desarrollo a medida
+    descripcion: Sistema web o de escritorio diseñado para un proceso específico del negocio.
+    categoria: software
+    precio_base_cop: 5000000
+    semanas_estimadas: 10
+    casos_de_uso: [inventario, facturación, procesos, empresa, automatización]

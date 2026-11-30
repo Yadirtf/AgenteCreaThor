@@ -1,0 +1,122 @@
+# Base de conocimiento del cotizador (Sistemas Expertos).
+# Cada regla: SI todas sus condiciones se cumplen ENTONCES modifica hechos.
+# Hechos de entrada: servicio_id, categoria, usuarios, pagos, integraciones, urgencia,
+#                    sedes, idiomas, diseno_personalizado, mantenimiento.
+# Hechos derivados:  recargo_pct, margen_extra_pct, semanas_extra, complejidad, advertencias.
+# Editable sin tocar código; el esquema se valida al iniciar el servicio.
+version: 1
+reglas:
+  - id: P01
+    explicacion: "+20 % por integración con pasarela de pagos"
+    prioridad: 50
+    si:
+      - {hecho: pagos, op: "==", valor: true}
+    entonces:
+      - {hecho: recargo_pct, tipo: sumar, valor: 20}
+      - {hecho: semanas_extra, tipo: sumar, valor: 1}
+
+  - id: P02
+    explicacion: "+15 % por 100 a 499 usuarios (más carga y pruebas)"
+    prioridad: 50
+    si:
+      - {hecho: usuarios, op: ">=", valor: 100}
+      - {hecho: usuarios, op: "<", valor: 500}
+    entonces:
+      - {hecho: recargo_pct, tipo: sumar, valor: 15}
+
+  - id: P03
+    explicacion: "+35 % por 500 o más usuarios (arquitectura para escalar)"
+    prioridad: 50
+    si:
+      - {hecho: usuarios, op: ">=", valor: 500}
+    entonces:
+      - {hecho: recargo_pct, tipo: sumar, valor: 35}
+      - {hecho: semanas_extra, tipo: sumar, valor: 2}
+
+  - id: P04
+    explicacion: "+10 % por integración con 1 o 2 sistemas externos"
+    prioridad: 50
+    si:
+      - {hecho: integraciones, op: ">=", valor: 1}
+      - {hecho: integraciones, op: "<", valor: 3}
+    entonces:
+      - {hecho: recargo_pct, tipo: sumar, valor: 10}
+
+  - id: P05
+    explicacion: "+25 % por integración con 3 o más sistemas externos"
+    prioridad: 50
+    si:
+      - {hecho: integraciones, op: ">=", valor: 3}
+    entonces:
+      - {hecho: recargo_pct, tipo: sumar, valor: 25}
+      - {hecho: semanas_extra, tipo: sumar, valor: 2}
+
+  - id: P06
+    explicacion: "+20 % por soporte para varias sedes"
+    prioridad: 50
+    si:
+      - {hecho: sedes, op: ">=", valor: 2}
+    entonces:
+      - {hecho: recargo_pct, tipo: sumar, valor: 20}
+
+  - id: P07
+    explicacion: "+10 % por contenido en 2 o más idiomas"
+    prioridad: 50
+    si:
+      - {hecho: idiomas, op: ">=", valor: 2}
+    entonces:
+      - {hecho: recargo_pct, tipo: sumar, valor: 10}
+
+  - id: P08
+    explicacion: "+15 % por diseño visual personalizado"
+    prioridad: 50
+    si:
+      - {hecho: diseno_personalizado, op: "==", valor: true}
+    entonces:
+      - {hecho: recargo_pct, tipo: sumar, valor: 15}
+
+  - id: P09
+    explicacion: "+10 % por plan de mantenimiento de 3 meses incluido"
+    prioridad: 50
+    si:
+      - {hecho: mantenimiento, op: "==", valor: true}
+    entonces:
+      - {hecho: recargo_pct, tipo: sumar, valor: 10}
+
+  - id: P10
+    explicacion: "+25 % por entrega urgente (se prioriza sobre otros proyectos)"
+    prioridad: 40
+    si:
+      - {hecho: urgencia, op: "==", valor: alta}
+    entonces:
+      - {hecho: recargo_pct, tipo: sumar, valor: 25}
+      - {hecho: advertencias, tipo: agregar, valor: "La entrega urgente depende de la agenda del ingeniero"}
+
+  # Reglas de segundo nivel: se activan con hechos derivados por las anteriores
+  # (encadenamiento hacia adelante). Menor prioridad = se evalúan al final.
+  - id: P20
+    explicacion: "Proyecto de complejidad alta: los recargos suman 50 % o más"
+    prioridad: 10
+    si:
+      - {hecho: recargo_pct, op: ">=", valor: 50}
+    entonces:
+      - {hecho: complejidad, tipo: asignar, valor: alta}
+
+  - id: P21
+    explicacion: "Complejidad alta: rango más amplio (+15 %) y 2 semanas de holgura"
+    prioridad: 5
+    si:
+      - {hecho: complejidad, op: "==", valor: alta}
+    entonces:
+      - {hecho: margen_extra_pct, tipo: sumar, valor: 15}
+      - {hecho: semanas_extra, tipo: sumar, valor: 2}
+      - {hecho: advertencias, tipo: agregar, valor: "Proyecto complejo: se recomienda reunión técnica antes de confirmar"}
+
+  - id: P22
+    explicacion: "Urgencia con complejidad alta: requiere validación humana"
+    prioridad: 4
+    si:
+      - {hecho: complejidad, op: "==", valor: alta}
+      - {hecho: urgencia, op: "==", valor: alta}
+    entonces:
+      - {hecho: requiere_revision_humana, tipo: asignar, valor: true}

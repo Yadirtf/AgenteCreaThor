@@ -1,0 +1,24 @@
+[project]
+name = "crm"
+version = "0.1.0"
+description = "ms-crm: leads, embudo y calificación por reglas (REST + eventos)"
+requires-python = ">=3.12"
+dependencies = [
+  "comun",
+  "motor-inferencia",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "psycopg[binary,pool]>=3.2",
+  "pydantic-settings>=2.6",
+]
+
+[tool.uv.sources]
+comun = { workspace = true }
+motor-inferencia = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/crm"]

@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package contratos.v1;
+
+// Cotizador: motor de reglas (sistema experto) que calcula un precio orientativo.
+service CotizadorService {
+  rpc Cotizar (CotizarRequest) returns (Cotizacion);
+}
+
+message CotizarRequest {
+  string servicio_id = 1;
+  string lead_id = 2;
+  map<string, string> requisitos = 3;  // {"usuarios":"50","pagos":"si"}
+}
+
+message Cotizacion {
+  string id = 1;
+  int64  precio_min_cop = 2;
+  int64  precio_max_cop = 3;
+  repeated string reglas_aplicadas = 4;  // módulo de explicación
+  bool   catalogo_en_cache = 5;          // true si se usó el respaldo
+  int32  semanas_estimadas = 6;
+  string servicio_nombre = 7;
+}
