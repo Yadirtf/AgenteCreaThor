@@ -482,8 +482,9 @@ vencimiento (timestamp Unix). Cada 30 s revisa los vencidos; agendar una cita lo
 2 recordatorios.
 
 **¿El PDF de la cotización está en hora de Colombia?**
-No: el PDF imprime la fecha en UTC (lo dice en el mismo PDF). Es una mejora pendiente pasarlo a hora
-local. (Mejor reconocerlo si lo preguntan.)
+Sí. Los avisos y el PDF convierten la fecha a hora de Colombia con `notificaciones/fechas.py`
+(«30 de noviembre de 2026, 5:48 p. m. (hora de Colombia)»). Si la imagen no trae la base de zonas,
+usa UTC−5 fijo, que es correcto porque Colombia no tiene horario de verano.
 
 ### Fallos, escalado y despliegue (responde Integrante C)
 

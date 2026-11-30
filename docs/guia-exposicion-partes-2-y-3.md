@@ -469,7 +469,7 @@ entrega urgente.»
 | ¿Y si el cliente está en otro país? | Ve los horarios marcados «hora de Colombia». La cita es un instante absoluto; mostrarla en su zona sería solo presentación. |
 | ¿Qué pasa si dos personas eligen la misma hora? | El índice único de PostgreSQL acepta solo una; la otra recibe 409 y elige otra. Funciona con varias réplicas. |
 | ¿Cómo se cambia el horario o la zona? | `HORAS_POR_DIA` en `disponibilidad.py` y `ZONA` en `dominio.py`. Mejora: variables de entorno. |
-| ¿El PDF de la cotización muestra hora de Colombia? | No, muestra UTC (y lo indica). Es una mejora pendiente. **Mejor reconocerlo.** |
+| ¿El PDF de la cotización muestra hora de Colombia? | Sí: avisos y PDF convierten a hora de Colombia (`notificaciones/fechas.py`); si faltara la base de zonas, usan UTC−5 fijo. |
 | ¿Y si la agenda está caída? | El agente pide el horario preferido y escala al ingeniero (degradación elegante). |
 
 ---
@@ -500,4 +500,4 @@ entrega urgente.»
 - API exige fecha con zona; respuesta en ISO 8601 `-05:00`; base en **`TIMESTAMPTZ`**.
 - Doble reserva: **índice único parcial** → 409 → «elige otro horario».
 - Eventos y logs en UTC; recordatorio 48 h con timestamp Unix en Redis.
-- Debilidad honesta: el PDF muestra la hora en UTC.
+- Avisos y PDF también en hora de Colombia (`notificaciones/fechas.py`).
