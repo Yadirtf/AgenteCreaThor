@@ -1,0 +1,42 @@
+# Raíz del monorepo: workspace de uv. No es un paquete en sí; agrupa
+# librerías compartidas (libs/*) y microservicios (services/*).
+[tool.uv.workspace]
+members = ["libs/*"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=5.0",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "types-PyYAML>=6.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F: errores básicos · I: orden de imports · B: bugs comunes · UP: sintaxis moderna
+# S: seguridad (bandit) · SIM: simplificaciones · N: nombres · RUF: reglas de ruff
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "N", "RUF"]
+# RUF001-003: el código está en español (tildes). N818: errores con nombres en español.
+ignore = ["RUF001", "RUF002", "RUF003", "N818"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["motor_inferencia", "catalogo", "cotizador", "crm", "agenda", "notificaciones", "comun"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]  # assert es válido en pruebas
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["motor_inferencia"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+testpaths = ["libs", "services"]
+markers = [
+  "integracion: pruebas que necesitan Docker (testcontainers)",
+]

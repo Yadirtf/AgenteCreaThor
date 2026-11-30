@@ -1,0 +1,3 @@
+[run]
+source = libs, services
+omit = */tests/*

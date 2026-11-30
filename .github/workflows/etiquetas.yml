@@ -1,0 +1,25 @@
+name: Sincronizar etiquetas
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/etiquetas.txt, .github/workflows/etiquetas.yml]
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Crear o actualizar etiquetas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          grep -v '^#' .github/etiquetas.txt | while IFS='|' read -r nombre color descripcion; do
+            [ -z "$nombre" ] && continue
+            gh label create "$nombre" --color "$color" --description "$descripcion" --force
+          done

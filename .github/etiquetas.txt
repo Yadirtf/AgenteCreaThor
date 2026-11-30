@@ -1,0 +1,17 @@
+# nombre|color|descripción
+epica|5319e7|Agrupa issues de una fase
+infra|0e8a16|Infraestructura, Docker, CI
+docs|0075ca|Documentación, ADRs, README
+pruebas|fbca04|Pruebas automatizadas
+seguridad|b60205|Seguridad y secretos
+ux|d4c5f9|Experiencia de usuario
+agente|1d76db|Agente Hermes y gateway MCP
+sistemas-distribuidos|c2e0c6|Materia: Sistemas Distribuidos
+sistemas-expertos|f9d0c4|Materia: Sistemas Expertos
+ms-catalogo|bfdadc|Microservicio de catálogo
+ms-cotizador|bfdadc|Microservicio cotizador
+ms-crm|bfdadc|Microservicio CRM
+ms-agenda|bfdadc|Microservicio de agenda
+ms-notificaciones|bfdadc|Microservicio de notificaciones
+gateway|bfdadc|Gateway MCP y backend web
+web|bfdadc|Landing y widget de chat
