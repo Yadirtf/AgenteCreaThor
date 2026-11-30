@@ -70,7 +70,7 @@ export async function conectar({ carpetaDatos, nivelLog, atencion, pagina, log =
 
 async function atender(sock, m, atencion, log) {
   const jid = m.key.remoteJid;
-  const telefono = telefonoDe(jid, m.key.remoteJidAlt, m.key.senderPn);
+  const telefono = await resolverTelefono(sock, m);
   const respuestas = await atencion.responder({ contacto: jid, telefono, texto: textoDe(m) });
   if (!respuestas.length) return;
   await sock.readMessages([m.key]).catch(() => {});
@@ -81,4 +81,16 @@ async function atender(sock, m, atencion, log) {
   }
   await sock.sendPresenceUpdate("paused", jid).catch(() => {});
   log.info(`respondido a ${telefono || jid} (${respuestas.length} mensajes)`);
+}
+
+/** WhatsApp puede ocultar el número (JID «…@lid»): se busca el número real en el mapeo LID→PN. */
+async function resolverTelefono(sock, m) {
+  const directo = telefonoDe(m.key.remoteJid, m.key.remoteJidAlt, m.key.senderPn);
+  if (directo || !m.key.remoteJid?.endsWith("@lid")) return directo;
+  try {
+    const pn = await sock.signalRepository?.lidMapping?.getPNForLID(m.key.remoteJid);
+    return telefonoDe(pn);
+  } catch {
+    return "";
+  }
 }
