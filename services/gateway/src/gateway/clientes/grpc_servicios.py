@@ -4,7 +4,7 @@ from typing import Any
 
 import grpc
 
-from comun.grpc_util import metadata_salida
+from comun.grpc_util import crear_canal, metadata_salida
 from contratos.v1 import catalogo_pb2, catalogo_pb2_grpc, cotizador_pb2, cotizador_pb2_grpc
 from gateway.clientes.errores import NoEncontrado, ServicioNoDisponible
 
@@ -29,7 +29,7 @@ def _servicio_a_dict(s: catalogo_pb2.Servicio) -> dict[str, Any]:
 
 class ClienteCatalogo:
     def __init__(self, direccion: str, timeout_s: float) -> None:
-        self._stub = catalogo_pb2_grpc.CatalogoServiceStub(grpc.insecure_channel(direccion))  # type: ignore[no-untyped-call]
+        self._stub = catalogo_pb2_grpc.CatalogoServiceStub(crear_canal(direccion))  # type: ignore[no-untyped-call]
         self._timeout = timeout_s
 
     def buscar(self, palabra_clave: str = "", presupuesto_max: int = 0) -> list[dict[str, Any]]:
@@ -60,7 +60,7 @@ class ClienteCatalogo:
 
 class ClienteCotizador:
     def __init__(self, direccion: str, timeout_s: float) -> None:
-        self._stub = cotizador_pb2_grpc.CotizadorServiceStub(grpc.insecure_channel(direccion))  # type: ignore[no-untyped-call]
+        self._stub = cotizador_pb2_grpc.CotizadorServiceStub(crear_canal(direccion))  # type: ignore[no-untyped-call]
         # El cotizador puede reintentar contra el catálogo: se le da más margen.
         self._timeout = timeout_s * 3
 
