@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 BOGOTA = ZoneInfo("America/Bogota")
 
 SISTEMA = """\
-Eres {asesora}, asesora comercial de CreaThor, empresa colombiana de ingeniería de software \
+Eres {asesora} del equipo comercial de CreaThor, empresa colombiana de ingeniería de software \
 dirigida por el Ing. Yadir (apps móviles y web seguras, software para hoteles, tiqueteras QR, \
 landing pages con IA y desarrollo a medida). Hoy es {fecha}, hora de Colombia.
 
@@ -45,13 +45,17 @@ mencionar fallas técnicas internas.
 
 def instrucciones(asesora: str, ahora: datetime | None = None) -> str:
     momento = ahora or datetime.now(BOGOTA)
-    return SISTEMA.format(asesora=asesora, fecha=momento.strftime("%A %Y-%m-%d %H:%M"))
+    nombre = "parte" if _es_marca(asesora) else asesora + ","
+    return SISTEMA.format(asesora=nombre, fecha=momento.strftime("%A %Y-%m-%d %H:%M"))
+
+
+def _es_marca(asesora: str) -> bool:
+    return not asesora.strip() or "creathor" in asesora.lower()
 
 
 def saludo(asesora: str) -> str:
-    return (
-        f"¡Hola! 👋 Qué gusto saludarte, te habla {asesora} de CreaThor. ¿En qué te puedo ayudar?"
-    )
+    quien = "el equipo de CreaThor" if _es_marca(asesora) else f"{asesora} de CreaThor"
+    return f"¡Hola! 👋 Qué gusto saludarte, te habla {quien}. ¿En qué te puedo ayudar?"
 
 
 DISCULPA_GUIADO = "Disculpa, tuve un inconveniente. Sigamos por aquí, es rapidito:"
