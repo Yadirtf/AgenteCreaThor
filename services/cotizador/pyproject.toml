@@ -9,7 +9,7 @@ dependencies = [
   "motor-inferencia",
   "grpcio>=1.85",
   "grpcio-health-checking>=1.85",
-  "psycopg[binary]>=3.2",
+  "psycopg[binary]>=3.3.9",
   "pydantic-settings>=2.6",
   "pybreaker>=1.2",
   "redis>=5.2",

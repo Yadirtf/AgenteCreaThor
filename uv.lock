@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -179,7 +179,7 @@ requires-dist = [
     { name = "contratos", editable = "libs/contratos" },
     { name = "grpcio", specifier = ">=1.85" },
     { name = "grpcio-health-checking", specifier = ">=1.85" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
     { name = "pydantic-settings", specifier = ">=2.6" },
     { name = "pyyaml", specifier = ">=6.0.2" },
 ]
@@ -531,7 +531,7 @@ requires-dist = [
     { name = "grpcio", specifier = ">=1.85" },
     { name = "grpcio-health-checking", specifier = ">=1.85" },
     { name = "motor-inferencia", editable = "libs/motor_inferencia" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
     { name = "pybreaker", specifier = ">=1.2" },
     { name = "pydantic-settings", specifier = ">=2.6" },
     { name = "redis", specifier = ">=5.2" },
