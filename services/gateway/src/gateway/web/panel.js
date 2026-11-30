@@ -37,6 +37,13 @@
       } else {
         kafka.replaceChildren(fila(["Kafka no disponible", "-", "-"]));
       }
+      document.getElementById("modo-chat").textContent = datos.chat === "llm"
+        ? "Conversación natural con LLM (OpenRouter)"
+        : "Modo guiado por reglas (sin OPENROUTER_API_KEY)";
+      const a = datos.avisos || {};
+      document.getElementById("avisos").textContent = a.canal
+        ? `${a.canal} · ${a.diagnostico || ""}`
+        : "notificaciones no responde";
       actualizado.textContent = `Actualizado: ${new Date().toLocaleTimeString("es-CO")}`;
     } catch (_) {
       actualizado.textContent = "El gateway no responde.";

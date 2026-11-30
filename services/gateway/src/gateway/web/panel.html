@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Panel de estado · VendeBot</title>
+  <title>Panel de estado · CreaThor</title>
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -14,6 +14,13 @@
     </header>
     <p class="sutil">Se actualiza cada 2 segundos. Verde: responde a su healthcheck. Rojo: caído.</p>
     <section class="estado" id="servicios" aria-live="polite"></section>
+    <h2>Conversación y avisos</h2>
+    <table>
+      <tbody>
+        <tr><th scope="row">Chat del sitio</th><td id="modo-chat">-</td></tr>
+        <tr><th scope="row">Avisos al ingeniero</th><td id="avisos">-</td></tr>
+      </tbody>
+    </table>
     <h2>Kafka · retraso de consumidores (lag)</h2>
     <p class="sutil">Mensajes en <code>ventas.eventos</code> que cada grupo aún no ha procesado.</p>
     <table>

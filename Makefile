@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := ayuda
-.PHONY: ayuda instalar lint formato tipos test cobertura proto up down pull logs estado escalar cliente simular integracion
+.PHONY: ayuda instalar lint formato tipos test cobertura proto up down pull logs estado escalar cliente simular integracion probar-telegram
 
 ayuda: ## Muestra los comandos disponibles
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -45,6 +45,9 @@ logs: ## Sigue los logs de los microservicios
 
 estado: ## Estado y salud de cada contenedor
 	docker compose ps
+
+probar-telegram: ## Verifica TELEGRAM_TOKEN/CHAT_ID y envía un mensaje de prueba
+	docker compose exec notificaciones python -m notificaciones.probar_telegram
 
 escalar: ## Dos instancias de notificaciones en el mismo grupo (rebalanceo)
 	docker compose up -d --no-recreate --scale notificaciones=2

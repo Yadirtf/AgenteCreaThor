@@ -13,5 +13,6 @@ Sirve como guion para la sustentación («¿por qué eligieron X y no Y?»).
 | [0006](0006-monorepo-uv-y-ci.md) | Monorepo con uv workspace y CI con artefactos de 1 día | Aceptada |
 | [0007](0007-gateway-conversacion-guiada-y-mcp.md) | Gateway con conversación guiada y herramientas MCP | Aceptada |
 | [0008](0008-resiliencia.md) | Deadline, reintentos, circuit breaker, caché y DLQ | Aceptada |
+| [0009](0009-llm-en-el-chat-web.md) | LLM en el chat web con herramientas y respaldo guiado | Aceptada |
 
 Plantilla: copia [`0000-plantilla.md`](0000-plantilla.md).

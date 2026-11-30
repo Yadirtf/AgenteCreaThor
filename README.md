@@ -85,7 +85,7 @@ El LLM conversa; **el motor de reglas decide** ([ADR 0004](docs/adr/0004-motor-d
 | Resolución de conflictos | Prioridad + orden y refracción: [`agenda.py`](libs/motor_inferencia/src/motor_inferencia/agenda.py) |
 | Módulo de explicación | [`explicacion.py`](libs/motor_inferencia/src/motor_inferencia/explicacion.py): «P01: +20 % por pasarela de pagos» |
 | Adquisición de conocimiento | YAML editable validado con esquema estricto: [`esquema.py`](libs/motor_inferencia/src/motor_inferencia/esquema.py) |
-| Interfaz | Chat web guiado y Hermes con LLM por WhatsApp ([`hermes/`](hermes/README.md)) |
+| Interfaz | Chat web con LLM (respaldo guiado sin LLM, [ADR 0009](docs/adr/0009-llm-en-el-chat-web.md)) y Hermes por WhatsApp ([`hermes/`](hermes/README.md)) |
 
 Ejemplo de encadenamiento: P01 (+20 % pagos) y P02 (+15 % usuarios) y P10 (+25 % urgencia)
 suman 60 % → **P20** deduce *complejidad alta* → **P21** amplía el rango y **P22** pide revisión

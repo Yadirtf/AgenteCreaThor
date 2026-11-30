@@ -2,7 +2,12 @@
 
 from gateway.conversacion import textos as t
 from gateway.conversacion.contexto import Contexto
-from gateway.conversacion.interpretacion import es_si, formatear_cop, palabras_clave
+from gateway.conversacion.interpretacion import (
+    es_si,
+    extraer_nombre,
+    formatear_cop,
+    palabras_clave,
+)
 from gateway.conversacion.opciones import elegida, ofrecer
 from gateway.conversacion.respuesta import Respuesta
 from gateway.conversacion.sesion import Paso, Sesion
@@ -28,7 +33,7 @@ def consentimiento(ctx: Contexto, sesion: Sesion, texto: str) -> Respuesta:
 
 
 def nombre(ctx: Contexto, sesion: Sesion, texto: str) -> Respuesta:
-    sesion.datos["nombre"] = texto.strip()[:120] or "amigo"
+    sesion.datos["nombre"] = extraer_nombre(texto) or "amigo"
     sesion.paso = Paso.NECESIDAD
     return Respuesta().decir(t.PEDIR_NECESIDAD.format(nombre=sesion.datos["nombre"]))
 

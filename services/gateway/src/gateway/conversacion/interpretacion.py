@@ -1,5 +1,6 @@
 """Interpretación de lo que escribe el cliente (reglas simples, sin LLM)."""
 
+import re
 import unicodedata
 
 PALABRAS_HUMANO = ("humano", "persona", "asesor", "yadir", "ingeniero", "hablar con alguien")
@@ -32,3 +33,18 @@ def palabras_clave(texto: str) -> list[str]:
 
 def formatear_cop(valor: int) -> str:
     return f"${valor:,}".replace(",", ".")
+
+
+_PRESENTACION = re.compile(
+    r"^(?:(?:hola|buenas tardes|buenas noches|buenos d[ií]as|buenas|hey|qu[eé] tal)[\s,.!¡]*)*"
+    r"(?:(?:me llamo|mi nombre es|yo soy|soy)\s+)?",
+    re.IGNORECASE,
+)
+
+
+def extraer_nombre(texto: str) -> str:
+    """«Hola, me llamo Adrian» → «Adrian». Si no queda nada útil, devuelve el texto."""
+    limpio = texto.strip().strip(".!¡¿?")
+    resto = limpio[_PRESENTACION.match(limpio).end() :]  # type: ignore[union-attr]
+    nombre = (resto.strip(" ,.!").split(",")[0].strip() or limpio)[:120]
+    return nombre.title() if nombre.islower() else nombre

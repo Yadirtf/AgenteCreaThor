@@ -19,6 +19,9 @@ class CanalFalso:
             raise ConnectionError("telegram caído")
         self.enviados.append(texto)
 
+    def verificar(self) -> str:
+        return "ok"
+
     def enviar_documento(self, nombre: str, contenido: bytes, leyenda: str) -> None:
         if self.falla:
             raise ConnectionError("telegram caído")

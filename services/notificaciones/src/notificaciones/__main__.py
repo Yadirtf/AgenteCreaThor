@@ -1,5 +1,6 @@
 """Consumidor: python -m notificaciones (escalable: --scale notificaciones=2)."""
 
+import logging
 from pathlib import Path
 
 from comun import logs
@@ -13,6 +14,8 @@ from notificaciones.config import Config
 from notificaciones.procesador import Procesador
 from notificaciones.puertos import AgendaSeguimientos, Canal, RegistroIdempotencia
 from notificaciones.seguimiento import Seguidor
+
+log = logging.getLogger("notificaciones")
 
 
 def _canal(config: Config) -> Canal:
@@ -34,6 +37,12 @@ def main() -> None:
     logs.configurar("ms-notificaciones", config.nivel_log)
     salud.iniciar(config.puerto_salud)
     canal = _canal(config)
+    diagnostico = canal.verificar()
+    salud.informar(canal=canal.nombre, diagnostico=diagnostico)
+    if canal.nombre == "telegram" and not diagnostico.startswith("ok"):
+        log.error("TELEGRAM NO ESTÁ LISTO: %s", diagnostico)
+    else:
+        log.info("canal de avisos: %s · %s", canal.nombre, diagnostico)
     seguidor = Seguidor(_seguimientos(config), canal, espera_s=config.seguimiento_horas * 3600)
     seguidor.iniciar()
     procesador = Procesador(
