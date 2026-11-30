@@ -119,3 +119,12 @@ def test_herramienta_desconocida_no_rompe() -> None:
     modelo = ModeloGuionizado(llamada("borrar_todo"), texto("¿En qué te ayudo?"))
     chat, _ = armar(modelo)
     assert chat.responder(Sesion(), "hola").mensajes == ["¿En qué te ayudo?"]
+
+
+def test_saludo_con_nombre_de_marca_no_se_repite() -> None:
+    from gateway.agente_llm.prompt import instrucciones, saludo
+
+    assert "te habla el equipo de CreaThor." in saludo("CreaThor")
+    assert "te habla Sofía de CreaThor." in saludo("Sofía")
+    assert instrucciones("CreaThor").startswith("Eres parte del equipo comercial de CreaThor")
+    assert instrucciones("Sofía").startswith("Eres Sofía, del equipo comercial de CreaThor")
