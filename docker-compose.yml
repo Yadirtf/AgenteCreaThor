@@ -169,5 +169,28 @@ services:
       interval: 5s
       retries: 10
 
+  # ---------- Entrada: web, chat, panel y MCP para Hermes ----------
+  gateway:
+    <<: *python
+    build: {context: ., dockerfile: docker/python.Dockerfile, args: {SERVICIO: gateway}}
+    command: ["python", "-m", "gateway"]
+    ports: ["8080:8080"]
+    environment:
+      GATEWAY_CATALOGO_ADDR: catalogo:50051
+      GATEWAY_COTIZADOR_ADDR: cotizador:50052
+      GATEWAY_CRM_URL: http://crm:8001
+      GATEWAY_AGENDA_URL: http://agenda:8002
+      GATEWAY_NOTIFICACIONES_URL: http://notificaciones:8003
+      GATEWAY_KAFKA_BOOTSTRAP: kafka:9092
+      GATEWAY_TOKEN_INTERNO: ${TOKEN_INTERNO:-cambia-este-token}
+      GATEWAY_ORIGENES_PERMITIDOS: http://localhost:8080
+    # Sin depends_on estrictos a propósito: el gateway arranca aunque falte un servicio
+    # y degrada con elegancia (escenarios de caos).
+    depends_on: [kafka-init]
+    healthcheck:
+      test: ["CMD", "python", "-m", "comun.sondas", "http", "http://localhost:8080/health"]
+      interval: 5s
+      retries: 10
+
 volumes:
   postgres:
