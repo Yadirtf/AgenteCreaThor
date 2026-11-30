@@ -18,3 +18,4 @@ gen/
 .DS_Store
 .idea/
 .vscode/
+.ca-sandbox.crt

@@ -7,7 +7,13 @@ import psycopg
 from cotizador.dominio import Cotizacion
 
 _ESQUEMA = """
-CREATE SCHEMA IF NOT EXISTS cotizaciones;
+-- Crea el esquema solo si falta: así el usuario del servicio no necesita
+-- permiso CREATE sobre la base cuando el esquema ya existe (init de Docker).
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'cotizaciones') THEN
+        CREATE SCHEMA cotizaciones;
+    END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS cotizaciones.cotizaciones (
     id               TEXT PRIMARY KEY,
     lead_id          TEXT NOT NULL,

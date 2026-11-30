@@ -1,0 +1,21 @@
+[project]
+name = "notificaciones"
+version = "0.1.0"
+description = "ms-notificaciones: consumidor idempotente que avisa al ingeniero"
+requires-python = ">=3.12"
+dependencies = [
+  "comun",
+  "httpx>=0.27",
+  "redis>=5.2",
+  "pydantic-settings>=2.6",
+]
+
+[tool.uv.sources]
+comun = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/notificaciones"]

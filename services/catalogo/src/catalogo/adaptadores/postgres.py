@@ -9,7 +9,13 @@ from psycopg.rows import dict_row
 from catalogo.dominio import Servicio
 
 _ESQUEMA = """
-CREATE SCHEMA IF NOT EXISTS catalogo;
+-- Crea el esquema solo si falta: así el usuario del servicio no necesita
+-- permiso CREATE sobre la base cuando el esquema ya existe (init de Docker).
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'catalogo') THEN
+        CREATE SCHEMA catalogo;
+    END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS catalogo.servicios (
     id                TEXT PRIMARY KEY,
     nombre            TEXT NOT NULL,
