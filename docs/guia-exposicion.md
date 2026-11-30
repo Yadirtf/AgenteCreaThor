@@ -19,8 +19,10 @@ abrirlos si el jurado lo pide).
 | Integrante C | Parte 4: tolerancia a fallos, escalado y cómo replicarlo en otros entornos | 5 min |
 
 Quien expone narra; el integrante A ejecuta lo que aparece en «Qué mostrar» de cada parte.
-Guía detallada de las partes 2 y 3, con cada concepto explicado desde cero:
-[`guia-exposicion-partes-2-y-3.md`](guia-exposicion-partes-2-y-3.md).
+Guías personales, con cada concepto explicado desde cero:
+[parte 1](guia-exposicion-parte-1.md) · [partes 2 y 3](guia-exposicion-partes-2-y-3.md) ·
+[parte 4](guia-exposicion-parte-4.md) · [demo en vivo](guia-demo-en-vivo.md). Las diapositivas
+llevan el guion de cada integrante en las notas del orador.
 
 Preparación antes de entrar (lo hace quien maneja el equipo):
 
