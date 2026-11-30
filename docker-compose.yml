@@ -163,6 +163,7 @@ services:
       NOTIFICACIONES_REDIS_URL: redis://redis:6379/1
       NOTIFICACIONES_TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
       NOTIFICACIONES_TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      NOTIFICACIONES_SEGUIMIENTO_HORAS: ${SEGUIMIENTO_HORAS:-48}
     depends_on:
       redis: {condition: service_healthy}
       kafka-init: {condition: service_completed_successfully}

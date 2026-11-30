@@ -19,3 +19,7 @@ pestañas: el sitio (`http://localhost:8080`), el panel (`/panel.html`) y Kafka 
 
 **Plan B:** si falla la red del salón, todo corre local (el chat guiado no usa internet). Si falla
 el equipo, se reproduce el video.
+
+**Extra (PDF y seguimiento):** levanta con `SEGUIMIENTO_HORAS=0.02 make up`, cotiza sin agendar y
+en ~2 min `make logs` muestra «⏰ Seguimiento 1/2». El PDF llega como documento por Telegram (o
+queda en `/tmp/cotizaciones` del contenedor si no hay token). Agendar la cita cancela el recordatorio.

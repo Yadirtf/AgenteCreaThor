@@ -64,7 +64,7 @@ gRPC; si solo aviso que algo pasó, Kafka* ([ADR 0002](docs/adr/0002-grpc-intern
 | ms-cotizador | Sistema experto de precios | gRPC `Cotizar` | `cotizacion.generada` | — |
 | ms-crm | Leads, embudo, calificación por reglas | REST | `lead.creado`, `lead.calificado` | `cotizacion.generada`, `cita.*` |
 | ms-agenda | Disponibilidad y reservas | REST | `cita.agendada`, `cita.cancelada` | — |
-| ms-notificaciones | Avisos al ingeniero (idempotente, DLQ) | `/health` | `notificacion.enviada` | `lead.calificado`, `cotizacion.generada`, `cita.*` |
+| ms-notificaciones | Avisos al ingeniero con PDF de la cotización y seguimiento a 48 h (idempotente, DLQ) | `/health` | `notificacion.enviada` | `lead.calificado`, `cotizacion.generada`, `cita.*` |
 | gateway | Herramientas del agente, chat, panel, MCP | HTTP | — | — |
 
 Cada servicio sigue una **arquitectura hexagonal ligera**: `dominio.py` (reglas puras),
