@@ -1,6 +1,6 @@
 # Guía de exposición · AgenteCreaThor (Sistemas Distribuidos)
 
-Guía para que los **4 integrantes** expongan el sistema en unos **20 minutos** más preguntas.
+Guía para que los **4 integrantes** (uno en la demo y tres exponiendo) presenten el sistema en unos **20 minutos** más preguntas.
 Cada parte dice **qué decir**, **qué mostrar** y **cuánto tiempo** usar. Todo lo que aparece
 aquí está verificado contra el código del repositorio (se citan los archivos para que puedan
 abrirlos si el jurado lo pide).
@@ -10,12 +10,17 @@ abrirlos si el jurado lo pide).
 
 ## Reparto rápido
 
-| Parte | Integrante | Tema | Tiempo | Demo que muestra |
-| --- | --- | --- | --- | --- |
-| 1 | Integrante 1 | Problema, arquitectura y por qué estas tecnologías (incluye Ubuntu/WSL2) | 5 min | Panel en verde, `docker compose ps`, Kafka UI |
-| 2 | Integrante 2 | Comunicación síncrona: gRPC, REST, contratos, deadlines y el flujo de una cotización | 5 min | Chat: cotizar un sistema hotelero; `make cliente` (streaming) |
-| 3 | Integrante 3 | Comunicación asíncrona: Kafka, particiones, consumer groups, idempotencia, DLQ **y el manejo de la hora en el agendamiento** | 5 min | Agendar cita, `make logs`, Kafka UI, lag en el panel |
-| 4 | Integrante 4 | Tolerancia a fallos, escalado y cómo replicarlo en otros entornos | 5 min | `chaos/caer.sh`, `make escalar`, rebalanceo, `restaurar.sh` |
+| Quién | Qué hace | Tiempo |
+| --- | --- | --- |
+| Integrante A | **Demo en vivo** durante toda la exposición: maneja el equipo, habla con el agente y ejecuta los comandos que le piden | Todo |
+| Integrante B | Parte 1: problema, arquitectura y por qué estas tecnologías (incluye Ubuntu/WSL2) | 5 min |
+| Inge | Parte 2: gRPC, contratos, deadlines y el recorrido de una cotización | 5 min |
+| Inge | Parte 3: Kafka, particiones, consumer groups, idempotencia, DLQ **y la hora en el agendamiento** | 5 min |
+| Integrante C | Parte 4: tolerancia a fallos, escalado y cómo replicarlo en otros entornos | 5 min |
+
+Quien expone narra; el integrante A ejecuta lo que aparece en «Qué mostrar» de cada parte.
+Guía detallada de las partes 2 y 3, con cada concepto explicado desde cero:
+[`guia-exposicion-partes-2-y-3.md`](guia-exposicion-partes-2-y-3.md).
 
 Preparación antes de entrar (lo hace quien maneja el equipo):
 
@@ -32,7 +37,7 @@ Kafka UI `http://localhost:8090`, y una terminal Ubuntu en la carpeta del proyec
 
 ---
 
-## Parte 1 · Problema, arquitectura y tecnologías (Integrante 1, 5 min)
+## Parte 1 · Problema, arquitectura y tecnologías (Integrante B, 5 min)
 
 ### Qué decir
 
@@ -102,7 +107,7 @@ inmediata: gRPC.»
 
 ---
 
-## Parte 2 · Comunicación síncrona: gRPC y el flujo de una cotización (Integrante 2, 5 min)
+## Parte 2 · Comunicación síncrona: gRPC y el flujo de una cotización (Inge, 5 min)
 
 ### Qué decir
 
@@ -153,7 +158,7 @@ Kafka.»
 
 ---
 
-## Parte 3 · Kafka, eventos y el manejo de la hora en el agendamiento (Integrante 3, 5 min)
+## Parte 3 · Kafka, eventos y el manejo de la hora en el agendamiento (Inge, 5 min)
 
 ### Qué decir: Kafka (2 min 30 s)
 
@@ -249,7 +254,7 @@ escalar.»
 
 ---
 
-## Parte 4 · Tolerancia a fallos, escalado y replicación en otros entornos (Integrante 4, 5 min)
+## Parte 4 · Tolerancia a fallos, escalado y replicación en otros entornos (Integrante C, 5 min)
 
 ### Qué decir: tolerancia a fallos (1 min 30 s, mientras corre la demo)
 
@@ -333,10 +338,10 @@ siempre recibe respuesta. Limitaciones conocidas y su mejora están en `sustenta
 
 ## Banco de preguntas del jurado
 
-Se indica quién responde (P1–P4 = parte de cada integrante). Respuestas cortas: primero la idea,
+Se indica quién responde según el tema. Respuestas cortas: primero la idea,
 luego el archivo si piden evidencia.
 
-### Arquitectura y tecnologías (responde Integrante 1)
+### Arquitectura y tecnologías (responde Integrante B)
 
 **¿Por qué microservicios y no un monolito?**
 Responsabilidades separadas que fallan y escalan por separado (notificaciones escala sin tocar
@@ -371,7 +376,7 @@ para Docker que `C:\`.
 El cuello de botella es la red y la base de datos, no la CPU. Python nos permite compartir el
 motor de inferencia y tener tipado estricto con mypy.
 
-### gRPC y REST (responde Integrante 2)
+### gRPC y REST (responde Inge)
 
 **¿Qué ventajas tiene gRPC sobre REST?**
 Contrato tipado (`.proto`), serialización binaria, HTTP/2 con multiplexación, deadlines y streaming
@@ -406,7 +411,7 @@ con ese campo.
 Las APIs internas exigen un token compartido; la red es interna de Docker y sin TLS. En producción:
 mTLS (o service mesh) y un token por servicio / OAuth2 *client credentials*. Está en limitaciones.
 
-### Kafka y eventos (responde Integrante 3)
+### Kafka y eventos (responde Inge)
 
 **¿Por qué 3 particiones?**
 Permiten hasta 3 consumidores en paralelo por grupo; la demo usa 2 réplicas de notificaciones para
@@ -438,7 +443,7 @@ evento en la misma transacción que el dato y publicarlo después).
 Cuando una instancia entra o sale del grupo, Kafka redistribuye las particiones entre las vivas.
 Los mensajes no confirmados se reentregan y la idempotencia evita duplicados.
 
-### Hora y agendamiento (responde Integrante 3)
+### Hora y agendamiento (responde Inge)
 
 **¿Qué hora toma el sistema: la del servidor?**
 Toma el **instante** del reloj del servidor (los contenedores comparten el reloj del host) en
@@ -478,7 +483,7 @@ vencimiento (timestamp Unix). Cada 30 s revisa los vencidos; agendar una cita lo
 No: el PDF imprime la fecha en UTC (lo dice en el mismo PDF). Es una mejora pendiente pasarlo a hora
 local. (Mejor reconocerlo si lo preguntan.)
 
-### Fallos, escalado y despliegue (responde Integrante 4)
+### Fallos, escalado y despliegue (responde Integrante C)
 
 **¿Cuántas instancias de notificaciones pueden trabajar a la vez?**
 Tantas como particiones: 3. Una cuarta queda ociosa como respaldo.
@@ -531,7 +536,7 @@ de la agenda configurables, y WhatsApp Cloud API oficial en lugar de Baileys.
 ## Consejos para la exposición
 
 - Cada integrante abre con una frase de qué va a mostrar y cierra con la transición al siguiente.
-- La demo la maneja una sola persona en el equipo; quien expone narra.
+- La demo la maneja el integrante A; quien expone narra y le da la señal de qué mostrar.
 - Si algo falla en vivo, decirlo con calma: «esto es justamente un fallo parcial; miren el
   panel» y seguir con el plan B o el video.
 - No leer la guía: llevar la tabla de reparto y las frases clave.
