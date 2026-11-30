@@ -1,0 +1,16 @@
+[project]
+name = "contratos"
+version = "0.1.0"
+description = "Stubs gRPC generados desde proto/ (no editar a mano: make proto)"
+requires-python = ">=3.12"
+dependencies = [
+  "grpcio>=1.85",
+  "protobuf>=5.28",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/contratos"]

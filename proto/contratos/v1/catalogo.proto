@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package contratos.v1;
+
+// Catálogo de servicios ofrecidos (base de conocimiento: hechos).
+service CatalogoService {
+  // Unary: detalle de un servicio.
+  rpc ObtenerServicio (ObtenerServicioRequest) returns (Servicio);
+  // Server-streaming: envía los servicios que encajan, uno a uno.
+  rpc ListarServicios (ListarServiciosRequest) returns (stream Servicio);
+}
+
+message ObtenerServicioRequest { string id = 1; }
+
+message ListarServiciosRequest {
+  string categoria = 1;        // "software", "apps", "web"; vacío = todas
+  string palabra_clave = 2;    // "hotel", "restaurante"...
+  int64  presupuesto_max = 3;  // COP, 0 = sin límite
+}
+
+message Servicio {
+  string id = 1;
+  string nombre = 2;
+  string descripcion = 3;
+  int64  precio_base_cop = 4;
+  int32  semanas_estimadas = 5;
+  repeated string casos_de_uso = 6;
+  string categoria = 7;
+}

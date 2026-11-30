@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := ayuda
-.PHONY: ayuda instalar lint formato tipos test cobertura
+.PHONY: ayuda instalar lint formato tipos test cobertura proto
 
 ayuda: ## Muestra los comandos disponibles
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -15,11 +15,18 @@ formato: ## Formatea el código
 	uv run ruff check --fix .
 	uv run ruff format .
 
-tipos: ## Verificación estática de tipos
-	uv run mypy
+PAQUETES := motor_inferencia comun $(notdir $(wildcard services/*/src/*))
+
+tipos: ## Verificación estática de tipos (mypy estricto)
+	uv run mypy $(addprefix -p ,$(PAQUETES))
 
 test: ## Pruebas unitarias
 	uv run pytest -m "not integracion"
 
 cobertura: ## Pruebas con reporte de cobertura
 	uv run pytest -m "not integracion" --cov --cov-report=term-missing
+
+proto: ## Genera los stubs gRPC desde proto/ en libs/contratos
+	uv run python -m grpc_tools.protoc -I proto \
+		--python_out=libs/contratos/src --pyi_out=libs/contratos/src \
+		--grpc_python_out=libs/contratos/src proto/contratos/v1/*.proto
