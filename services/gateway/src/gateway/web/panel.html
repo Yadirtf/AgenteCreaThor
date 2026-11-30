@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel de estado · VendeBot</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="contenedor">
+    <header class="barra">
+      <span class="logo">Panel de estado</span>
+      <a href="./">Volver al sitio</a>
+    </header>
+    <p class="sutil">Se actualiza cada 2 segundos. Verde: responde a su healthcheck. Rojo: caído.</p>
+    <section class="estado" id="servicios" aria-live="polite"></section>
+    <h2>Kafka · retraso de consumidores (lag)</h2>
+    <p class="sutil">Mensajes en <code>ventas.eventos</code> que cada grupo aún no ha procesado.</p>
+    <table>
+      <thead><tr><th>Grupo</th><th>Lag total</th><th>Por partición</th></tr></thead>
+      <tbody id="kafka"></tbody>
+    </table>
+    <p class="sutil" id="actualizado"></p>
+  </div>
+  <script src="panel.js"></script>
+</body>
+</html>

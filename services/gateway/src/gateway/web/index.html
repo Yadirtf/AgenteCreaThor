@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ing. Yadir · Software para tu negocio</title>
+  <meta name="description" content="Software hotelero, tiqueteras QR, landing pages con IA, apps Android y desarrollo a medida.">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="contenedor">
+    <header class="barra">
+      <span class="logo">Ing. Yadir · Desarrollo de software</span>
+      <a href="panel.html">Estado del sistema</a>
+    </header>
+    <main>
+      <section class="heroe">
+        <h1>Software que trabaja para tu negocio</h1>
+        <p>Cuéntale a nuestro asistente qué necesitas: te recomienda una solución, te da un precio
+          orientativo con su explicación y agenda una reunión, en menos de 3 minutos.</p>
+        <button class="boton" id="abrir-chat-heroe" type="button">Cotizar ahora</button>
+      </section>
+      <section aria-labelledby="titulo-servicios">
+        <h2 id="titulo-servicios">Servicios</h2>
+        <div class="rejilla" id="servicios">
+          <article class="tarjeta"><h3>HotelOS</h3><p>Reservas, habitaciones y check-in para hoteles y hostales.</p><p class="precio">Desde $3.500.000</p></article>
+          <article class="tarjeta"><h3>Tiquetera QR</h3><p>Pases y tiqueteras con QR para restaurantes, gimnasios y eventos.</p><p class="precio">Desde $2.500.000</p></article>
+          <article class="tarjeta"><h3>Landing page con IA</h3><p>Página de ventas con textos e imágenes generados con IA.</p><p class="precio">Desde $1.200.000</p></article>
+          <article class="tarjeta"><h3>App Android</h3><p>Aplicación nativa publicada en Play Store.</p><p class="precio">Desde $4.000.000</p></article>
+          <article class="tarjeta"><h3>Desarrollo a medida</h3><p>Sistemas para procesos específicos: inventario, facturación y más.</p><p class="precio">Desde $5.000.000</p></article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button class="boton lanzador" id="lanzador" type="button" aria-controls="chat" aria-expanded="false">💬 Habla con el asistente</button>
+  <section class="chat" id="chat" aria-label="Chat con el asistente virtual">
+    <div class="chat-cabecera">
+      <strong>Asistente de Ing. Yadir</strong>
+      <button type="button" id="cerrar-chat" aria-label="Cerrar chat">×</button>
+    </div>
+    <div class="chat-mensajes" id="mensajes" role="log" aria-live="polite"></div>
+    <div class="escribiendo" id="escribiendo" aria-hidden="true"></div>
+    <div class="opciones" id="opciones"></div>
+    <form class="chat-entrada" id="formulario" autocomplete="off">
+      <label for="entrada" class="sutil" hidden>Tu mensaje</label>
+      <input id="entrada" maxlength="1000" placeholder="Escribe tu mensaje…" aria-label="Tu mensaje">
+      <button class="boton" type="submit">Enviar</button>
+    </form>
+  </section>
+  <script src="chat.js"></script>
+</body>
+</html>
