@@ -37,8 +37,8 @@
 - **Sesiones del chat en memoria** → Redis para escalar el gateway horizontalmente.
 - **El motor evalúa todas las reglas en cada ciclo** → Rete si la base crece a cientos de reglas.
 - **WhatsApp con Baileys no es oficial** → WhatsApp Cloud API en producción.
-- **PDF de cotización y seguimiento a 48 h** quedan en Hermes (tarea programada), no en
-  ms-notificaciones.
+- **Seguimiento a 48 h revisado por sondeo cada 30 s** en Redis (ZSET) → un planificador con
+  tiempos exactos (p. ej. tópico de reintentos con retraso) si hubiera miles de leads.
 
 ## Preguntas probables
 - **¿Por qué no dejar que el LLM calcule el precio?** No es determinista ni auditable; las reglas

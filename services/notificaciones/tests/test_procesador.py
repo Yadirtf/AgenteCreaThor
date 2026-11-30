@@ -11,12 +11,18 @@ class CanalFalso:
 
     def __init__(self, falla: bool = False) -> None:
         self.enviados: list[str] = []
+        self.documentos: list[tuple[str, bytes]] = []
         self.falla = falla
 
     def enviar(self, texto: str) -> None:
         if self.falla:
             raise ConnectionError("telegram caído")
         self.enviados.append(texto)
+
+    def enviar_documento(self, nombre: str, contenido: bytes, leyenda: str) -> None:
+        if self.falla:
+            raise ConnectionError("telegram caído")
+        self.documentos.append((nombre, contenido))
 
 
 COTIZACION = Evento(
@@ -80,3 +86,13 @@ def test_lead_calificado_prioridad_alta() -> None:
         )
     )
     assert texto is not None and texto.startswith("🔥") and "pidió humano" in texto
+
+
+def test_cotizacion_adjunta_pdf() -> None:
+    canal = CanalFalso()
+    procesador, _ = armar(canal)
+    procesador.manejar(COTIZACION)
+    assert len(canal.documentos) == 1
+    nombre, pdf = canal.documentos[0]
+    assert nombre == "cotizacion-C-1.pdf"
+    assert pdf.startswith(b"%PDF")
