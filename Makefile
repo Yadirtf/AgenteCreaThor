@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := ayuda
-.PHONY: ayuda instalar lint formato tipos test cobertura proto up down pull logs estado escalar cliente simular
+.PHONY: ayuda instalar lint formato tipos test cobertura proto up down pull logs estado escalar cliente simular integracion
 
 ayuda: ## Muestra los comandos disponibles
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -55,3 +55,6 @@ cliente: ## Cliente de consola gRPC del catálogo (unary + streaming)
 
 simular: ## Publica N eventos en Kafka (make simular N=20)
 	uv run python tools/simulador_eventos.py --cantidad $(or $(N),20)
+
+integracion: ## Pruebas de integración con PostgreSQL y Kafka reales (requiere Docker)
+	uv run pytest -m integracion -p no:warnings
