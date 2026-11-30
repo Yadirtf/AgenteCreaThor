@@ -3,7 +3,7 @@
 /** Número de teléfono «+573001112233» a partir de los JID de WhatsApp. */
 export function telefonoDe(...jids) {
   for (const jid of jids) {
-    if (typeof jid === "string" && jid.endsWith("@s.whatsapp.net")) {
+    if (typeof jid === "string" && /@(s\.whatsapp\.net|c\.us)$/.test(jid)) {
       return "+" + jid.split("@")[0].split(":")[0];
     }
   }

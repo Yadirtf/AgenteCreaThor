@@ -15,7 +15,10 @@ export class Atencion {
   /** Devuelve los textos a enviar (vacío si el contacto no está permitido). */
   async responder({ contacto, telefono, texto }) {
     if (!this.permitido(telefono || contacto)) {
-      this.log.info?.(`mensaje ignorado de ${telefono || contacto} (no está en WHATSAPP_PERMITIDOS)`);
+      this.log.info?.(
+        `mensaje ignorado de ${telefono || contacto}: no está en WHATSAPP_PERMITIDOS ` +
+          "(deja la variable vacía para atender a cualquier número)",
+      );
       return [];
     }
     if (!texto) return [SOLO_TEXTO];

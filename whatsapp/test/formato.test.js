@@ -42,3 +42,8 @@ test("lista de permitidos compara solo dígitos; vacía permite a todos", () => 
   assert.ok(!filtro("+573009999999"));
   assert.ok(crearFiltro("")("+1"));
 });
+
+test("acepta el formato c.us y no confunde un LID con un número", () => {
+  assert.equal(telefonoDe("573001112233@c.us"), "+573001112233");
+  assert.equal(telefonoDe("105089461141520@lid"), "");
+});

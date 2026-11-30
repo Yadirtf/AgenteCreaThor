@@ -245,12 +245,10 @@ bloquear el número.
 
 1. En el teléfono del número secundario instala **WhatsApp** o **WhatsApp Business** y
    actívalo normalmente.
-2. En `.env`, mientras pruebas, limita quién puede escribirle (con indicativo y sin `+`;
-   varios separados por coma):
-   ```bash
-   WHATSAPP_PERMITIDOS=573118711678
-   ```
-   Déjalo vacío cuando quieras que atienda a cualquier cliente.
+2. (Opcional) `WHATSAPP_PERMITIDOS` en `.env` **no** es el número de la empresa: es la lista de
+   clientes a los que el asistente responde. Vacía (`WHATSAPP_PERMITIDOS=`) atiende a todos.
+   Si quieres limitarlo mientras pruebas, pon los números con indicativo y sin `+`, separados
+   por coma: `WHATSAPP_PERMITIDOS=573118711678`.
 3. Con el sistema arriba (`make up`), levanta el canal:
    ```bash
    make whatsapp
@@ -278,7 +276,8 @@ la página mostrará un QR nuevo.
 | Problema | Solución |
 | --- | --- |
 | No aparece el QR | `make whatsapp-logs`; revisa que el equipo tenga internet |
-| No responde | ¿El número que escribe está en `WHATSAPP_PERMITIDOS`? Tras editar `.env`, `make whatsapp` |
+| No responde y el log dice «mensaje ignorado» | Deja `WHATSAPP_PERMITIDOS=` vacío (o agrega ese número) y ejecuta `make whatsapp` |
+| `Conexión cerrada (515)` justo después de escanear | Normal: WhatsApp pide reconectar tras vincular; enseguida dice «WhatsApp conectado» |
 | «Uy, se me fue la señal…» | El gateway no respondió: `make estado` y `docker compose logs gateway` |
 
 ## 11. Hermes (alternativa)
