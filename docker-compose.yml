@@ -198,5 +198,25 @@ services:
       interval: 5s
       retries: 10
 
+  # Canal WhatsApp con número secundario (opcional): make whatsapp
+  whatsapp:
+    profiles: ["whatsapp"]
+    build: {context: ./whatsapp}
+    ports: ["8091:8091"]  # página para escanear el QR
+    environment:
+      GATEWAY_URL: http://gateway:8080
+      WHATSAPP_PERMITIDOS: ${WHATSAPP_PERMITIDOS:-}
+    volumes:
+      - whatsapp-sesion:/datos  # sesión vinculada: sobrevive reinicios
+    depends_on:
+      gateway: {condition: service_healthy}
+    restart: unless-stopped
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8091/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      retries: 5
+
 volumes:
   postgres:
+  whatsapp-sesion: {name: creathor-whatsapp-sesion}

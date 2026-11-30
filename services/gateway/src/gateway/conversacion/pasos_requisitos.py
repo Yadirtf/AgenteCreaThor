@@ -64,6 +64,8 @@ def decisor(ctx: Contexto, sesion: Sesion, texto: str) -> Respuesta:
         return _repetir(sesion)
     sesion.datos["es_decisor"] = valor == "si"
     sesion.paso = Paso.TELEFONO
+    if sesion.datos.get("telefono"):  # por WhatsApp ya tenemos el número
+        return telefono(ctx, sesion, "")
     return ofrecer(sesion, Respuesta().decir(t.PREGUNTA_TELEFONO), {"Omitir": ""})
 
 

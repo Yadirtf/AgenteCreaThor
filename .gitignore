@@ -20,3 +20,7 @@ gen/
 .vscode/
 .ca-sandbox.crt
 reporte-integracion.xml
+
+# Canal WhatsApp: dependencias y sesión vinculada (¡nunca subir la carpeta de sesión!)
+whatsapp/node_modules/
+whatsapp/datos/

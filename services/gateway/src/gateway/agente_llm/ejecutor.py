@@ -65,6 +65,8 @@ class Ejecutor:
             return {"error": "El cliente no ha aceptado el tratamiento de datos; pídeselo antes."}
         sesion.datos["consentimiento"] = True
         datos = {k: a[k] for k in _CAMPOS_LEAD if a.get(k) not in (None, "")}
+        if sesion.datos.get("telefono") and not datos.get("telefono"):
+            datos["telefono"] = sesion.datos["telefono"]  # WhatsApp ya trae el número
         if sesion.datos.get("registrado"):
             if a.get("nombre"):
                 datos["nombre"] = str(a["nombre"])[:120]
@@ -73,7 +75,7 @@ class Ejecutor:
             {
                 "id": sesion.lead_id,
                 "nombre": str(a.get("nombre") or "Cliente web")[:120],
-                "canal": "web",
+                "canal": sesion.datos.get("canal", "web"),
                 "consentimiento_datos": True,
                 **datos,
             }

@@ -91,7 +91,8 @@ def _registrar_lead(ctx: Contexto, sesion: Sesion) -> None:
         {
             "id": sesion.lead_id,
             "nombre": sesion.datos.get("nombre", "Sin nombre"),
-            "canal": "web",
+            "canal": sesion.datos.get("canal", "web"),
+            "telefono": sesion.datos.get("telefono", ""),
             "necesidad": sesion.datos.get("necesidad", ""),
             "consentimiento_datos": True,
         }

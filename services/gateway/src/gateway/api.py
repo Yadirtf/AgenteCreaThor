@@ -3,7 +3,7 @@
 import contextlib
 from collections.abc import AsyncIterator
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,6 +24,8 @@ WEB = Path(__file__).parent / "web"
 class MensajeChat(BaseModel):
     sesion_id: str | None = Field(default=None, max_length=64)
     texto: str = Field(default="", max_length=1000)
+    canal: Literal["web", "whatsapp"] = "web"
+    telefono: str = Field(default="", max_length=30, pattern=r"^\+?[0-9]{0,20}$")
 
 
 class RespuestaChat(BaseModel):
@@ -62,6 +64,9 @@ def crear_app(
     @app.post("/api/chat")
     def conversar(mensaje: MensajeChat) -> RespuestaChat:
         sesion = sesiones.obtener_o_crear(mensaje.sesion_id)
+        sesion.datos.setdefault("canal", mensaje.canal)
+        if mensaje.telefono:
+            sesion.datos.setdefault("telefono", mensaje.telefono)
         limitador.verificar(sesion.id)
         respuesta = chat.responder(sesion, mensaje.texto)
         return RespuestaChat(

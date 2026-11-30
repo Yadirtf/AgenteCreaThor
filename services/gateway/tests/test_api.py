@@ -18,6 +18,7 @@ def cliente(limitador: Limitador | None = None) -> TestClient:
         ["http://localhost:8080"],
         limitador,
     )
+    app.state.sistema = s
     return TestClient(app)
 
 
@@ -46,3 +47,21 @@ def test_sirve_la_web() -> None:
     c = cliente()
     assert "Hablar con una asesora" in c.get("/").text
     assert c.get("/panel.html").status_code == 200
+
+
+def test_whatsapp_primer_mensaje_saluda_y_guarda_el_telefono() -> None:
+    c = cliente()
+    r = c.post(
+        "/api/chat", json={"texto": "hola", "canal": "whatsapp", "telefono": "+573001112233"}
+    ).json()
+    assert "Sí, autorizo" in r["opciones"]  # saluda y pide consentimiento, no lo asume
+    sid = r["sesion_id"]
+    for texto in ("Sí, autorizo", "Ana", "tengo un hotel"):
+        c.post("/api/chat", json={"sesion_id": sid, "texto": texto})
+    lead = next(iter(c.app.state.sistema.crm.leads.values()))  # type: ignore[attr-defined]
+    assert lead["canal"] == "whatsapp" and lead["telefono"] == "+573001112233"
+
+
+def test_telefono_invalido_se_rechaza() -> None:
+    r = cliente().post("/api/chat", json={"texto": "hola", "telefono": "abc"})
+    assert r.status_code == 422
