@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := ayuda
-.PHONY: ayuda instalar lint formato tipos test cobertura proto up down pull logs estado
+.PHONY: ayuda instalar lint formato tipos test cobertura proto up down pull logs estado escalar cliente simular integracion
 
 ayuda: ## Muestra los comandos disponibles
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -45,3 +45,16 @@ logs: ## Sigue los logs de los microservicios
 
 estado: ## Estado y salud de cada contenedor
 	docker compose ps
+
+escalar: ## Dos instancias de notificaciones en el mismo grupo (rebalanceo)
+	docker compose up -d --no-recreate --scale notificaciones=2
+
+cliente: ## Cliente de consola gRPC del catálogo (unary + streaming)
+	uv run python tools/cliente_catalogo.py
+	uv run python tools/cliente_catalogo.py --id hotelos
+
+simular: ## Publica N eventos en Kafka (make simular N=20)
+	uv run python tools/simulador_eventos.py --cantidad $(or $(N),20)
+
+integracion: ## Pruebas de integración con PostgreSQL y Kafka reales (requiere Docker)
+	uv run pytest -m integracion -p no:warnings

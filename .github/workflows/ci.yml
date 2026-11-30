@@ -57,6 +57,27 @@ jobs:
           retention-days: 1
           if-no-files-found: ignore
 
+  integracion:
+    name: Pruebas de integración (PostgreSQL y Kafka reales)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --all-packages --frozen
+      - name: pytest con testcontainers
+        run: uv run pytest -m integracion --junitxml=reporte-integracion.xml -p no:warnings
+      - name: Subir reporte (se borra en 1 día)
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: reporte-integracion
+          path: reporte-integracion.xml
+          retention-days: 1
+          if-no-files-found: ignore
+
   seguridad:
     name: Auditoría de dependencias
     runs-on: ubuntu-latest

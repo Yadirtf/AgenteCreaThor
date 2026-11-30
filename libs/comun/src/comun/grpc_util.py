@@ -24,3 +24,16 @@ class InterceptorCorrelacion(grpc.ServerInterceptor):
         metadata = dict(detalles.invocation_metadata or ())
         correlacion.establecer(metadata.get(correlacion.CABECERA))
         return continuacion(detalles)
+
+
+# Tras una caída, gRPC espera cada vez más entre intentos de reconexión (hasta 120 s por
+# defecto). Lo limitamos a 2 s para que el sistema se recupere en cuanto vuelve el servicio.
+OPCIONES_CANAL = (
+    ("grpc.initial_reconnect_backoff_ms", 500),
+    ("grpc.min_reconnect_backoff_ms", 500),
+    ("grpc.max_reconnect_backoff_ms", 2000),
+)
+
+
+def crear_canal(direccion: str) -> grpc.Channel:
+    return grpc.insecure_channel(direccion, options=OPCIONES_CANAL)

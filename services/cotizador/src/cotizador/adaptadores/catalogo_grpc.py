@@ -11,7 +11,7 @@ from tenacity import (
     wait_exponential,
 )
 
-from comun.grpc_util import metadata_salida
+from comun.grpc_util import crear_canal, metadata_salida
 from contratos.v1 import catalogo_pb2, catalogo_pb2_grpc
 from cotizador.dominio import InfoServicio, ServicioDesconocido
 
@@ -50,7 +50,7 @@ def crear_breaker(fallos: int = 3, reinicio_s: int = 30) -> pybreaker.CircuitBre
 
 class CatalogoGrpc:
     def __init__(self, direccion: str, breaker: pybreaker.CircuitBreaker) -> None:
-        self._canal = grpc.insecure_channel(direccion)
+        self._canal = crear_canal(direccion)
         self._stub = catalogo_pb2_grpc.CatalogoServiceStub(self._canal)  # type: ignore[no-untyped-call]
         self._breaker = breaker
 

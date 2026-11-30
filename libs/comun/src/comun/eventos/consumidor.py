@@ -7,6 +7,7 @@ manejadores deben ser idempotentes.
 
 import logging
 import signal
+import threading
 import time
 from collections.abc import Callable
 
@@ -36,7 +37,9 @@ class ConsumidorKafka:
         self._dlq = Producer({"bootstrap.servers": bootstrap})
 
     def ejecutar(self, manejador: Manejador) -> None:
-        signal.signal(signal.SIGTERM, lambda *_: self._detener())
+        if threading.current_thread() is threading.main_thread():
+            # docker stop envía SIGTERM: terminamos el mensaje en curso y cerramos limpio.
+            signal.signal(signal.SIGTERM, lambda *_: self.detener())
         self._consumidor.subscribe(
             [self._topic],
             on_assign=lambda _c, p: log.info(
@@ -80,5 +83,5 @@ class ConsumidorKafka:
         self._dlq.produce(TOPIC_DLQ, value=crudo, headers={"motivo": motivo})
         self._dlq.poll(0)
 
-    def _detener(self) -> None:
+    def detener(self) -> None:
         self._activo = False
