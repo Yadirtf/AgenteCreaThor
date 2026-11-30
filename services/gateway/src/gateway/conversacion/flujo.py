@@ -5,6 +5,7 @@ Hermes usa las mismas herramientas a través de MCP para conversar libremente.
 """
 
 from collections.abc import Callable
+from typing import Any
 
 from gateway.conversacion import pasos_cierre as cierre
 from gateway.conversacion import pasos_descubrimiento as descubrimiento
@@ -41,11 +42,20 @@ class Flujo:
     def responder(self, sesion: Sesion, texto: str | None) -> Respuesta:
         texto = (texto or "").strip()[:1000]
         if not texto or normalizar(texto) == normalizar(t.REINICIAR):
-            sesion.datos.clear()
+            _reiniciar(sesion)
             return descubrimiento.inicio(sesion)
+        if sesion.paso is Paso.CONSENTIMIENTO and not sesion.opciones:
+            return descubrimiento.inicio(sesion)  # primer mensaje (p. ej. WhatsApp): saludar
         if pide_humano(texto) and sesion.datos.get("consentimiento"):
             return cierre.escalar(self._ctx, sesion, f"El cliente escribió: «{texto[:200]}»")
         manejador = PASOS.get(sesion.paso)
         if manejador is None:  # conversación terminada
             return Respuesta().decir(t.DESPEDIDA).ofrecer(t.REINICIAR)
         return manejador(self._ctx, sesion, texto)
+
+
+def _reiniciar(sesion: Sesion) -> None:
+    """Borra la conversación pero conserva de dónde escribe el cliente."""
+    canal: dict[str, Any] = {k: sesion.datos[k] for k in ("canal", "telefono") if k in sesion.datos}
+    sesion.datos.clear()
+    sesion.datos.update(canal)

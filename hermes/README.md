@@ -1,4 +1,8 @@
-# Agente Hermes (canal WhatsApp y conversación libre con LLM)
+# Agente Hermes (opcional)
+
+> El canal WhatsApp ya está incluido en el repo (`make whatsapp`, ver
+> [guía, sección 10](../docs/guia-instalacion.md) y [ADR 0010](../docs/adr/0010-canal-whatsapp-propio.md)).
+> Hermes es una alternativa que usa las mismas herramientas por MCP.
 
 El sistema funciona sin Hermes: el chat web usa la conversación guiada del gateway.
 Hermes agrega conversación natural con un LLM y el canal de WhatsApp, usando **las mismas

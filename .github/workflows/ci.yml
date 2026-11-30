@@ -89,3 +89,22 @@ jobs:
         run: |
           uv export --all-packages --frozen --no-hashes --no-emit-workspace > requisitos.txt
           uvx pip-audit -r requisitos.txt --disable-pip --no-deps
+
+  whatsapp:
+    name: Canal WhatsApp (Node)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: whatsapp
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: whatsapp/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: node --check src/index.js
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=critical

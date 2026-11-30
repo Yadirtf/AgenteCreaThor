@@ -29,6 +29,7 @@ make escalar             # 2 instancias de notificaciones en el mismo grupo
 | Panel de estado (verde/rojo, lag de Kafka) | http://localhost:8080/panel.html |
 | Kafka UI | http://localhost:8090 |
 | Servidor MCP para Hermes | http://localhost:8080/mcp/ |
+| Vincular WhatsApp (`make whatsapp`) | http://localhost:8091 |
 | gRPC catálogo / cotizador | `localhost:50051` / `localhost:50052` |
 
 Sin conexión el día de la demo: ejecuta `make pull` antes con buena conexión.
@@ -41,7 +42,8 @@ Sin conexión el día de la demo: ejecuta `make pull` antes con buena conexión.
 ```mermaid
 flowchart LR
   cliente((Cliente)) --> web[Web + chat guiado]
-  hermes[Hermes + WhatsApp] -- MCP --> gateway
+  wa[WhatsApp<br/>número secundario] -- REST --> gateway
+  hermes[Hermes opcional] -- MCP --> gateway
   web --> gateway[gateway<br/>herramientas del agente]
   gateway -- gRPC --> catalogo[ms-catalogo]
   gateway -- gRPC --> cotizador[ms-cotizador<br/>motor de reglas]
@@ -68,7 +70,8 @@ gRPC; si solo aviso que algo pasó, Kafka* ([ADR 0002](docs/adr/0002-grpc-intern
 | ms-crm | Leads, embudo, calificación por reglas | REST | `lead.creado`, `lead.calificado` | `cotizacion.generada`, `cita.*` |
 | ms-agenda | Disponibilidad y reservas | REST | `cita.agendada`, `cita.cancelada` | — |
 | ms-notificaciones | Avisos al ingeniero con PDF de la cotización y seguimiento a 48 h (idempotente, DLQ) | `/health` | `notificacion.enviada` | `lead.calificado`, `cotizacion.generada`, `cita.*` |
-| gateway | Herramientas del agente, chat, panel, MCP | HTTP | — | — |
+| gateway | Herramientas del agente, chat (LLM + respaldo guiado), panel, MCP | HTTP | — | — |
+| whatsapp (opcional) | Canal WhatsApp con número secundario (Node + Baileys) | QR en :8091 | — | — |
 
 Cada servicio sigue una **arquitectura hexagonal ligera**: `dominio.py` (reglas puras),
 `puertos.py` (interfaces), `casos_uso.py` y `adaptadores/` (gRPC, REST, Kafka, PostgreSQL, Redis).
@@ -85,7 +88,7 @@ El LLM conversa; **el motor de reglas decide** ([ADR 0004](docs/adr/0004-motor-d
 | Resolución de conflictos | Prioridad + orden y refracción: [`agenda.py`](libs/motor_inferencia/src/motor_inferencia/agenda.py) |
 | Módulo de explicación | [`explicacion.py`](libs/motor_inferencia/src/motor_inferencia/explicacion.py): «P01: +20 % por pasarela de pagos» |
 | Adquisición de conocimiento | YAML editable validado con esquema estricto: [`esquema.py`](libs/motor_inferencia/src/motor_inferencia/esquema.py) |
-| Interfaz | Chat web con LLM (respaldo guiado sin LLM, [ADR 0009](docs/adr/0009-llm-en-el-chat-web.md)) y Hermes por WhatsApp ([`hermes/`](hermes/README.md)) |
+| Interfaz | Chat web con LLM (respaldo guiado sin LLM, [ADR 0009](docs/adr/0009-llm-en-el-chat-web.md)) y WhatsApp con número secundario ([ADR 0010](docs/adr/0010-canal-whatsapp-propio.md)) |
 
 Ejemplo de encadenamiento: P01 (+20 % pagos) y P02 (+15 % usuarios) y P10 (+25 % urgencia)
 suman 60 % → **P20** deduce *complejidad alta* → **P21** amplía el rango y **P22** pide revisión
@@ -124,7 +127,8 @@ libs/motor_inferencia/   motor de inferencia genérico (sin I/O)
 libs/comun/              eventos Kafka, logs con correlation_id, helpers gRPC/HTTP
 libs/contratos/          stubs gRPC generados desde proto/
 services/<servicio>/     dominio · puertos · casos de uso · adaptadores · tests
-hermes/                  personalidad, skill y config MCP para Hermes Agent
+whatsapp/                canal WhatsApp (Node + Baileys) sobre el chat del gateway
+hermes/                  personalidad, skill y config MCP para Hermes Agent (opcional)
 chaos/ tools/            scripts de caos, cliente gRPC, simulador de eventos
 docs/adr/                decisiones de arquitectura y sus trade-offs
 ```

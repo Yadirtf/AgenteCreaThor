@@ -237,7 +237,51 @@ docker compose down -v     # detiene y BORRA los datos (empezar de cero)
 Para ver qué pasa en un servicio concreto: `docker compose logs -f gateway` (o `cotizador`,
 `crm`, `agenda`, `notificaciones`, `catalogo`).
 
-## 10. Siguiente paso: Hermes y WhatsApp (opcional)
+## 10. WhatsApp con tu número secundario (opcional)
 
-El sistema funciona completo sin Hermes. Para conversación libre con LLM y el canal de WhatsApp,
-sigue [`hermes/README.md`](../hermes/README.md) con el sistema ya levantado.
+El asistente atiende por WhatsApp con la misma conversación del sitio (LLM + motor de reglas).
+Usa un **número secundario**: la conexión es de tipo WhatsApp Web (no oficial) y Meta podría
+bloquear el número.
+
+1. En el teléfono del número secundario instala **WhatsApp** o **WhatsApp Business** y
+   actívalo normalmente.
+2. En `.env`, mientras pruebas, limita quién puede escribirle (con indicativo y sin `+`;
+   varios separados por coma):
+   ```bash
+   WHATSAPP_PERMITIDOS=573118711678
+   ```
+   Déjalo vacío cuando quieras que atienda a cualquier cliente.
+3. Con el sistema arriba (`make up`), levanta el canal:
+   ```bash
+   make whatsapp
+   ```
+4. Abre **http://localhost:8091**. En el teléfono del número secundario ve a WhatsApp →
+   **Dispositivos vinculados** → **Vincular un dispositivo** y escanea el QR. El QR se renueva
+   solo cada pocos segundos; si vence, la página muestra uno nuevo.
+   ✅ La página dice «WhatsApp conectado».
+5. Desde **otro** teléfono (uno de la lista permitida), escríbele «hola» al número secundario.
+   ✅ Verás «escribiendo…» y luego la respuesta. Las opciones del modo guiado llegan numeradas:
+   se responde con el número.
+
+Comandos útiles:
+
+| Comando | Para qué |
+| --- | --- |
+| `make whatsapp-logs` | Ver qué pasa (y el QR en la terminal) |
+| `make whatsapp-desvincular` | Borrar la sesión para vincular otro número |
+| `docker compose --profile whatsapp stop whatsapp` | Apagar solo el canal |
+
+La sesión queda guardada en un volumen de Docker: después de `make down` y `make up` vuelve a
+conectarse sin QR (ejecuta `make whatsapp` otra vez). Si cierras la sesión desde el teléfono,
+la página mostrará un QR nuevo.
+
+| Problema | Solución |
+| --- | --- |
+| No aparece el QR | `make whatsapp-logs`; revisa que el equipo tenga internet |
+| No responde | ¿El número que escribe está en `WHATSAPP_PERMITIDOS`? Tras editar `.env`, `make whatsapp` |
+| «Uy, se me fue la señal…» | El gateway no respondió: `make estado` y `docker compose logs gateway` |
+
+## 11. Hermes (alternativa)
+
+El canal anterior ya cubre WhatsApp. Si además quieres usar Hermes Agent con las mismas
+herramientas, sigue [`hermes/README.md`](../hermes/README.md).

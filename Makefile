@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := ayuda
-.PHONY: ayuda instalar lint formato tipos test cobertura proto up down pull logs estado escalar cliente simular integracion probar-telegram
+.PHONY: ayuda instalar lint formato tipos test cobertura proto up down pull logs estado escalar cliente simular integracion probar-telegram whatsapp whatsapp-logs whatsapp-desvincular
 
 ayuda: ## Muestra los comandos disponibles
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -48,6 +48,16 @@ estado: ## Estado y salud de cada contenedor
 
 probar-telegram: ## Verifica TELEGRAM_TOKEN/CHAT_ID y envía un mensaje de prueba
 	docker compose exec notificaciones python -m notificaciones.probar_telegram
+
+whatsapp: ## Levanta el canal WhatsApp; escanea el QR en http://localhost:8091
+	docker compose --profile whatsapp up -d --build whatsapp
+
+whatsapp-logs: ## Sigue los logs del canal WhatsApp (también muestra el QR)
+	docker compose --profile whatsapp logs -f whatsapp
+
+whatsapp-desvincular: ## Borra la sesión de WhatsApp para vincular otro número
+	docker compose --profile whatsapp rm -sf whatsapp
+	docker volume rm -f creathor-whatsapp-sesion
 
 escalar: ## Dos instancias de notificaciones en el mismo grupo (rebalanceo)
 	docker compose up -d --no-recreate --scale notificaciones=2

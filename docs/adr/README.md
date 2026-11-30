@@ -14,5 +14,6 @@ Sirve como guion para la sustentación («¿por qué eligieron X y no Y?»).
 | [0007](0007-gateway-conversacion-guiada-y-mcp.md) | Gateway con conversación guiada y herramientas MCP | Aceptada |
 | [0008](0008-resiliencia.md) | Deadline, reintentos, circuit breaker, caché y DLQ | Aceptada |
 | [0009](0009-llm-en-el-chat-web.md) | LLM en el chat web con herramientas y respaldo guiado | Aceptada |
+| [0010](0010-canal-whatsapp-propio.md) | Canal WhatsApp con puente propio sobre el mismo asistente | Aceptada |
 
 Plantilla: copia [`0000-plantilla.md`](0000-plantilla.md).
