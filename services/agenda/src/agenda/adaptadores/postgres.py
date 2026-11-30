@@ -13,7 +13,13 @@ from psycopg_pool import ConnectionPool
 from agenda.dominio import Cita, EstadoCita, HorarioOcupado, Modalidad
 
 _ESQUEMA = """
-CREATE SCHEMA IF NOT EXISTS agenda;
+-- Crea el esquema solo si falta: así el usuario del servicio no necesita
+-- permiso CREATE sobre la base cuando el esquema ya existe (init de Docker).
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'agenda') THEN
+        CREATE SCHEMA agenda;
+    END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS agenda.citas (
     id        TEXT PRIMARY KEY,
     lead_id   TEXT NOT NULL,

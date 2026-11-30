@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := ayuda
-.PHONY: ayuda instalar lint formato tipos test cobertura proto
+.PHONY: ayuda instalar lint formato tipos test cobertura proto up down pull logs estado
 
 ayuda: ## Muestra los comandos disponibles
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -30,3 +30,18 @@ proto: ## Genera los stubs gRPC desde proto/ en libs/contratos
 	uv run python -m grpc_tools.protoc -I proto \
 		--python_out=libs/contratos/src --pyi_out=libs/contratos/src \
 		--grpc_python_out=libs/contratos/src proto/contratos/v1/*.proto
+
+up: ## Levanta todo el sistema con Docker Compose
+	docker compose up -d --build
+
+down: ## Detiene el sistema (conserva los datos)
+	docker compose down
+
+pull: ## Descarga imágenes con buena conexión, para trabajar luego sin internet
+	docker compose pull --ignore-buildable
+
+logs: ## Sigue los logs de los microservicios
+	docker compose logs -f catalogo cotizador crm crm-consumidor agenda notificaciones
+
+estado: ## Estado y salud de cada contenedor
+	docker compose ps

@@ -7,7 +7,13 @@ from crm.adaptadores.serializacion import a_json, desde_json
 from crm.dominio import Lead
 
 _ESQUEMA = """
-CREATE SCHEMA IF NOT EXISTS crm;
+-- Crea el esquema solo si falta: así el usuario del servicio no necesita
+-- permiso CREATE sobre la base cuando el esquema ya existe (init de Docker).
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'crm') THEN
+        CREATE SCHEMA crm;
+    END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS crm.leads (
     id             TEXT PRIMARY KEY,
     datos          JSONB NOT NULL,
