@@ -62,10 +62,10 @@ npx wrangler login        # abre el navegador para autorizar
 ### 2. Elegir la dirección
 
 La dirección pública será `https://<name>.<tu-subdominio>.workers.dev`. Tu subdominio de cuenta
-es `creathor`, y `name` en `wrangler.jsonc` también es `creathor`, así que la dirección
-quedará `https://creathor.creathor.workers.dev`. Si prefieres otra, cambia `name` (por
-ejemplo `"name": "asesoria"` daría `https://asesoria.creathor.workers.dev`). Más adelante
-puedes conectar un dominio propio desde el panel de Cloudflare.
+es `creathor` y `name` en `wrangler.jsonc` es `mi`, así que la dirección es
+`https://mi.creathor.workers.dev`. Si cambias `name`, Cloudflare crea un Worker nuevo: retira
+el anterior (la cola solo admite un consumidor). Más adelante puedes conectar un dominio propio
+desde el panel de Cloudflare.
 
 ### 3. Crear la base de datos D1
 
@@ -112,7 +112,7 @@ npm test                  # 58 pruebas: motor, reglas, agenda, chat, avisos
 npx wrangler deploy
 ```
 
-Abre `https://creathor.creathor.workers.dev/health`. Debe responder
+Abre `https://mi.creathor.workers.dev/health`. Debe responder
 `{"estado":"ok","chat":"llm","avisos":"cola"}`. Después abre la raíz y prueba el chat.
 
 ### 7. Conectar Telegram
@@ -121,7 +121,7 @@ Registra el webhook. Reemplaza `TOKEN` y `SECRETO` por los valores del paso 5:
 
 ```bash
 curl "https://api.telegram.org/botTOKEN/setWebhook" \
-  -d "url=https://creathor.creathor.workers.dev/telegram/webhook" \
+  -d "url=https://mi.creathor.workers.dev/telegram/webhook" \
   -d "secret_token=SECRETO" \
   -d 'allowed_updates=["message"]'
 ```
@@ -158,7 +158,7 @@ que no esté en uso en la app de WhatsApp.
    ```
 
 3. En WhatsApp → Configuración → Webhook, pon la URL
-   `https://creathor.creathor.workers.dev/whatsapp/webhook` y el mismo `WHATSAPP_VERIFY_TOKEN`.
+   `https://mi.creathor.workers.dev/whatsapp/webhook` y el mismo `WHATSAPP_VERIFY_TOKEN`.
    Suscríbete al campo `messages`.
 4. Para probar solo con tu número, pon `"WHATSAPP_PERMITIDOS": "573001112233"` en
    `wrangler.jsonc` (vacío = atiende a todos).
@@ -171,7 +171,7 @@ política vigente de precios de WhatsApp antes de abrirlo al público.
 
 ```bash
 cd whatsapp && npm ci
-GATEWAY_URL=https://creathor.creathor.workers.dev npm start   # escanea el QR en http://localhost:8091
+GATEWAY_URL=https://mi.creathor.workers.dev npm start   # escanea el QR en http://localhost:8091
 ```
 
 Funciona igual que antes, pero tu PC tiene que estar encendido.
