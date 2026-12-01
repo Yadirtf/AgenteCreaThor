@@ -28,7 +28,7 @@ Preparación antes de entrar (lo hace quien maneja el equipo):
 
 ```bash
 make pull            # con buena conexión, para no depender del internet del salón
-make up              # 12 contenedores
+make up              # 13 contenedores
 make escalar         # 2 instancias de notificaciones (necesario para la parte 4)
 ```
 
@@ -100,7 +100,7 @@ para las pruebas y uno **real** para producción ([ADR 0001](adr/0001-microservi
 
 ### Qué mostrar
 1. El diagrama de arquitectura del `README.md`.
-2. `docker compose ps` → los 12 contenedores *healthy*.
+2. `docker compose ps` → los 13 contenedores *healthy*.
 3. El panel (`/panel.html`) en verde y Kafka UI con el tópico `ventas.eventos` de **3 particiones**.
 
 ### Frase de transición

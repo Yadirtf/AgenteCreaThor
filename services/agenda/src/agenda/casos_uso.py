@@ -54,6 +54,11 @@ class Agenda:
     def de_lead(self, lead_id: str) -> list[Cita]:
         return self._repo.por_lead(lead_id)
 
+    def proximas(self, limite: int = 50) -> list[Cita]:
+        """Citas desde hoy (incluye las de horas anteriores del día) para el panel."""
+        hoy = self._reloj().replace(hour=0, minute=0, second=0, microsecond=0)
+        return self._repo.desde(hoy, limite)
+
     def _publicar(self, tipo: TipoEvento, cita: Cita) -> None:
         try:
             self._productor.publicar(

@@ -10,7 +10,7 @@ el jurado te pregunta.
 ```bash
 cd ~/proyectos/AgenteCreaThor
 make pull        # con buena conexión (si no se hizo antes)
-make up          # levanta los 12 contenedores
+make up          # levanta los 13 contenedores
 make escalar     # 2 réplicas de notificaciones (necesario para la parte 4)
 make estado      # todos deben decir "healthy"
 ```
@@ -30,7 +30,7 @@ primera cotización, el escenario de caída del catálogo no tiene copia de resp
 
 | Diapositiva | Quién habla | Cuando te dice… | Tú haces | Debe verse |
 | --- | --- | --- | --- | --- |
-| 3 · Arquitectura | B | «Muestra los contenedores» | En la terminal: `docker compose ps`; luego pestaña del panel | 12 contenedores `healthy`; panel en verde |
+| 3 · Arquitectura | B | «Muestra los contenedores» | En la terminal: `docker compose ps`; luego pestaña del panel | 13 contenedores `healthy`; panel en verde |
 | 8 · Recorrido | Inge | «Cotiza un sistema para un hotel…» | En el chat: «Tengo un hotel y quiero un sistema de reservas con pagos en línea, para unos 150 usuarios, lo necesito urgente» y sigue las preguntas del agente | La cotización con rango de precio |
 | 8 · Recorrido | Inge | «Muestra las reglas» | Señala la explicación de la cotización en el chat | P01, P02, P10, P20, P21, P22 |
 | 8 · Recorrido (opcional) | Inge | «make logs» | Terminal de logs | Líneas JSON con el mismo `correlation_id` en gateway, cotizador y catálogo |

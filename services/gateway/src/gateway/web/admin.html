@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel administrativo · CreaThor</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <!-- Ingreso: usuario y clave definidos en .env (ADMIN_USUARIO / ADMIN_CLAVE) -->
+  <main id="ingreso" class="ingreso" hidden>
+    <form id="form-ingreso" class="tarjeta-ingreso" autocomplete="on">
+      <img src="img/emblema-256.png" alt="" width="72" height="72">
+      <h1>Panel administrativo</h1>
+      <p class="sutil">CreaThor · plataforma de microservicios</p>
+      <label>Usuario <input name="usuario" autocomplete="username" required maxlength="64" value="admin"></label>
+      <label>Clave <input name="clave" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <button class="btn btn-oro" type="submit">Entrar</button>
+      <p id="error-ingreso" class="error" role="alert"></p>
+      <a class="sutil" href="./">Volver al sitio</a>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header class="barra">
+      <div class="marca"><img src="img/emblema-256.png" alt="" width="34" height="34"><span>CreaThor <b>Admin</b></span></div>
+      <nav class="pestanas" role="tablist">
+        <button role="tab" data-vista="mapa" aria-selected="true">Mapa en vivo</button>
+        <button role="tab" data-vista="clientes">Clientes y cotizaciones</button>
+        <button role="tab" data-vista="citas">Citas</button>
+        <button role="tab" data-vista="herramientas">Herramientas</button>
+      </nav>
+      <div class="usuario"><span id="usuario"></span><button id="salir" class="btn-texto">Salir</button></div>
+    </header>
+
+    <section id="vista-mapa" class="vista">
+      <div class="kpis" id="kpis"></div>
+      <div class="mapa-envoltura">
+        <div class="lienzo">
+          <svg id="mapa" viewBox="0 0 1000 560" role="img" aria-label="Diagrama de microservicios y sus conexiones"></svg>
+          <ul class="leyenda">
+            <li><i class="l-ok"></i>En línea</li><li><i class="l-alerta"></i>Arrancando</li>
+            <li><i class="l-caido"></i>Caído</li><li><i class="l-neutro"></i>Sin configurar</li>
+            <li><b class="p-grpc">gRPC</b><b class="p-rest">REST</b><b class="p-kafka">Kafka</b><b class="p-sql">SQL</b><b class="p-redis">Redis</b></li>
+          </ul>
+        </div>
+        <aside id="detalle" class="detalle" aria-live="polite">
+          <p class="sutil">Haz clic en un servicio del mapa para ver sus réplicas y gestionarlo.</p>
+        </aside>
+      </div>
+      <p class="sutil pie" id="actualizado"></p>
+    </section>
+
+    <section id="vista-clientes" class="vista" hidden>
+      <div class="cabecera-vista">
+        <h2>Clientes y cotizaciones</h2>
+        <input id="filtro-leads" type="search" placeholder="Buscar por nombre, negocio o servicio" aria-label="Buscar clientes">
+        <button class="btn btn-borde" data-recargar="clientes">Actualizar</button>
+      </div>
+      <div class="tabla-envoltura"><table>
+        <thead><tr><th>Cliente</th><th>Negocio / necesidad</th><th>Calificación</th><th>Etapa</th><th>Última cotización</th></tr></thead>
+        <tbody id="tabla-leads"></tbody>
+      </table></div>
+    </section>
+
+    <section id="vista-citas" class="vista" hidden>
+      <div class="cabecera-vista">
+        <h2>Próximas citas</h2>
+        <button class="btn btn-borde" data-recargar="citas">Actualizar</button>
+      </div>
+      <div class="tabla-envoltura"><table>
+        <thead><tr><th>Fecha (Colombia)</th><th>Cliente</th><th>Modalidad</th><th>Estado</th><th></th></tr></thead>
+        <tbody id="tabla-citas"></tbody>
+      </table></div>
+    </section>
+
+    <section id="vista-herramientas" class="vista" hidden>
+      <div class="rejilla">
+        <article class="tarjeta">
+          <h3>Avisos por Telegram</h3>
+          <p class="sutil">Envía un mensaje de prueba al chat del ingeniero y muestra el diagnóstico.</p>
+          <button id="probar-telegram" class="btn btn-oro">Enviar prueba</button>
+          <pre id="salida-telegram" class="salida" hidden></pre>
+        </article>
+        <article class="tarjeta">
+          <h3>Accesos rápidos</h3>
+          <ul class="enlaces" id="enlaces"></ul>
+        </article>
+      </div>
+      <div class="cabecera-vista">
+        <h2>Bitácora de acciones</h2>
+        <button class="btn btn-borde" data-recargar="herramientas">Actualizar</button>
+      </div>
+      <div class="tabla-envoltura"><table>
+        <thead><tr><th>Hora</th><th>Usuario</th><th>Acción</th><th>Resultado</th></tr></thead>
+        <tbody id="tabla-bitacora"></tbody>
+      </table></div>
+    </section>
+  </div>
+  <div id="aviso" class="aviso" role="status" hidden></div>
+  <script src="admin-mapa.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
