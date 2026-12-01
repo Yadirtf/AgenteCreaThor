@@ -87,6 +87,22 @@ jobs:
           jq -n 'env | with_entries(select(.key | IN("LLM_API_KEY","TELEGRAM_TOKEN","TELEGRAM_CHAT_ID","TELEGRAM_WEBHOOK_SECRET","WHATSAPP_TOKEN","WHATSAPP_PHONE_ID","WHATSAPP_APP_SECRET","WHATSAPP_VERIFY_TOKEN")) | select(.value != ""))' > "$RUNNER_TEMP/secretos.json"
           echo "Secretos a subir: $(jq -r 'keys | join(", ")' "$RUNNER_TEMP/secretos.json")"
 
+      # El Worker se llamó «creathor» hasta el 1 de diciembre de 2026 y ahora se llama «mi».
+      # Una cola admite un solo consumidor, así que el Worker viejo se retira antes de publicar.
+      # Los datos (D1) y la cola no se tocan. Si el Worker viejo no existe, no hace nada.
+      - name: Retirar el Worker con el nombre anterior
+        env:
+          ANTERIOR: creathor
+        run: |
+          base="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$ANTERIOR"
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$base/settings")
+          if [ "$codigo" = "200" ]; then
+            curl -sf -X DELETE -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$base?force=true" | jq '{success}'
+            echo "Worker «$ANTERIOR» retirado."
+          else
+            echo "No existe el Worker «$ANTERIOR» (HTTP $codigo): nada que retirar."
+          fi
+
       - name: Publicar
         id: publicar
         run: |

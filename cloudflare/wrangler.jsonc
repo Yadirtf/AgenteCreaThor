@@ -3,7 +3,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // La dirección pública será https://<name>.<tu-subdominio>.workers.dev
-  "name": "creathor",
+  "name": "mi",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-20",
   "workers_dev": true,
