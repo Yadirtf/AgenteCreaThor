@@ -1,0 +1,124 @@
+name: Desplegar en Cloudflare
+
+# Publica cloudflare/ en Workers cada vez que cambia la rama `cloudflare`.
+# Crea lo que falte (base D1, cola), aplica migraciones, sube los secretos de la app,
+# publica, registra el webhook de Telegram y comprueba /health.
+# Guía de configuración: cloudflare/README.md, sección «Despliegue automático con GitHub».
+on:
+  push:
+    branches: [cloudflare]
+    paths:
+      - "cloudflare/**"
+      - ".github/workflows/desplegar-cloudflare.yml"
+  workflow_dispatch:
+
+# Nunca dos despliegues a la vez; el que llega espera al anterior.
+concurrency:
+  group: desplegar-cloudflare
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  desplegar:
+    name: Probar y publicar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Los secretos viven en el entorno «produccion», limitado a la rama cloudflare.
+    environment: produccion
+    defaults:
+      run:
+        working-directory: cloudflare
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run tipos
+      - run: npm test
+
+      - name: Comprobar credenciales de Cloudflare
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Faltan CLOUDFLARE_API_TOKEN (secreto) o CLOUDFLARE_ACCOUNT_ID (variable) en el entorno produccion."
+            exit 1
+          fi
+
+      - name: Base de datos D1 (se crea si no existe)
+        run: |
+          id=$(npx wrangler d1 list --json | jq -r '.[] | select(.name == "creathor") | .uuid')
+          if [ -z "$id" ]; then
+            npx wrangler d1 create creathor
+            id=$(npx wrangler d1 list --json | jq -r '.[] | select(.name == "creathor") | .uuid')
+          fi
+          [ -n "$id" ] || { echo "::error::No se pudo obtener el id de D1"; exit 1; }
+          sed -i "s/PEGA-AQUI-EL-ID-DE-D1/$id/" wrangler.jsonc
+          npx wrangler d1 migrations apply creathor --remote
+
+      - name: Cola de avisos (se crea si no existe)
+        run: npx wrangler queues info creathor-avisos > /dev/null 2>&1 || npx wrangler queues create creathor-avisos
+
+      - name: Secretos de la aplicación
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
+          WHATSAPP_PHONE_ID: ${{ secrets.WHATSAPP_PHONE_ID }}
+          WHATSAPP_APP_SECRET: ${{ secrets.WHATSAPP_APP_SECRET }}
+          WHATSAPP_VERIFY_TOKEN: ${{ secrets.WHATSAPP_VERIFY_TOKEN }}
+        run: |
+          # El secreto del webhook de Telegram se deriva del token: estable y sin otra clave que guardar.
+          if [ -n "$TELEGRAM_TOKEN" ]; then
+            TELEGRAM_WEBHOOK_SECRET=$(printf '%s:webhook-creathor' "$TELEGRAM_TOKEN" | sha256sum | cut -c1-48)
+            echo "::add-mask::$TELEGRAM_WEBHOOK_SECRET"
+            export TELEGRAM_WEBHOOK_SECRET
+          fi
+          # Solo se suben los que tienen valor; los vacíos no borran lo que ya estaba.
+          umask 077
+          jq -n 'env | with_entries(select(.key | IN("LLM_API_KEY","TELEGRAM_TOKEN","TELEGRAM_CHAT_ID","TELEGRAM_WEBHOOK_SECRET","WHATSAPP_TOKEN","WHATSAPP_PHONE_ID","WHATSAPP_APP_SECRET","WHATSAPP_VERIFY_TOKEN")) | select(.value != ""))' > "$RUNNER_TEMP/secretos.json"
+          echo "Secretos a subir: $(jq -r 'keys | join(", ")' "$RUNNER_TEMP/secretos.json")"
+
+      - name: Publicar
+        id: publicar
+        run: |
+          npx wrangler deploy --secrets-file "$RUNNER_TEMP/secretos.json" | tee "$RUNNER_TEMP/deploy.log"
+          rm -f "$RUNNER_TEMP/secretos.json"
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Registrar el webhook de Telegram
+        if: steps.publicar.outputs.url != ''
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          URL: ${{ steps.publicar.outputs.url }}
+        run: |
+          [ -n "$TELEGRAM_TOKEN" ] || { echo "Sin TELEGRAM_TOKEN: se omite."; exit 0; }
+          secreto=$(printf '%s:webhook-creathor' "$TELEGRAM_TOKEN" | sha256sum | cut -c1-48)
+          echo "::add-mask::$secreto"
+          curl -sf "https://api.telegram.org/bot${TELEGRAM_TOKEN}/setWebhook" \
+            --data-urlencode "url=${URL}/telegram/webhook" \
+            --data-urlencode "secret_token=${secreto}" \
+            --data-urlencode 'allowed_updates=["message"]' | jq '{ok, description}'
+
+      - name: Comprobar que responde
+        if: steps.publicar.outputs.url != ''
+        env:
+          URL: ${{ steps.publicar.outputs.url }}
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -sf "$URL/health" | tee /dev/stderr | jq -e '.estado == "ok"' > /dev/null; then
+              echo "### Publicado en $URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::$URL/health no respondió"
+          exit 1

@@ -44,7 +44,9 @@ migrations/           esquema de D1
 test/                 58 pruebas (npm test)
 ```
 
-## Despliegue paso a paso
+## Despliegue manual paso a paso
+
+Si prefieres que GitHub lo haga por ti, salta a «Despliegue automático con GitHub».
 
 Necesitas una cuenta de Cloudflare (plan gratuito) y Node.js 20 o superior. Todos los
 comandos se ejecutan dentro de esta carpeta (`cloudflare/`).
@@ -173,6 +175,60 @@ GATEWAY_URL=https://creathor.creathor.workers.dev npm start   # escanea el QR en
 ```
 
 Funciona igual que antes, pero tu PC tiene que estar encendido.
+
+## Despliegue automático con GitHub (recomendado)
+
+El flujo `.github/workflows/desplegar-cloudflare.yml` publica solo cada vez que cambia la rama
+`cloudflare`. Primero corre las pruebas. Después crea la base D1 y la cola si no existen, aplica
+las migraciones, sube los secretos, publica, registra el webhook de Telegram y comprueba
+`/health`. Con esto no necesitas los pasos 3 a 7 de arriba, y nunca pegas un secreto en un chat
+ni en el repositorio.
+
+### 1. Crear el token de Cloudflare
+
+En Cloudflare, ve a **Mi perfil → API Tokens → Create Token → Create Custom Token**, con solo
+estos permisos, todos en tu cuenta:
+
+| Permiso | Nivel |
+| --- | --- |
+| Account · Workers Scripts | Edit |
+| Account · D1 | Edit |
+| Account · Queues | Edit |
+| Account · Account Settings | Read |
+| User · User Details | Read |
+
+En *Account Resources* elige solo tu cuenta. Si quieres, pon una fecha de vencimiento (por
+ejemplo, 1 año) y renuévalo al vencer.
+
+El **Account ID** aparece en el panel de Workers, en la columna derecha.
+
+### 2. Crear el entorno en GitHub
+
+En el repositorio, ve a **Settings → Environments → New environment** y nómbralo `produccion`.
+En *Deployment branches and tags* elige **Selected branches** y agrega `cloudflare`. Así, un PR
+o cualquier otra rama no puede leer estos secretos.
+
+Dentro de `produccion`, crea esto:
+
+| Tipo | Nombre | Valor | ¿Obligatorio? |
+| --- | --- | --- | --- |
+| Variable | `CLOUDFLARE_ACCOUNT_ID` | El Account ID | Sí |
+| Secreto | `CLOUDFLARE_API_TOKEN` | El token del paso 1 | Sí |
+| Secreto | `LLM_API_KEY` | Clave de OpenRouter | Recomendado (sin ella, el chat queda en modo guiado) |
+| Secreto | `TELEGRAM_TOKEN` | Token de @BotFather | Recomendado |
+| Secreto | `TELEGRAM_CHAT_ID` | Tu número de chat (ver abajo) | Recomendado |
+| Secreto | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | De tu app de Meta | Solo si usas la opción A de WhatsApp |
+
+`TELEGRAM_WEBHOOK_SECRET` no hace falta: el flujo lo deriva del token y registra el webhook solo.
+Un secreto que dejes vacío no borra el valor que ya tenga el Worker.
+
+**Para saber tu `TELEGRAM_CHAT_ID`:** despliega una vez con solo `TELEGRAM_TOKEN`, escríbele
+`/id` a tu bot, guarda el número como secreto y vuelve a desplegar.
+
+### 3. Desplegar
+
+Cada push a la rama `cloudflare` que toque `cloudflare/` publica la nueva versión. Puedes ver
+el resultado en la pestaña **Actions**, donde el resumen muestra la dirección publicada.
 
 ## Desarrollo local
 
