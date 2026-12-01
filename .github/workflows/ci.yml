@@ -108,3 +108,24 @@ jobs:
       - run: node --check src/index.js
       - run: npm test
       - run: npm audit --omit=dev --audit-level=critical
+
+  cloudflare:
+    name: Versión Cloudflare (Worker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cloudflare
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run tipos
+      - run: npm test
+      - name: El Worker empaqueta (sin publicar)
+        run: npx wrangler deploy --dry-run --outdir dist
+      - run: npm audit --omit=dev --audit-level=critical
