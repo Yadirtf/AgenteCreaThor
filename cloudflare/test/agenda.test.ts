@@ -35,8 +35,8 @@ describe("agenda en hora de Bogotá", () => {
 
 describe("catálogo", () => {
   it("busca sin tildes y por presupuesto", () => {
-    expect(CATALOGO.buscar("hotelería").map((s) => s.id)).toEqual(["hotelos"]);
-    expect(CATALOGO.buscar("", 2_000_000).map((s) => s.id)).toEqual(["landing-ia"]);
+    expect(CATALOGO.buscar("facturación").map((s) => s.id)).toEqual(["desarrollo-medida"]);
+    expect(CATALOGO.buscar("", 4_500_000).map((s) => s.id)).toEqual(["app-android"]);
     expect(formatearCop(1_200_000)).toBe("$1.200.000");
   });
 });

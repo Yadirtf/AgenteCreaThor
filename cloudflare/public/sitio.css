@@ -38,6 +38,10 @@ a { color: inherit; }
 .btn-oro:hover { box-shadow: 0 12px 28px rgba(242, 178, 58, .45); }
 .btn-contorno { border: 1.5px solid rgba(255, 255, 255, .35); color: #fff; background: rgba(255, 255, 255, .04); }
 .btn-contorno:hover { border-color: var(--oro-400); color: var(--oro-400); }
+.btn-whatsapp { background: linear-gradient(180deg, #25c460, #0f9046); color: #fff; box-shadow: 0 8px 22px rgba(37, 211, 102, .32); }
+.btn-whatsapp:hover { box-shadow: 0 12px 28px rgba(37, 211, 102, .45); }
+.btn-whatsapp:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.btn-whatsapp svg { width: 24px; height: 24px; flex: none; }
 .btn-chico { padding: 10px 18px; font-size: .95rem; }
 
 /* ---------- Cabecera ---------- */
@@ -115,7 +119,8 @@ a { color: inherit; }
 .llamado-caja { display: flex; align-items: center; gap: 28px; padding: 40px 44px; border-radius: 24px; color: #fff; background: radial-gradient(600px 300px at 90% 0%, rgba(242, 178, 58, .18), transparent 60%), linear-gradient(160deg, var(--marino-700), var(--marino-900)); box-shadow: var(--sombra-fuerte); }
 .llamado-caja h2 { font-size: 1.9rem; }
 .llamado-caja p { color: #c9d3ea; margin: 6px 0 0; }
-.llamado-caja .btn { margin-left: auto; white-space: nowrap; }
+.llamado-acciones { margin-left: auto; display: flex; flex-direction: column; gap: 12px; }
+.llamado-caja .btn { white-space: nowrap; }
 .pie { background: var(--marino-900); color: #93a0c0; font-size: .9rem; }
 .pie-fila { display: flex; align-items: center; gap: 24px; padding: 28px 20px; flex-wrap: wrap; }
 .pie p { margin: 0; flex: 1; }
@@ -164,11 +169,12 @@ a { color: inherit; }
   .heroe-emblema { order: -1; }
   .heroe-emblema img { width: 220px; }
   .servicios, .pasos { grid-template-columns: 1fr 1fr; }
+  .servicio-cta { grid-column: 1 / -1; }
   .franja-rejilla { grid-template-columns: 1fr 1fr; }
   .franja-rejilla div:nth-child(3) { border-left: 0; }
   .franja-rejilla div:nth-child(n + 3) { border-top: 1px solid var(--borde); }
   .llamado-caja { flex-direction: column; text-align: center; }
-  .llamado-caja .btn { margin-left: 0; }
+  .llamado-acciones { margin-left: 0; flex-direction: row; flex-wrap: wrap; justify-content: center; }
 }
 @media (max-width: 600px) {
   .heroe { padding: 40px 0 100px; }
@@ -179,4 +185,5 @@ a { color: inherit; }
   .lanzador { padding: 8px; }
   .chat { right: 0; bottom: 0; width: 100vw; height: 100dvh; border-radius: 0; }
   .llamado-caja { padding: 32px 22px; }
+  .llamado-acciones { flex-direction: column; align-self: stretch; }
 }
