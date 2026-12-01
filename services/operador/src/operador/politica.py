@@ -12,6 +12,7 @@ class Accion(StrEnum):
     REINICIAR = "reiniciar"
     DETENER = "detener"
     INICIAR = "iniciar"
+    CONGELAR = "congelar"  # SIGSTOP: simula un servicio colgado para demostrar la autocuración
 
 
 # Servicios que se pueden reiniciar, detener o iniciar. No incluye gateway (sirve el panel),

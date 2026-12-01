@@ -53,6 +53,21 @@ class PanelAdmin:
             "docker": self._docker(),
         }
 
+    def bitacora(self) -> list[dict[str, Any]]:
+        """Acciones de personas y reinicios automáticos del operador, de la más reciente."""
+        automaticas = [
+            {
+                "fecha": a["fecha"],
+                "usuario": "autocuración",
+                "accion": f"reiniciar {a['contenedor']} (no respondía)",
+                "resultado": a["resultado"],
+                "exito": a["exito"],
+            }
+            for a in self._autocuracion().get("historial", [])
+        ]
+        registros = [*self.auditoria.recientes(), *automaticas]
+        return sorted(registros, key=lambda r: str(r["fecha"]), reverse=True)
+
     def leads(self) -> list[dict[str, Any]]:
         return _consultar(self._crm.listar)
 
@@ -83,9 +98,26 @@ class PanelAdmin:
         if self._operador is None:
             return {"disponible": False, "motivo": "operador no configurado"}
         try:
-            return {"disponible": True, "servicios": self._operador.servicios()}
+            servicios = self._operador.servicios()
         except (ServicioNoDisponible, AccionRechazada) as error:
             return {"disponible": False, "motivo": str(error)}
+        curacion = self._autocuracion()
+        return {
+            "disponible": True,
+            "servicios": servicios,
+            "autocuracion": {
+                "activa": bool(curacion.get("activa")),
+                "reinicios": len(curacion.get("historial", [])),
+            },
+        }
+
+    def _autocuracion(self) -> dict[str, Any]:
+        if self._operador is None:
+            return {}
+        try:
+            return self._operador.autocuracion()
+        except (ServicioNoDisponible, AccionRechazada):
+            return {}
 
     def _exigir_operador(self) -> ClienteOperador:
         if self._operador is None:

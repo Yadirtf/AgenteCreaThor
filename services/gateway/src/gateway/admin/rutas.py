@@ -63,7 +63,7 @@ def crear_rutas(panel: PanelAdmin, auth: Autenticador) -> APIRouter:
 
     @rutas.get("/bitacora")
     def bitacora(_: Usuario) -> list[dict[str, Any]]:
-        return panel.auditoria.recientes()
+        return panel.bitacora()
 
     @rutas.post("/telegram/prueba")
     def probar_telegram(usuario: Usuario) -> dict[str, Any]:

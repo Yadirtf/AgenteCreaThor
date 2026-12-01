@@ -29,6 +29,10 @@ class ClienteOperador:
         resultado: dict[str, Any] = self._pedir("GET", "/servicios")
         return resultado
 
+    def autocuracion(self) -> dict[str, Any]:
+        resultado: dict[str, Any] = self._pedir("GET", "/autocuracion")
+        return resultado
+
     def ejecutar(self, servicio: str, accion: str) -> dict[str, Any]:
         resultado: dict[str, Any] = self._pedir("POST", f"/servicios/{servicio}/{accion}")
         return resultado

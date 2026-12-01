@@ -16,5 +16,6 @@ Sirve como guion para la sustentación («¿por qué eligieron X y no Y?»).
 | [0009](0009-llm-en-el-chat-web.md) | LLM en el chat web con herramientas y respaldo guiado | Aceptada |
 | [0010](0010-canal-whatsapp-propio.md) | Canal WhatsApp con puente propio sobre el mismo asistente | Aceptada |
 | [0011](0011-panel-admin-y-operador.md) | Panel administrativo y operador de Docker en lista blanca | Aceptada |
+| [0012](0012-autorecuperacion.md) | Autorecuperación: reinicio por Docker y autocuración de servicios colgados | Aceptada |
 
 Plantilla: copia [`0000-plantilla.md`](0000-plantilla.md).

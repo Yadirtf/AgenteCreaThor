@@ -72,7 +72,7 @@ gRPC; si solo aviso que algo pasó, Kafka* ([ADR 0002](docs/adr/0002-grpc-intern
 | ms-agenda | Disponibilidad y reservas | REST | `cita.agendada`, `cita.cancelada` | — |
 | ms-notificaciones | Avisos al ingeniero con PDF de la cotización y seguimiento a 48 h (idempotente, DLQ) | `/health` | `notificacion.enviada` | `lead.calificado`, `cotizacion.generada`, `cita.*` |
 | gateway | Herramientas del agente, chat (LLM + respaldo guiado), panel, MCP | HTTP | — | — |
-| operador | Acciones de Docker en lista blanca para el panel admin ([ADR 0011](docs/adr/0011-panel-admin-y-operador.md)) | REST interno | — | — |
+| operador | Acciones de Docker en lista blanca para el panel admin y autocuración de réplicas *unhealthy* ([ADR 0011](docs/adr/0011-panel-admin-y-operador.md), [0012](docs/adr/0012-autorecuperacion.md)) | REST interno | — | — |
 | whatsapp (opcional) | Canal WhatsApp con número secundario (Node + Baileys) | QR en :8091 | — | — |
 
 Cada servicio sigue una **arquitectura hexagonal ligera**: `dominio.py` (reglas puras),
