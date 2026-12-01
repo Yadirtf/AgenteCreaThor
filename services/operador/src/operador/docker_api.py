@@ -33,18 +33,8 @@ class DockerApi:
         datos: dict[str, Any] = self._pedir("GET", f"/containers/{contenedor_id}/json").json()
         return datos
 
-    def accion(self, contenedor_id: str, accion: str) -> None:
-        params: dict[str, str] | None = {"t": "10"} if accion in {"restart", "stop"} else None
-        if accion == "freeze":  # congela el proceso principal; el healthcheck sigue corriendo
-            accion, params = "kill", {"signal": "SIGSTOP"}
-        self._pedir("POST", f"/containers/{contenedor_id}/{accion}", params=params)
-
-    def crear(self, nombre: str, especificacion: dict[str, Any]) -> str:
-        r = self._pedir("POST", "/containers/create", params={"name": nombre}, json=especificacion)
-        return str(r.json()["Id"])
-
-    def eliminar(self, contenedor_id: str) -> None:
-        self._pedir("DELETE", f"/containers/{contenedor_id}", params={"force": "1"})
+    def reiniciar(self, contenedor_id: str) -> None:
+        self._pedir("POST", f"/containers/{contenedor_id}/restart", params={"t": "10"})
 
     def _pedir(self, metodo: str, ruta: str, **kwargs: Any) -> httpx.Response:
         try:

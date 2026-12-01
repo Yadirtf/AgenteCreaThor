@@ -1,1 +1,1 @@
-"""ms-operador: único servicio con acceso a Docker, limitado a una lista blanca."""
+"""ms-operador: vigilante de autocuración, único servicio con acceso a Docker."""

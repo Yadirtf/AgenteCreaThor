@@ -84,15 +84,6 @@ class RepositorioPostgres:
             ).fetchall()
         return [_cita(f) for f in filas]
 
-    def desde(self, inicio: datetime, limite: int) -> list[Cita]:
-        with self._pool.connection() as conn:
-            filas = conn.execute(
-                f"SELECT {_COLUMNAS} FROM agenda.citas WHERE inicio >= %s"  # noqa: S608
-                " ORDER BY inicio LIMIT %s",
-                (inicio, limite),
-            ).fetchall()
-        return [_cita(f) for f in filas]
-
 
 def _fila(c: Cita) -> tuple[Any, ...]:
     return (c.id, c.lead_id, c.inicio, c.modalidad.value, c.estado.value, c.notas)

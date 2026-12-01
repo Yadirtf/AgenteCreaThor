@@ -36,11 +36,3 @@ class RepositorioEnMemoria:
 
     def por_lead(self, lead_id: str) -> list[Cita]:
         return [c for c in self._citas.values() if c.lead_id == lead_id]
-
-    def desde(self, inicio: datetime, limite: int) -> list[Cita]:
-        futuras = sorted((c for c in self._citas.values() if c.inicio >= inicio), key=_inicio)
-        return futuras[:limite]
-
-
-def _inicio(c: Cita) -> datetime:
-    return c.inicio

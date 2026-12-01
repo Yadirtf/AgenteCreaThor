@@ -21,18 +21,21 @@ tenían política de reinicio y nadie atendía el caso 2.
 - **Caso 1:** `restart: unless-stopped` en todos los contenedores de larga vida (microservicios,
   gateway, operador, Kafka, PostgreSQL, Redis, Kafka UI). Docker los levanta en segundos y
   también al encender el equipo. No los levanta si alguien los detuvo a propósito
-  (`docker compose stop` o el botón «Detener» del panel): así funcionan las demos de caos.
-- **Caso 2:** el `operador` (ADR 0011) revisa cada 15 s las réplicas *unhealthy* de su lista
-  blanca y las reinicia, con una espera de 120 s por réplica para no entrar en bucle mientras
-  arranca. Cada reinicio queda en la bitácora del panel como «autocuración».
-- Para demostrarlo, el panel tiene la acción **«Simular cuelgue»**: envía `SIGSTOP` al proceso
-  (lo congela sin matarlo). Línea de tiempo medida: a los ~75 s el healthcheck lo marca
-  *unhealthy* (10 sondas fallidas × 5 s) y a los ~95 s ya está reiniciado y en verde.
+  (`docker compose stop`): así funcionan las demos de caos.
+- **Caso 2:** el servicio `operador`, único con el socket de Docker, revisa cada 15 s las
+  réplicas *unhealthy* de su lista blanca (`politica.py`) y las reinicia, con una espera de
+  120 s por réplica para no entrar en bucle mientras arranca. Cada reinicio queda en sus logs
+  (`docker compose logs operador`). No publica puertos ni tiene API: solo vigila.
+- Para probarlo a mano: `docker compose kill -s SIGSTOP cotizador` congela el proceso sin
+  matarlo. A los ~75 s el healthcheck lo marca *unhealthy* (10 sondas fallidas × 5 s) y a los
+  ~95 s ya está reiniciado y en verde.
+- Actualización 2026-12-01: el panel administrativo (ADR 0011) se retiró; el operador quedó
+  solo con esta función.
 
 ## Alternativas consideradas
 
 - **Contenedor `willfarrell/autoheal`:** hace lo mismo, pero es otra imagen con el socket de
-  Docker y sin lista blanca. Reutilizar el operador mantiene un solo punto con ese privilegio.
+  Docker y sin lista blanca. El operador propio mantiene la lista blanca en el código.
 - **Kubernetes (liveness probes):** resuelve ambos casos de forma nativa, pero es
   desproporcionado para un equipo de 8 GB y para el alcance del curso.
 

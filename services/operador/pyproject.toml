@@ -1,12 +1,10 @@
 [project]
 name = "operador"
 version = "0.1.0"
-description = "ms-operador: acciones de Docker en lista blanca (reiniciar, detener, escalar) para el panel admin"
+description = "ms-operador: autocuración de réplicas unhealthy (lista blanca)"
 requires-python = ">=3.12"
 dependencies = [
   "comun",
-  "fastapi>=0.115",
-  "uvicorn[standard]>=0.32",
   "httpx>=0.27",
   "pydantic-settings>=2.6",
 ]

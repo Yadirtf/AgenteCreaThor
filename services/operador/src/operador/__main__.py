@@ -3,10 +3,7 @@
 import logging
 import socket
 
-import uvicorn
-
 from comun import logs
-from operador.api import crear_app
 from operador.autocuracion import Autocurador
 from operador.casos_uso import Operador
 from operador.config import Config
@@ -28,13 +25,8 @@ def main() -> None:
     logs.configurar("ms-operador", c.nivel_log)
     docker = DockerApi(c.socket_docker)
     proyecto = _proyecto(docker, c.proyecto)
-    log.info("operando el proyecto Compose %s", proyecto)
-    operador = Operador(docker, proyecto)
-    autocurador = Autocurador(operador, c.autocuracion_s) if c.autocuracion_s > 0 else None
-    app = crear_app(operador, c.token_interno, autocurador)
-    if autocurador is not None:
-        autocurador.iniciar()
-    uvicorn.run(app, host="0.0.0.0", port=c.puerto, log_config=None)  # noqa: S104
+    log.info("vigilando el proyecto Compose %s", proyecto)
+    Autocurador(Operador(docker, proyecto), c.autocuracion_s).vigilar()
 
 
 if __name__ == "__main__":

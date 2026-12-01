@@ -1,17 +1,16 @@
 from typing import Any
 
+import httpx
+import pytest
 from dobles_docker import MotorFalso, contenedor
-from fastapi.testclient import TestClient
 
-from operador.api import crear_app
 from operador.autocuracion import Autocurador
-from operador.casos_uso import Operador
+from operador.casos_uso import ONEOFF, Operador
+from operador.docker_api import DockerApi, ErrorDocker
 
 
 def colgado(servicio: str, numero: int = 1) -> dict[str, Any]:
-    c = contenedor(servicio, numero)
-    c["Status"] = "Up 5 minutes (unhealthy)"
-    return c
+    return contenedor(servicio, numero, salud="unhealthy")
 
 
 class Reloj:
@@ -23,10 +22,14 @@ class Reloj:
 
 def test_reinicia_solo_lo_unhealthy_de_la_lista_blanca() -> None:
     motor = MotorFalso(colgado("cotizador"), contenedor("agenda"), colgado("postgres"))
-    curador = Autocurador(Operador(motor, "p"))
-    assert curador.revisar() == ["creathor-cotizador-1"]
-    assert motor.acciones == [("id-cotizador-1", "restart")]
-    assert curador.historial()[0]["servicio"] == "cotizador"
+    assert Autocurador(Operador(motor, "p")).revisar() == ["creathor-cotizador-1"]
+    assert motor.reiniciados == ["id-cotizador-1"]
+
+
+def test_ignora_contenedores_de_un_solo_uso() -> None:
+    efimero = colgado("crm")
+    efimero["Labels"][ONEOFF] = "True"
+    assert Autocurador(Operador(MotorFalso(efimero), "p")).revisar() == []
 
 
 def test_espera_antes_de_volver_a_reiniciar_la_misma_replica() -> None:
@@ -40,17 +43,14 @@ def test_espera_antes_de_volver_a_reiniciar_la_misma_replica() -> None:
     assert curador.revisar() == ["creathor-crm-1"]
 
 
-def test_api_expone_el_historial() -> None:
-    motor = MotorFalso(colgado("agenda"))
-    curador = Autocurador(Operador(motor, "p"))
-    curador.revisar()
-    c = TestClient(crear_app(Operador(motor, "p"), "s", curador))
-    assert c.get("/autocuracion").status_code == 401
-    datos = c.get("/autocuracion", headers={"x-api-key": "s"}).json()
-    assert datos["activa"] and datos["historial"][0]["contenedor"] == "creathor-agenda-1"
+def test_docker_api_traduce_errores_del_motor() -> None:
+    def responder(peticion: httpx.Request) -> httpx.Response:
+        if peticion.url.path.endswith("/containers/json"):
+            assert "creathor" in peticion.url.params["filters"]
+            return httpx.Response(200, json=[{"Id": "x"}])
+        return httpx.Response(404, json={"message": "No such container"})
 
-
-def test_congelar_envia_sigstop() -> None:
-    motor = MotorFalso(contenedor("cotizador"))
-    Operador(motor, "p").ejecutar("cotizador", "congelar")
-    assert motor.acciones == [("id-cotizador-1", "freeze")]
+    docker = DockerApi(transporte=httpx.MockTransport(responder))
+    assert docker.listar("creathor") == [{"Id": "x"}]
+    with pytest.raises(ErrorDocker, match="No such container"):
+        docker.reiniciar("x")

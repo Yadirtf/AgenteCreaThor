@@ -24,17 +24,8 @@ class Config(BaseSettings):
     llm_url: str = "https://openrouter.ai/api/v1"
     llm_timeout_s: float = 25.0
     nombre_asesora: str = "Sofía"
-    # Panel administrativo (/admin.html). Sin clave, el panel queda deshabilitado.
-    admin_usuario: str = "admin"
-    admin_clave: str = ""
-    admin_horas_sesion: float = 8
-    operador_url: str = ""  # ms-operador: acciones de Docker en lista blanca
-    redis_addr: str = ""  # host:puerto, solo para mostrar su salud
-    postgres_addr: str = ""
 
-    @field_validator(
-        "llm_api_key", "llm_modelo", "llm_url", "admin_usuario", "admin_clave", mode="after"
-    )
+    @field_validator("llm_api_key", "llm_modelo", "llm_url", mode="after")
     @classmethod
     def _sin_espacios(cls, valor: str) -> str:
         return valor.strip()  # tolera .env editados en Windows (\r al final)

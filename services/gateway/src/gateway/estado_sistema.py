@@ -1,8 +1,6 @@
 """Panel de estado: salud de cada servicio y retraso (lag) de los consumidores Kafka."""
 
 import logging
-import socket
-from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
@@ -22,7 +20,7 @@ class EstadoSistema:
         kafka_bootstrap: str,
         extras: dict[str, str] | None = None,
     ) -> None:
-        """``sondas``: nombre → (tipo "grpc" | "http" | "tcp" | "redis", destino).
+        """``sondas``: nombre → (tipo "grpc" | "http", destino).
 
         ``extras``: datos fijos para el panel (p. ej. modo del chat) más el campo especial
         ``avisos_url``: /health de notificaciones, que informa si Telegram está listo.
@@ -35,7 +33,7 @@ class EstadoSistema:
 
     def consultar(self) -> dict[str, Any]:
         futuros = {
-            nombre: self._hilos.submit(SONDAS[tipo], destino, 1.0)
+            nombre: self._hilos.submit(grpc_sano if tipo == "grpc" else http_sano, destino, 1.0)
             for nombre, (tipo, destino) in self._sondas.items()
         }
         servicios = [{"nombre": n, "sano": f.result()} for n, f in futuros.items()]
@@ -85,35 +83,3 @@ class EstadoSistema:
         finally:
             consumidor.close()
         return {"grupo": grupo, "lag_total": sum(d["lag"] for d in detalle), "particiones": detalle}
-
-
-def _conectar(destino: str, timeout: float) -> socket.socket:
-    host, _, puerto = destino.rpartition(":")
-    return socket.create_connection((host, int(puerto)), timeout=timeout)
-
-
-def tcp_sano(destino: str, timeout: float = 1.0) -> bool:
-    """El puerto acepta conexiones (p. ej. PostgreSQL)."""
-    try:
-        with _conectar(destino, timeout):
-            return True
-    except (OSError, ValueError):
-        return False
-
-
-def redis_sano(destino: str, timeout: float = 1.0) -> bool:
-    """Redis responde PONG al comando PING (protocolo RESP, sin dependencias)."""
-    try:
-        with _conectar(destino, timeout) as conexion:
-            conexion.sendall(b"PING\r\n")
-            return conexion.recv(16).startswith(b"+PONG")
-    except (OSError, ValueError):
-        return False
-
-
-SONDAS: dict[str, Callable[[str, float], bool]] = {
-    "grpc": grpc_sano,
-    "http": http_sano,
-    "tcp": tcp_sano,
-    "redis": redis_sano,
-}

@@ -5,15 +5,12 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from comun.http_util import instalar_correlacion
-from gateway.admin.autenticacion import CABECERA_CSRF, Autenticador
-from gateway.admin.panel import PanelAdmin
-from gateway.admin.rutas import crear_rutas
 from gateway.agente_llm.enrutador import Enrutador
 from gateway.conversacion.sesion import AlmacenSesiones
 from gateway.estado_sistema import EstadoSistema
@@ -43,7 +40,6 @@ def crear_app(
     estado: EstadoSistema,
     origenes: list[str],
     limitador: Limitador | None = None,
-    admin: tuple[PanelAdmin, Autenticador] | None = None,
 ) -> FastAPI:
     sesiones = AlmacenSesiones()
     limitador = limitador or Limitador()
@@ -58,18 +54,8 @@ def crear_app(
     app = FastAPI(title="gateway", version="0.1.0", lifespan=ciclo_de_vida)
     instalar_correlacion(app)
     app.add_middleware(
-        CORSMiddleware,
-        allow_origins=origenes,
-        allow_methods=["GET", "POST", "PUT", "DELETE"],
-        allow_headers=["content-type", CABECERA_CSRF],
+        CORSMiddleware, allow_origins=origenes, allow_methods=["GET", "POST"], allow_headers=["*"]
     )
-
-    @app.middleware("http")
-    async def _sin_cache_admin(request: Request, siguiente: Any) -> Response:
-        respuesta: Response = await siguiente(request)
-        if request.url.path.startswith("/api/admin"):
-            respuesta.headers["Cache-Control"] = "no-store"  # datos de clientes: no cachear
-        return respuesta
 
     @app.get("/health")
     def salud() -> dict[str, str]:
@@ -90,9 +76,6 @@ def crear_app(
     @app.get("/api/estado")
     def estado_sistema() -> dict[str, Any]:
         return estado.consultar()
-
-    if admin is not None:
-        app.include_router(crear_rutas(*admin))
 
     app.mount("/mcp", mcp_app)
     app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
