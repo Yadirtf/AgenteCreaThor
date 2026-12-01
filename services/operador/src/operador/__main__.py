@@ -7,6 +7,7 @@ import uvicorn
 
 from comun import logs
 from operador.api import crear_app
+from operador.autocuracion import Autocurador
 from operador.casos_uso import Operador
 from operador.config import Config
 from operador.docker_api import ETIQUETA_PROYECTO, DockerApi
@@ -28,7 +29,11 @@ def main() -> None:
     docker = DockerApi(c.socket_docker)
     proyecto = _proyecto(docker, c.proyecto)
     log.info("operando el proyecto Compose %s", proyecto)
-    app = crear_app(Operador(docker, proyecto), c.token_interno)
+    operador = Operador(docker, proyecto)
+    autocurador = Autocurador(operador, c.autocuracion_s) if c.autocuracion_s > 0 else None
+    app = crear_app(operador, c.token_interno, autocurador)
+    if autocurador is not None:
+        autocurador.iniciar()
     uvicorn.run(app, host="0.0.0.0", port=c.puerto, log_config=None)  # noqa: S104
 
 

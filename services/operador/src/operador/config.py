@@ -10,4 +10,5 @@ class Config(BaseSettings):
     token_interno: str = ""  # obligatorio: sin token el operador no arranca
     socket_docker: str = "/var/run/docker.sock"
     proyecto: str = ""  # nombre del proyecto Compose; vacío = se detecta solo
+    autocuracion_s: float = 15  # cada cuánto se buscan réplicas unhealthy; 0 = apagada
     nivel_log: str = "INFO"

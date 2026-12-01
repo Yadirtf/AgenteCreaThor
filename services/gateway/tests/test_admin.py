@@ -46,6 +46,17 @@ class NotificacionesFalsas:
 def operador_falso(vistos: list[str]) -> ClienteOperador:
     def responder(peticion: httpx.Request) -> httpx.Response:
         vistos.append(f"{peticion.method} {peticion.url.path}")
+        if peticion.url.path == "/autocuracion":
+            historial = [
+                {
+                    "fecha": "2026-01-01T00:00:00+00:00",
+                    "servicio": "crm",
+                    "contenedor": "p-crm-1",
+                    "resultado": "reiniciado",
+                    "exito": True,
+                }
+            ]
+            return httpx.Response(200, json={"activa": True, "historial": historial})
         if peticion.url.path == "/servicios":
             return httpx.Response(200, json={"agenda": {"replicas": [], "gestionable": True}})
         if "postgres" in peticion.url.path:
@@ -112,6 +123,7 @@ def test_vista_trae_topologia_estado_y_docker() -> None:
     assert {n["id"] for n in datos["topologia"]["nodos"]} >= {"gateway", "kafka", "agenda"}
     assert datos["estado"]["servicios"] == [{"nombre": "catalogo", "sano": False}]
     assert datos["docker"]["disponible"] is True
+    assert datos["docker"]["autocuracion"] == {"activa": True, "reinicios": 1}
 
 
 def test_leads_y_citas() -> None:
@@ -141,6 +153,7 @@ def test_accion_se_reenvia_al_operador_y_queda_en_la_bitacora() -> None:
     assert [(b["accion"], b["exito"]) for b in bitacora] == [
         ("detener postgres", False),
         ("reiniciar agenda", True),
+        ("reiniciar p-crm-1 (no respondía)", True),  # autocuración del operador
     ]
 
 

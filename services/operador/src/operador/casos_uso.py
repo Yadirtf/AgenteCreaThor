@@ -21,7 +21,12 @@ log = logging.getLogger(__name__)
 SERVICIO = "com.docker.compose.service"
 NUMERO = "com.docker.compose.container-number"
 ONEOFF = "com.docker.compose.oneoff"
-_VERBO = {Accion.REINICIAR: "restart", Accion.DETENER: "stop", Accion.INICIAR: "start"}
+_VERBO = {
+    Accion.REINICIAR: "restart",
+    Accion.DETENER: "stop",
+    Accion.INICIAR: "start",
+    Accion.CONGELAR: "freeze",
+}
 _CAMPOS_CONFIG = ("Image", "Cmd", "Entrypoint", "Env", "WorkingDir", "User", "Healthcheck")
 
 
@@ -71,6 +76,19 @@ class Operador:
             nombres.append(nombre)
         log.info("%s escalado a %d réplicas", servicio, deseadas)
         return nombres
+
+    def no_saludables(self) -> list[tuple[str, Replica]]:
+        """Réplicas en ejecución que su healthcheck marca *unhealthy* (lista blanca)."""
+        return [
+            (servicio, r)
+            for servicio, replicas in self._por_servicio().items()
+            if servicio in GESTIONABLES
+            for r in replicas
+            if r.estado == "running" and r.salud == "unhealthy"
+        ]
+
+    def reiniciar_replica(self, replica: Replica) -> None:
+        self._motor.accion(replica.id, "restart")
 
     def _replicas(self, servicio: str) -> list[Replica]:
         replicas = self._por_servicio().get(servicio, [])

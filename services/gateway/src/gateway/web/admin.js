@@ -5,13 +5,14 @@
   const COP = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
   const FECHA = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const HORA = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", hour: "numeric", minute: "2-digit", second: "2-digit" });
-  const ACCIONES = [["reiniciar", "Reiniciar"], ["detener", "Detener"], ["iniciar", "Iniciar"]];
+  const ACCIONES = [["reiniciar", "Reiniciar"], ["detener", "Detener"], ["congelar", "Simular cuelgue"], ["iniciar", "Iniciar"]];
 
   let vistaActual = "mapa";
   let ultimaVista = null;
   let elegido = null;
   let leads = [];
   let temporizador = null;
+  let reiniciosAutomaticos = null; // para avisar cuando la autocuración actúe
   let accionesEnCurso = 0; // mientras se confirma o ejecuta, el detalle no se repinta
 
   // ---------- Utilidades ----------
@@ -148,11 +149,17 @@
     const kafka = ultimaVista.estado.kafka;
     const lag = kafka.disponible ? kafka.grupos.reduce((t, g) => t + g.lag_total, 0) : "—";
     const chat = ultimaVista.estado.chat === "llm" ? "LLM" : "Guiado";
+    const curacion = docker.autocuracion || { activa: false, reinicios: 0 };
+    if (reiniciosAutomaticos !== null && curacion.reinicios > reiniciosAutomaticos) {
+      avisar("Autocuración: el operador reinició un servicio que no respondía. Mira la bitácora.");
+    }
+    reiniciosAutomaticos = curacion.reinicios;
     const kpi = (titulo, valor, malo) => crear("div", { class: `kpi${malo ? " malo" : ""}` }, [crear("span", { texto: titulo }), crear("strong", { texto: String(valor) })]);
     $("kpis").replaceChildren(
       kpi("Componentes en línea", `${sanos}/${nodos.length}`, sanos < nodos.length),
       kpi("Contenedores en ejecución", replicas, !docker.disponible),
       kpi("Lag total de Kafka", lag, lag === "—" || lag > 50),
+      kpi("Autocuraciones", curacion.activa ? curacion.reinicios : "apagada", !curacion.activa),
       kpi("Modo del chat", chat, false),
     );
   }
@@ -183,6 +190,7 @@
         const posibles = ACCIONES.filter(([a]) => (a === "iniciar") !== enMarcha);
         partes.push(crear("div", { class: "acciones" }, posibles.map(([accion, etiqueta]) =>
           botonConfirmable(etiqueta, accion === "iniciar" ? "btn-borde" : "btn-peligro", () => ejecutar(nodo.id, accion, etiqueta)))));
+        partes.push(crear("p", { class: "sutil nota", texto: "«Simular cuelgue» congela el proceso sin matarlo: en ~1 minuto el healthcheck lo marca unhealthy y la autocuración lo reinicia sola." }));
       }
       if (docker.max_replicas) partes.push(controlEscala(nodo.id, docker));
       if (!docker.gestionable) partes.push(crear("p", { class: "sutil", texto: "Por seguridad, este componente no se gestiona desde el panel." }));

@@ -16,6 +16,7 @@ services:
   kafka:
     image: apache/kafka:3.8.0
     container_name: kafka
+    restart: unless-stopped
     ports: ["9094:9094"]
     environment:
       KAFKA_NODE_ID: 1
@@ -51,6 +52,7 @@ services:
 
   kafka-ui:
     image: provectuslabs/kafka-ui:v0.7.2
+    restart: unless-stopped
     ports: ["8090:8080"]
     environment:
       KAFKA_CLUSTERS_0_NAME: local
@@ -61,6 +63,7 @@ services:
 
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: vendebot
       POSTGRES_USER: admin
@@ -76,6 +79,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -208,6 +212,7 @@ services:
   # Único contenedor con acceso a Docker, para el panel admin. Defensa en profundidad:
   # sin puerto publicado (solo la red interna), token interno obligatorio, lista blanca de
   # servicios y acciones en el código, sistema de archivos de solo lectura y sin capacidades.
+  # También reinicia las réplicas «unhealthy» (autocuración, ADR 0012).
   operador:
     <<: *python
     build: {context: ., dockerfile: docker/python.Dockerfile, args: {SERVICIO: operador}}

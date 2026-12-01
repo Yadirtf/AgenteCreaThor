@@ -34,7 +34,9 @@ class DockerApi:
         return datos
 
     def accion(self, contenedor_id: str, accion: str) -> None:
-        params = {"t": "10"} if accion in {"restart", "stop"} else None
+        params: dict[str, str] | None = {"t": "10"} if accion in {"restart", "stop"} else None
+        if accion == "freeze":  # congela el proceso principal; el healthcheck sigue corriendo
+            accion, params = "kill", {"signal": "SIGSTOP"}
         self._pedir("POST", f"/containers/{contenedor_id}/{accion}", params=params)
 
     def crear(self, nombre: str, especificacion: dict[str, Any]) -> str:

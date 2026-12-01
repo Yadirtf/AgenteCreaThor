@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, FastAPI, HTTPException, status
 from pydantic import BaseModel, Field
 
 from comun.http_util import exigir_token, instalar_correlacion
+from operador.autocuracion import Autocurador
 from operador.casos_uso import Operador
 from operador.docker_api import ErrorDocker
 from operador.politica import AccionNoPermitida, ServicioNoEncontrado
@@ -16,7 +17,7 @@ class Escala(BaseModel):
     replicas: int = Field(ge=1, le=10)
 
 
-def crear_app(operador: Operador, token: str) -> FastAPI:
+def crear_app(operador: Operador, token: str, autocurador: Autocurador | None = None) -> FastAPI:
     if not token:
         raise ValueError("El operador exige OPERADOR_TOKEN_INTERNO")  # nunca abierto
     app = FastAPI(title="ms-operador", version="0.1.0")
@@ -38,6 +39,12 @@ def crear_app(operador: Operador, token: str) -> FastAPI:
     @rutas.put("/{servicio}/replicas")
     def escalar(servicio: str, cuerpo: Escala) -> dict[str, Any]:
         return {"contenedores": _traducir(lambda: operador.escalar(servicio, cuerpo.replicas))}
+
+    @app.get("/autocuracion", dependencies=[Depends(exigir_token(token))])
+    def autocuracion() -> dict[str, Any]:
+        if autocurador is None:
+            return {"activa": False, "historial": []}
+        return {"activa": True, "historial": autocurador.historial()}
 
     app.include_router(rutas)
     return app
