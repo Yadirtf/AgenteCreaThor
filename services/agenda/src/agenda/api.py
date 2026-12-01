@@ -41,12 +41,8 @@ def crear_app(agenda: Agenda, token: str = "") -> FastAPI:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Cita no encontrada") from error
 
     @rutas.get("/citas")
-    def listar(
-        lead_id: str = "", limite: int = Query(default=50, ge=1, le=200)
-    ) -> list[CitaSalida]:
-        """Con ``lead_id``: las citas de ese lead. Sin él: las próximas (panel admin)."""
-        citas = agenda.de_lead(lead_id) if lead_id else agenda.proximas(limite)
-        return [CitaSalida.desde(c) for c in citas]
+    def de_lead(lead_id: str) -> list[CitaSalida]:
+        return [CitaSalida.desde(c) for c in agenda.de_lead(lead_id)]
 
     app.include_router(rutas)
     return app

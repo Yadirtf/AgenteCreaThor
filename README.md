@@ -18,7 +18,7 @@ Requisitos: Docker con Compose v2 (8 GB de RAM recomendados). Para desarrollo: P
 [uv](https://docs.astral.sh/uv/).
 
 ```bash
-cp .env.example .env     # token interno, ADMIN_CLAVE del panel, Telegram
+cp .env.example .env     # token interno, Telegram, clave del LLM
 make up                  # construye y levanta los 13 contenedores
 make escalar             # 2 instancias de notificaciones en el mismo grupo
 ```
@@ -26,8 +26,7 @@ make escalar             # 2 instancias de notificaciones en el mismo grupo
 | Qué | Dónde |
 | --- | --- |
 | Sitio + chat del asistente | http://localhost:8080 |
-| **Panel administrativo** (mapa en vivo, clientes, citas, reiniciar/escalar) · requiere `ADMIN_CLAVE` | http://localhost:8080/admin.html |
-| Panel de estado público (verde/rojo, lag de Kafka) | http://localhost:8080/panel.html |
+| Panel de estado (verde/rojo, lag de Kafka) | http://localhost:8080/panel.html |
 | Kafka UI | http://localhost:8090 |
 | Servidor MCP para Hermes | http://localhost:8080/mcp/ |
 | Vincular WhatsApp (`make whatsapp`) | http://localhost:8091 |
@@ -72,7 +71,7 @@ gRPC; si solo aviso que algo pasó, Kafka* ([ADR 0002](docs/adr/0002-grpc-intern
 | ms-agenda | Disponibilidad y reservas | REST | `cita.agendada`, `cita.cancelada` | — |
 | ms-notificaciones | Avisos al ingeniero con PDF de la cotización y seguimiento a 48 h (idempotente, DLQ) | `/health` | `notificacion.enviada` | `lead.calificado`, `cotizacion.generada`, `cita.*` |
 | gateway | Herramientas del agente, chat (LLM + respaldo guiado), panel, MCP | HTTP | — | — |
-| operador | Acciones de Docker en lista blanca para el panel admin y autocuración de réplicas *unhealthy* ([ADR 0011](docs/adr/0011-panel-admin-y-operador.md), [0012](docs/adr/0012-autorecuperacion.md)) | REST interno | — | — |
+| operador | Autocuración: reinicia las réplicas *unhealthy* de una lista blanca ([ADR 0012](docs/adr/0012-autorecuperacion.md)) | — | — | — |
 | whatsapp (opcional) | Canal WhatsApp con número secundario (Node + Baileys) | QR en :8091 | — | — |
 
 Cada servicio sigue una **arquitectura hexagonal ligera**: `dominio.py` (reglas puras),

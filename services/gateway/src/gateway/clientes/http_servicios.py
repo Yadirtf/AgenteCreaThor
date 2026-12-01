@@ -35,10 +35,6 @@ class _ClienteRest:
 class ClienteCrm(_ClienteRest):
     nombre = "crm"
 
-    def listar(self) -> list[dict[str, Any]]:
-        resultado: list[dict[str, Any]] = self._pedir("GET", "/leads")
-        return resultado
-
     def registrar(self, lead: dict[str, Any]) -> dict[str, Any]:
         resultado: dict[str, Any] = self._pedir("POST", "/leads", json=lead)
         return resultado
@@ -67,21 +63,4 @@ class ClienteAgenda(_ClienteRest):
         resultado: dict[str, Any] = self._pedir(
             "POST", "/citas", json={"lead_id": lead_id, "inicio": inicio, "modalidad": modalidad}
         )
-        return resultado
-
-    def proximas(self, limite: int = 50) -> list[dict[str, Any]]:
-        resultado: list[dict[str, Any]] = self._pedir("GET", "/citas", params={"limite": limite})
-        return resultado
-
-    def cancelar(self, cita_id: str) -> dict[str, Any]:
-        resultado: dict[str, Any] = self._pedir("DELETE", f"/citas/{cita_id}")
-        return resultado
-
-
-class ClienteNotificaciones(_ClienteRest):
-    nombre = "notificaciones"
-
-    def probar_telegram(self) -> dict[str, Any]:
-        """Envía un mensaje de prueba; notificaciones responde con el diagnóstico."""
-        resultado: dict[str, Any] = self._pedir("POST", "/probar-telegram")
         return resultado

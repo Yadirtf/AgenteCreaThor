@@ -2,17 +2,13 @@
 
 Docker ya reinicia un contenedor cuyo proceso termina (``restart: unless-stopped``), pero no
 uno que sigue vivo y dejó de responder (colgado, bloqueado). Este vigilante cierra ese hueco
-respetando la misma lista blanca del panel y con un tiempo de espera entre reinicios de la
-misma réplica, para no entrar en un bucle mientras arranca.
+con una lista blanca de servicios y un tiempo de espera entre reinicios de la misma réplica,
+para no entrar en un bucle mientras arranca.
 """
 
 import logging
-import threading
 import time
-from collections import deque
 from collections.abc import Callable
-from datetime import UTC, datetime
-from typing import Any
 
 from operador.casos_uso import Operador
 from operador.docker_api import ErrorDocker
@@ -24,7 +20,7 @@ class Autocurador:
     def __init__(
         self,
         operador: Operador,
-        intervalo_s: float = 30,
+        intervalo_s: float = 15,
         espera_s: float = 120,
         reloj: Callable[[], float] = time.monotonic,
     ) -> None:
@@ -33,8 +29,6 @@ class Autocurador:
         self._espera = espera_s
         self._reloj = reloj
         self._ultimo: dict[str, float] = {}
-        self._historial: deque[dict[str, Any]] = deque(maxlen=50)
-        self._candado = threading.Lock()
 
     def revisar(self) -> list[str]:
         """Una pasada: reinicia lo que esté *unhealthy* y devuelve los contenedores tocados."""
@@ -46,32 +40,15 @@ class Autocurador:
             self._ultimo[replica.id] = ahora
             try:
                 self._operador.reiniciar_replica(replica)
-                exito, resultado = True, "reiniciado"
+                log.warning("autocuración: %s reiniciado (%s)", replica.nombre, servicio)
             except ErrorDocker as error:
-                exito, resultado = False, str(error)
-            log.warning("autocuración: %s %s (%s)", replica.nombre, resultado, servicio)
-            with self._candado:
-                self._historial.appendleft(
-                    {
-                        "fecha": datetime.now(UTC).isoformat(timespec="seconds"),
-                        "servicio": servicio,
-                        "contenedor": replica.nombre,
-                        "resultado": resultado,
-                        "exito": exito,
-                    }
-                )
+                log.error("autocuración: %s no se pudo reiniciar: %s", replica.nombre, error)
             reiniciados.append(replica.nombre)
         return reiniciados
 
-    def historial(self) -> list[dict[str, Any]]:
-        with self._candado:
-            return list(self._historial)
-
-    def iniciar(self) -> None:
-        threading.Thread(target=self._bucle, name="autocuracion", daemon=True).start()
+    def vigilar(self) -> None:
+        """Bucle principal del servicio: una pasada cada ``intervalo_s`` segundos."""
         log.info("autocuración activa: revisa cada %.0f s", self._intervalo)
-
-    def _bucle(self) -> None:
         while True:
             time.sleep(self._intervalo)
             try:

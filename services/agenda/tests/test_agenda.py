@@ -66,13 +66,3 @@ def test_api() -> None:
     assert c.post("/citas", json=cuerpo).status_code == 409
     assert c.post("/citas", json={**cuerpo, "inicio": "2026-11-30T10:00:00"}).status_code == 422
     assert len(c.get("/citas", params={"lead_id": "L-1"}).json()) == 1
-
-
-def test_proximas_lista_citas_de_todos_los_leads_en_orden() -> None:
-    a, _ = agenda()
-    a.agendar("L-2", LUNES_10AM, Modalidad.VIDEOLLAMADA)
-    a.agendar("L-1", LUNES_10AM.replace(hour=9), Modalidad.VIDEOLLAMADA)
-    c = TestClient(crear_app(a))
-    citas = c.get("/citas").json()
-    assert [x["lead_id"] for x in citas] == ["L-1", "L-2"]
-    assert len(c.get("/citas", params={"limite": 1}).json()) == 1

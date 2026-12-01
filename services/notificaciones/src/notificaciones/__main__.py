@@ -11,7 +11,6 @@ from notificaciones.adaptadores.canales import CanalConsola, CanalTelegram
 from notificaciones.adaptadores.idempotencia import RegistroEnMemoria, RegistroRedis
 from notificaciones.adaptadores.seguimientos import SeguimientosEnMemoria, SeguimientosRedis
 from notificaciones.config import Config
-from notificaciones.probar_telegram import probar
 from notificaciones.procesador import Procesador
 from notificaciones.puertos import AgendaSeguimientos, Canal, RegistroIdempotencia
 from notificaciones.seguimiento import Seguidor
@@ -37,7 +36,6 @@ def main() -> None:
     config = Config()
     logs.configurar("ms-notificaciones", config.nivel_log)
     salud.iniciar(config.puerto_salud)
-    salud.habilitar_prueba(config.token_interno, lambda: probar(config))
     canal = _canal(config)
     diagnostico = canal.verificar()
     salud.informar(canal=canal.nombre, diagnostico=diagnostico)

@@ -1,7 +1,13 @@
 # 0011. Panel administrativo con un operador de Docker en lista blanca
 
-- Estado: aceptada
+- Estado: retirada (2026-12-01)
 - Fecha: 2026-12-01
+
+> **Retirada.** El panel administrativo solo hacía falta para la sustentación y se quitó para
+> el uso personal del sistema: ya no existen `/admin.html`, `/api/admin/*`, `ADMIN_USUARIO` ni
+> `ADMIN_CLAVE`. El `operador` sigue, reducido a la autocuración de
+> [ADR 0012](0012-autorecuperacion.md), sin API ni acciones manuales. Se conserva este
+> documento como registro histórico.
 
 ## Contexto
 
