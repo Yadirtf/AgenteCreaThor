@@ -27,7 +27,7 @@ export const AGENDA_CAIDA = "Ahora no puedo ver la agenda. Dime qué día y hora
 export const HORARIO_ANOTADO = "Anotado: «{texto}». Yadir te escribirá hoy para confirmar. ¡Gracias!";
 export const COTIZADOR_CAIDO = "Ahora no puedo calcular el precio exacto. El servicio parte de {precio} COP; Yadir te confirma el valor según tus requisitos.";
 export const CATALOGO_CAIDO =
-  "Ahora mismo no puedo consultar el catálogo. Ofrecemos software hotelero, tiqueteras QR, landing pages con IA, apps Android y desarrollo a medida. ¿Quieres que Yadir te contacte?";
+  "Ahora mismo no puedo consultar el catálogo. Desarrollamos apps Android y software y páginas web a la medida de tu negocio. ¿Quieres que Yadir te contacte?";
 export const ESCALADO = "Le avisé a Yadir para que te escriba personalmente lo antes posible. 🙌";
 export const DESPEDIDA = "¡Gracias por escribir! Si necesitas algo más, aquí estaré.";
 export const NO_ENTENDI = "No te entendí bien. Puedes tocar una de las opciones:";

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /telegram/
+Disallow: /whatsapp/
+
+Sitemap: https://mi.creathor.workers.dev/sitemap.xml
