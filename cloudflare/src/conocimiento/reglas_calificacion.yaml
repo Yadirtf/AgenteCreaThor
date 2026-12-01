@@ -1,0 +1,79 @@
+# Base de conocimiento para calificar leads (puntaje 0-100).
+# Hechos de entrada: presupuesto_cop, urgencia, es_decisor, cotizado, cita_agendada, pidio_humano.
+version: 1
+reglas:
+  - id: L01
+    explicacion: "+30 puntos: presupuesto de 3 millones o más"
+    prioridad: 50
+    si:
+      - {hecho: presupuesto_cop, op: ">=", valor: 3000000}
+    entonces:
+      - {hecho: puntaje, tipo: sumar, valor: 30}
+
+  - id: L02
+    explicacion: "+15 puntos: presupuesto entre 1 y 3 millones"
+    prioridad: 50
+    si:
+      - {hecho: presupuesto_cop, op: ">=", valor: 1000000}
+      - {hecho: presupuesto_cop, op: "<", valor: 3000000}
+    entonces:
+      - {hecho: puntaje, tipo: sumar, valor: 15}
+
+  - id: L03
+    explicacion: "+20 puntos: necesita la solución con urgencia"
+    prioridad: 50
+    si:
+      - {hecho: urgencia, op: "==", valor: alta}
+    entonces:
+      - {hecho: puntaje, tipo: sumar, valor: 20}
+
+  - id: L04
+    explicacion: "+20 puntos: habla con quien toma la decisión"
+    prioridad: 50
+    si:
+      - {hecho: es_decisor, op: "==", valor: true}
+    entonces:
+      - {hecho: puntaje, tipo: sumar, valor: 20}
+
+  - id: L05
+    explicacion: "+10 puntos: ya recibió una cotización"
+    prioridad: 50
+    si:
+      - {hecho: cotizado, op: "==", valor: true}
+    entonces:
+      - {hecho: puntaje, tipo: sumar, valor: 10}
+
+  - id: L06
+    explicacion: "+20 puntos: agendó reunión con el ingeniero"
+    prioridad: 50
+    si:
+      - {hecho: cita_agendada, op: "==", valor: true}
+    entonces:
+      - {hecho: puntaje, tipo: sumar, valor: 20}
+
+  - id: L10
+    explicacion: "Lead calificado: puntaje de 60 o más"
+    prioridad: 10
+    si:
+      - {hecho: puntaje, op: ">=", valor: 60}
+    entonces:
+      - {hecho: calificado, tipo: asignar, valor: true}
+      - {hecho: prioridad, tipo: asignar, valor: normal}
+
+  - id: L11
+    explicacion: "Prioridad alta: calificado y urgente"
+    prioridad: 5
+    si:
+      - {hecho: calificado, op: "==", valor: true}
+      - {hecho: urgencia, op: "==", valor: alta}
+    entonces:
+      - {hecho: prioridad, tipo: asignar, valor: alta}
+
+  - id: L12
+    explicacion: "Escalar a humano: el cliente lo pidió"
+    prioridad: 60
+    si:
+      - {hecho: pidio_humano, op: "==", valor: true}
+    entonces:
+      - {hecho: calificado, tipo: asignar, valor: true}
+      - {hecho: prioridad, tipo: asignar, valor: alta}

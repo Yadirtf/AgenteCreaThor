@@ -1,0 +1,52 @@
+// Configuración del Worker de CreaThor. Guía completa: README.md de esta carpeta.
+// Los secretos (claves y tokens) NO van aquí: se cargan con `npx wrangler secret put NOMBRE`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // La dirección pública será https://<name>.<tu-subdominio>.workers.dev
+  "name": "creathor",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  "workers_dev": true,
+  "preview_urls": false,
+
+  // Sitio estático (gratis e ilimitado: no cuenta como petición al Worker).
+  "assets": { "directory": "./public" },
+
+  // Las bases de conocimiento se editan en YAML y se empaquetan como texto.
+  "rules": [{ "type": "Text", "globs": ["**/*.yaml"], "fallthrough": true }],
+
+  // PostgreSQL → D1 (SQLite administrado). Pega aquí el id que imprime `wrangler d1 create creathor`.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "creathor",
+      "database_id": "PEGA-AQUI-EL-ID-DE-D1",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Kafka → Cloudflare Queues (incluido en el plan gratuito: 10.000 operaciones al día).
+  // Si borras este bloque, los avisos se envían en segundo plano con waitUntil (sin reintentos).
+  "queues": {
+    "producers": [{ "binding": "AVISOS", "queue": "creathor-avisos" }],
+    "consumers": [
+      { "queue": "creathor-avisos", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3 }
+    ]
+  },
+
+  // Cada hora: recordatorios de seguimiento (48 h) y limpieza de datos viejos.
+  "triggers": { "crons": ["0 * * * *"] },
+
+  "vars": {
+    "NOMBRE_ASESORA": "Sofía",
+    "LLM_MODELO": "openai/gpt-4o-mini",
+    "LLM_URL": "https://openrouter.ai/api/v1",
+    "LLM_MAX_DIARIO": "300",
+    "SEGUIMIENTO_HORAS": "48",
+    "TELEGRAM_ATENDER_CLIENTES": "si",
+    "WHATSAPP_PERMITIDOS": "",
+    "WHATSAPP_GRAPH_VERSION": "v23.0"
+  },
+
+  "observability": { "enabled": true }
+}

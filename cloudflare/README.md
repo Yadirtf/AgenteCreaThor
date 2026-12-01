@@ -1,0 +1,233 @@
+# CreaThor en Cloudflare (versión ligera)
+
+Versión para uso personal que corre **gratis** en un solo Cloudflare Worker. Conserva lo que
+el cliente ve y lo que hace vender al agente:
+
+- El sitio de CreaThor y el chat con la asesora (LLM por OpenRouter, con respaldo guiado sin LLM).
+- El **sistema experto de precios**: `reglas_precio.yaml` con encadenamiento hacia adelante y
+  explicación regla por regla. Es el mismo conocimiento que en `main`, portado a TypeScript.
+- La calificación de leads con `reglas_calificacion.yaml`.
+- La agenda en hora de Colombia, sin doble reserva.
+- Los avisos al ingeniero por Telegram, con el PDF de la cotización y el seguimiento a 48 h.
+- WhatsApp por webhook (API oficial de Meta), y Telegram también como canal para clientes.
+
+No incluye el panel de estado, la demo de caos, Kafka UI ni el servidor MCP: eran para la
+sustentación. La versión distribuida del curso sigue intacta en la rama `main`.
+
+## Qué cambió respecto a `main`
+
+| En `main` (curso) | Aquí (Cloudflare) | Por qué |
+| --- | --- | --- |
+| 5 microservicios + gateway en Docker | 1 Worker en TypeScript (`src/`) | Un solo despliegue, sin servidores. Python en Workers sigue limitado |
+| gRPC y REST entre servicios | Llamadas a funciones dentro del Worker (`herramientas.ts`) | Ya no hay red entre servicios |
+| Kafka (`ventas.eventos`) | Cloudflare Queues (`creathor-avisos`) | Reintentos sin servidor; incluido en el plan gratuito |
+| PostgreSQL con un esquema por servicio | D1, que es SQLite administrado (`migrations/`) | Gratis hasta 5 GB |
+| Redis (caché, idempotencia, seguimientos) | Tablas de D1 | KV gratis solo permite 1.000 escrituras al día |
+| Hilo de seguimientos cada 30 s | Cron Trigger cada hora | Un Worker no tiene procesos de fondo |
+| fpdf2 | pdf-lib | Librería JS sin dependencias nativas |
+| Puente Baileys (Node, QR) | Webhook de WhatsApp Cloud API | Baileys necesita una conexión permanente |
+
+Estructura:
+
+```text
+src/index.ts          entrada: fetch (sitio, /api/chat, webhooks), queue (avisos), scheduled (cron)
+src/app.ts            arma las piezas para cada invocación
+src/motor/            motor de inferencia genérico (encadenamiento hacia adelante)
+src/conocimiento/     reglas_precio.yaml, reglas_calificacion.yaml, servicios.yaml
+src/dominio/          catálogo, cotizador, CRM, agenda, fechas de Colombia, eventos
+src/datos/            repositorios D1 (SQL parametrizado)
+src/chat/             flujo guiado, LLM (cliente, herramientas, salvaguardas) y enrutador
+src/avisos/           formato, PDF, Telegram, idempotencia y seguimientos
+src/canales/          webhooks de Telegram y WhatsApp
+public/               sitio estático (se sirve gratis, sin contar peticiones)
+migrations/           esquema de D1
+test/                 58 pruebas (npm test)
+```
+
+## Despliegue paso a paso
+
+Necesitas una cuenta de Cloudflare (plan gratuito) y Node.js 20 o superior. Todos los
+comandos se ejecutan dentro de esta carpeta (`cloudflare/`).
+
+### 1. Instalar y entrar a tu cuenta
+
+```bash
+cd cloudflare
+npm install
+npx wrangler login        # abre el navegador para autorizar
+```
+
+### 2. Elegir la dirección
+
+La dirección pública será `https://<name>.<tu-subdominio>.workers.dev`. Tu subdominio de cuenta
+es `creathor`, y `name` en `wrangler.jsonc` también es `creathor`, así que la dirección
+quedará `https://creathor.creathor.workers.dev`. Si prefieres otra, cambia `name` (por
+ejemplo `"name": "asesoria"` daría `https://asesoria.creathor.workers.dev`). Más adelante
+puedes conectar un dominio propio desde el panel de Cloudflare.
+
+### 3. Crear la base de datos D1
+
+```bash
+npx wrangler d1 create creathor
+```
+
+Copia el `database_id` que imprime y pégalo en `wrangler.jsonc`, en lugar de
+`PEGA-AQUI-EL-ID-DE-D1`. Luego crea las tablas:
+
+```bash
+npm run db:remota         # = npx wrangler d1 migrations apply creathor --remote
+```
+
+### 4. Crear la cola de avisos
+
+```bash
+npx wrangler queues create creathor-avisos
+```
+
+Si no quieres usar Queues, borra el bloque `"queues"` de `wrangler.jsonc`. Los avisos se
+enviarán igual, en segundo plano, pero sin reintentos.
+
+### 5. Cargar los secretos
+
+Cada comando te pide el valor (no queda en el repositorio ni en el historial):
+
+```bash
+npx wrangler secret put LLM_API_KEY              # clave de OpenRouter (sin ella: modo guiado)
+npx wrangler secret put TELEGRAM_TOKEN           # token del bot de @BotFather
+npx wrangler secret put TELEGRAM_WEBHOOK_SECRET  # invéntalo: letras, números, _ y -, mínimo 20
+```
+
+`TELEGRAM_CHAT_ID` se carga en el paso 7, cuando sepas tu número de chat.
+
+Las opciones que no son secretas están en `"vars"` de `wrangler.jsonc`: `NOMBRE_ASESORA`,
+`LLM_MODELO`, `LLM_MAX_DIARIO` (tope de mensajes al LLM por día, para cuidar tu saldo de
+OpenRouter; al llegar al tope el chat pasa al modo guiado) y `SEGUIMIENTO_HORAS`.
+
+### 6. Publicar
+
+```bash
+npm test                  # 58 pruebas: motor, reglas, agenda, chat, avisos
+npx wrangler deploy
+```
+
+Abre `https://creathor.creathor.workers.dev/health`. Debe responder
+`{"estado":"ok","chat":"llm","avisos":"cola"}`. Después abre la raíz y prueba el chat.
+
+### 7. Conectar Telegram
+
+Registra el webhook. Reemplaza `TOKEN` y `SECRETO` por los valores del paso 5:
+
+```bash
+curl "https://api.telegram.org/botTOKEN/setWebhook" \
+  -d "url=https://creathor.creathor.workers.dev/telegram/webhook" \
+  -d "secret_token=SECRETO" \
+  -d 'allowed_updates=["message"]'
+```
+
+Escríbele `/id` a tu bot. Te responde tu número de chat. Cárgalo y vuelve a publicar:
+
+```bash
+npx wrangler secret put TELEGRAM_CHAT_ID
+```
+
+Desde ese momento:
+
+- A tu chat llegan los avisos: lead calificado, cotización con PDF, cita agendada y seguimientos.
+- En tu chat puedes escribir `/leads` (últimos leads) y `/citas` (próximas reuniones). Esto
+  reemplaza al panel para el uso diario.
+- Cualquier otra persona que le escriba al bot habla con la asesora, con las opciones como
+  botones. Para desactivarlo, pon `"TELEGRAM_ATENDER_CLIENTES": "no"` en `wrangler.jsonc`.
+
+### 8. Conectar WhatsApp (opcional)
+
+**Opción A, en Cloudflare (API oficial de Meta).** Requiere una app en
+[Meta for Developers](https://developers.facebook.com/) con el producto WhatsApp y un número
+que no esté en uso en la app de WhatsApp.
+
+1. En la app de Meta, copia el **token de acceso** (idealmente uno permanente de un usuario del
+   sistema), el **Phone number ID** y el **App secret** (Configuración → Básica).
+2. Carga los secretos. `WHATSAPP_VERIFY_TOKEN` lo inventas tú:
+
+   ```bash
+   npx wrangler secret put WHATSAPP_TOKEN
+   npx wrangler secret put WHATSAPP_PHONE_ID
+   npx wrangler secret put WHATSAPP_APP_SECRET
+   npx wrangler secret put WHATSAPP_VERIFY_TOKEN
+   ```
+
+3. En WhatsApp → Configuración → Webhook, pon la URL
+   `https://creathor.creathor.workers.dev/whatsapp/webhook` y el mismo `WHATSAPP_VERIFY_TOKEN`.
+   Suscríbete al campo `messages`.
+4. Para probar solo con tu número, pon `"WHATSAPP_PERMITIDOS": "573001112233"` en
+   `wrangler.jsonc` (vacío = atiende a todos).
+
+Meta no cobra las respuestas dentro de las 24 h siguientes al mensaje del cliente. Revisa la
+política vigente de precios de WhatsApp antes de abrirlo al público.
+
+**Opción B, tu número secundario con Baileys.** El puente de la carpeta `whatsapp/` (en
+`main`) no puede correr en un Worker, pero sí en tu PC, apuntando al Worker:
+
+```bash
+cd whatsapp && npm ci
+GATEWAY_URL=https://creathor.creathor.workers.dev npm start   # escanea el QR en http://localhost:8091
+```
+
+Funciona igual que antes, pero tu PC tiene que estar encendido.
+
+## Desarrollo local
+
+```bash
+cp .dev.vars.example .dev.vars   # opcional: claves para probar el LLM o Telegram
+npm run db:local                 # crea las tablas en la D1 local
+npm run dev                      # http://localhost:8787 (D1 y la cola se simulan en local)
+npm test && npm run tipos
+```
+
+Para probar el cron en local: `npx wrangler dev --test-scheduled` y abre
+`http://localhost:8787/__scheduled`.
+
+## Uso diario
+
+- **Cambiar precios, servicios o reglas.** Edita los YAML de `src/conocimiento/` y ejecuta
+  `npm test && npx wrangler deploy`. Si una regla tiene un error de formato, el Worker no arranca
+  y las pruebas lo detectan antes.
+- **Ver los logs en vivo:** `npx wrangler tail`. Sin Telegram configurado, los avisos aparecen ahí.
+- **Consultar los datos:**
+
+  ```bash
+  npx wrangler d1 execute creathor --remote --command "SELECT nombre, telefono, etapa, puntaje FROM leads ORDER BY creado_en DESC LIMIT 20"
+  npx wrangler d1 execute creathor --remote --command "SELECT * FROM citas WHERE estado = 'agendada' ORDER BY inicio"
+  ```
+
+- **Exportar una copia de seguridad:** `npx wrangler d1 export creathor --remote --output respaldo.sql`.
+
+## Límites de la capa gratuita que afectan el uso real
+
+Datos de la documentación de Cloudflare a diciembre de 2026. Los cupos diarios se reinician a
+las 00:00 UTC, que son las 7:00 p. m. en Colombia.
+
+| Límite (plan Free) | Qué significa para CreaThor |
+| --- | --- |
+| **10 ms de CPU por invocación** | Esperar al LLM o a Telegram no cuenta: el chat cabe de sobra. El PDF tarda unos 3 ms con el Worker activo, pero en un arranque en frío puede pasar de 10 ms. Si pasa, la cola reintenta el aviso sin repetir el mensaje de texto. Si ves PDFs que faltan seguido, el plan Workers Paid (5 USD/mes) sube el límite a 30 s |
+| 100.000 peticiones al día | El sitio y las imágenes no cuentan (assets). Solo cuentan los mensajes del chat y los webhooks |
+| D1: 100.000 filas escritas al día, 5 GB | Cada mensaje del chat escribe de 2 a 4 filas (sesión y contadores), unos 25.000 mensajes al día |
+| D1: 5 millones de filas leídas al día | Sin problema para este volumen |
+| Queues: 10.000 operaciones al día, retención de 24 h | Cada aviso usa unas 3 operaciones, unos 3.000 avisos al día. Un aviso que falle más de 24 h se pierde |
+| Cron Triggers: 5 por cuenta | Este Worker usa 1 (cada hora). Los seguimientos llegan con hasta 1 h de diferencia |
+| Trabajo en segundo plano: 30 s después de responder | Los webhooks de Telegram y WhatsApp responden de inmediato y la asesora contesta en segundo plano. Una respuesta del LLM que tarde más de 30 s se corta, y el cliente no recibe ese mensaje |
+| 50 subpeticiones por invocación | El LLM usa como máximo 6 llamadas por mensaje |
+| Workers Logs: 200.000 eventos al día, 3 días | Suficiente; `wrangler tail` ve los logs en vivo |
+
+Costos fuera de Cloudflare: OpenRouter cobra por uso del modelo (`LLM_MAX_DIARIO` pone el
+tope) y Meta puede cobrar conversaciones de WhatsApp fuera de la ventana de 24 h.
+
+## Seguridad
+
+- Ningún secreto en el repositorio: todo con `wrangler secret put`. `.dev.vars` está ignorado.
+- El webhook de Telegram exige el `secret_token` y el de WhatsApp verifica la firma
+  `X-Hub-Signature-256` con el App secret. Ambos comparan en tiempo constante.
+- `/api/chat` rechaza otros orígenes, valida tamaños y limita a 30 mensajes por minuto por IP.
+- El precio lo decide el motor de reglas. El LLM no puede inyectar hechos (lista blanca de
+  requisitos), no cotiza ni agenda sin registro, y no guarda datos sin consentimiento
+  (Ley 1581 de 2012).
+- SQL siempre parametrizado. Un índice único en D1 impide dos citas a la misma hora.

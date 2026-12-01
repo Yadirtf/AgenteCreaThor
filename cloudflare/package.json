@@ -1,0 +1,25 @@
+{
+  "name": "creathor-cloudflare",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CreaThor en un solo Cloudflare Worker: sitio, chat con el agente, motor de reglas, agenda y avisos",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 migrations apply creathor --local",
+    "db:remota": "wrangler d1 migrations apply creathor --remote",
+    "test": "vitest run",
+    "tipos": "tsc --noEmit"
+  },
+  "dependencies": {
+    "pdf-lib": "1.17.1",
+    "yaml": "2.8.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261124.1",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4",
+    "wrangler": "4.168.0"
+  }
+}

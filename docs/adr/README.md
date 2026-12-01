@@ -17,5 +17,6 @@ Sirve como guion para la sustentación («¿por qué eligieron X y no Y?»).
 | [0010](0010-canal-whatsapp-propio.md) | Canal WhatsApp con puente propio sobre el mismo asistente | Aceptada |
 | [0011](0011-panel-admin-y-operador.md) | Panel administrativo y operador de Docker en lista blanca | Retirada |
 | [0012](0012-autorecuperacion.md) | Autorecuperación: reinicio por Docker y autocuración de servicios colgados | Aceptada |
+| [0013](0013-version-cloudflare.md) | Versión ligera en un solo Cloudflare Worker para uso personal | Aceptada |
 
 Plantilla: copia [`0000-plantilla.md`](0000-plantilla.md).

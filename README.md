@@ -34,6 +34,10 @@ make escalar             # 2 instancias de notificaciones en el mismo grupo
 
 Sin conexión el día de la demo: ejecuta `make pull` antes con buena conexión.
 
+**¿Para uso personal sin servidores?** La carpeta [`cloudflare/`](cloudflare/README.md) tiene una
+versión ligera en un solo Cloudflare Worker (capa gratuita): sitio, chat, motor de reglas,
+agenda y avisos por Telegram, con su guía de despliegue ([ADR 0013](docs/adr/0013-version-cloudflare.md)).
+
 **¿Primera vez?** Sigue la [guía de instalación paso a paso](docs/guia-instalacion.md)
 (Windows con WSL2, Linux y macOS, verificación y solución de problemas).
 
