@@ -19,7 +19,8 @@ make escalar                  # segunda instancia de notificaciones
 make probar-telegram          # opcional: prueba los avisos
 make whatsapp                 # opcional: canal WhatsApp, QR en http://localhost:8091
 ```
-Abre http://localhost:8080 (sitio y chat) y http://localhost:8080/panel.html (panel).
+Abre http://localhost:8080 (sitio y chat) y http://localhost:8080/admin.html (panel
+administrativo; define antes `ADMIN_CLAVE` en `.env`).
 
 ---
 
@@ -156,6 +157,8 @@ En `nano`: muévete con las flechas, escribe el valor después del `=`, guarda c
 | Variable | Qué poner | Si la dejas vacía |
 | --- | --- | --- |
 | `TOKEN_INTERNO` | Un valor aleatorio: ejecuta `openssl rand -hex 24` y pega el resultado | Funciona, pero no es seguro para uso real |
+| `ADMIN_USUARIO` | Usuario del panel administrativo, p. ej. `admin` | «admin» |
+| `ADMIN_CLAVE` | Clave larga del panel: `openssl rand -base64 18` | El panel administrativo queda apagado |
 | `OPENROUTER_API_KEY` | Tu clave de OpenRouter (3.1) | El chat funciona con botones (modo guiado) |
 | `OPENROUTER_MODELO` | `openai/gpt-4o-mini` | Usa ese mismo |
 | `NOMBRE_ASESORA` | Nombre con el que se presenta la asesora, p. ej. `Sofía` | «Sofía» |
@@ -238,6 +241,7 @@ dice la causa exacta; la más común es «chat not found»: falta pulsar **Inici
 | Qué | Dónde | ✅ Qué deberías ver |
 | --- | --- | --- |
 | Sitio + chat | http://localhost:8080 | La página de CreaThor; botón «Hablar con una asesora» |
+| Panel administrativo | http://localhost:8080/admin.html | Pide usuario y clave (`ADMIN_USUARIO` / `ADMIN_CLAVE` de `.env`). Mapa de microservicios en verde con flechas animadas, clientes, citas y botón «Enviar prueba» de Telegram |
 | Panel de estado | http://localhost:8080/panel.html | Servicios en verde, lag de Kafka, «Chat del sitio: Conversación natural con LLM» y «Avisos: telegram · ok» |
 | Kafka UI | http://localhost:8090 | Tópico `ventas.eventos` con 3 particiones |
 | Salud del gateway | http://localhost:8080/health | `{"estado":"ok","chat":"llm"}` (o `guiado` sin clave) |

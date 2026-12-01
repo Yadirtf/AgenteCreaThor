@@ -24,7 +24,7 @@ Cierre: «Ahora Inge les explica cómo se comunican los servicios.»
 ### 1. Sistema distribuido
 - **Qué es:** varios programas en distintos procesos o máquinas que cooperan por red y se ven como
   un solo sistema. Pueden fallar por separado.
-- **En el sistema:** 12 contenedores (5 microservicios, gateway, consumidor del CRM, Kafka,
+- **En el sistema:** 13 contenedores (5 microservicios, gateway, consumidor del CRM, operador del panel, Kafka,
   PostgreSQL, Redis, Kafka UI y el inicializador de Kafka) definidos en `docker-compose.yml`.
 - **Por qué importa:** como cada pieza puede fallar sola, el diseño asume fallos parciales (de ahí
   deadlines, reintentos, caché y Kafka).

@@ -164,6 +164,7 @@ services:
       NOTIFICACIONES_TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
       NOTIFICACIONES_TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
       NOTIFICACIONES_SEGUIMIENTO_HORAS: ${SEGUIMIENTO_HORAS:-48}
+      NOTIFICACIONES_TOKEN_INTERNO: ${TOKEN_INTERNO:-cambia-este-token}  # botón "probar Telegram"
     depends_on:
       redis: {condition: service_healthy}
       kafka-init: {condition: service_completed_successfully}
@@ -190,6 +191,12 @@ services:
       GATEWAY_LLM_API_KEY: ${OPENROUTER_API_KEY:-}
       GATEWAY_LLM_MODELO: ${OPENROUTER_MODELO:-openai/gpt-4o-mini}
       GATEWAY_NOMBRE_ASESORA: ${NOMBRE_ASESORA:-Sofía}
+      # Panel administrativo en http://localhost:8080/admin.html (sin ADMIN_CLAVE queda apagado)
+      GATEWAY_ADMIN_USUARIO: ${ADMIN_USUARIO:-admin}
+      GATEWAY_ADMIN_CLAVE: ${ADMIN_CLAVE:-}
+      GATEWAY_OPERADOR_URL: http://operador:8004
+      GATEWAY_REDIS_ADDR: redis:6379
+      GATEWAY_POSTGRES_ADDR: postgres:5432
     # Sin depends_on estrictos a propósito: el gateway arranca aunque falte un servicio
     # y degrada con elegancia (escenarios de caos).
     depends_on: [kafka-init]
@@ -197,6 +204,27 @@ services:
       test: ["CMD", "python", "-m", "comun.sondas", "http", "http://localhost:8080/health"]
       interval: 5s
       retries: 10
+
+  # Único contenedor con acceso a Docker, para el panel admin. Defensa en profundidad:
+  # sin puerto publicado (solo la red interna), token interno obligatorio, lista blanca de
+  # servicios y acciones en el código, sistema de archivos de solo lectura y sin capacidades.
+  operador:
+    <<: *python
+    build: {context: ., dockerfile: docker/python.Dockerfile, args: {SERVICIO: operador}}
+    command: ["python", "-m", "operador"]
+    user: root  # el socket de Docker pertenece a root; se quitan todas las capacidades
+    environment:
+      OPERADOR_TOKEN_INTERNO: ${TOKEN_INTERNO:-cambia-este-token}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "python", "-m", "comun.sondas", "http", "http://localhost:8004/health"]
+      interval: 10s
+      retries: 5
 
   # Canal WhatsApp con número secundario (opcional): make whatsapp
   whatsapp:

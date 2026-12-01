@@ -16,6 +16,7 @@ class Config(BaseSettings):
     seguimiento_horas: float = 48  # en la demo se puede bajar (p. ej. 0.02 = 72 s)
     carpeta_pdf: str = "/tmp/cotizaciones"  # noqa: S108 (canal consola)
     nivel_log: str = "INFO"
+    token_interno: str = ""  # habilita POST /probar-telegram para el panel admin
 
     @field_validator("telegram_token", "telegram_chat_id", "redis_url", mode="after")
     @classmethod

@@ -1,0 +1,22 @@
+[project]
+name = "operador"
+version = "0.1.0"
+description = "ms-operador: acciones de Docker en lista blanca (reiniciar, detener, escalar) para el panel admin"
+requires-python = ">=3.12"
+dependencies = [
+  "comun",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "httpx>=0.27",
+  "pydantic-settings>=2.6",
+]
+
+[tool.uv.sources]
+comun = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/operador"]
