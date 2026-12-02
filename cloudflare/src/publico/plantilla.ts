@@ -32,6 +32,11 @@ interface Documento {
   scripts?: string[];
   /** Vista previa al compartir el enlace (WhatsApp, Telegram…). */
   imagen?: string;
+  /** Por defecto las páginas generadas no se indexan (cotizaciones privadas). */
+  indexar?: boolean;
+  canonico?: string;
+  /** JSON-LD ya serializado y con «<» escapado. */
+  jsonLd?: string;
   cuerpo: Seguro;
 }
 
@@ -43,7 +48,8 @@ export function documento(d: Documento): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${d.titulo}</title>
 <meta name="description" content="${d.descripcion}">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="${d.indexar ? "index, follow" : "noindex, nofollow"}">
+${d.canonico ? html`<link rel="canonical" href="${d.canonico}">` : ""}
 <meta name="theme-color" content="#0a1633">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CreaThor">
@@ -56,6 +62,7 @@ ${d.imagen ? html`<meta property="og:image" content="${d.imagen}">` : ""}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 ${d.estilos.map((e) => html`<link rel="stylesheet" href="${e}">`)}
+${d.jsonLd ? html`<script type="application/ld+json">${new Seguro(d.jsonLd)}</script>` : ""}
 </head>
 <body>
 ${d.cuerpo}

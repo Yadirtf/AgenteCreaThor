@@ -60,4 +60,26 @@ export class RepositorioCitas {
       .all<FilaCita>();
     return results.map(aCita);
   }
+
+  /** Citas de un rango (agendadas y canceladas) con el nombre del cliente, para el panel. */
+  async entre(desde: Date, hasta: Date): Promise<(Cita & { nombre: string; telefono: string })[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT c.*, COALESCE(l.nombre, 'Cliente') AS nombre, COALESCE(l.telefono, '') AS telefono
+         FROM citas c LEFT JOIN leads l ON l.id = c.lead_id
+         WHERE c.inicio >= ? AND c.inicio < ? ORDER BY c.inicio`,
+      )
+      .bind(desde.toISOString(), hasta.toISOString())
+      .all<FilaCita & { nombre: string; telefono: string }>();
+    return results.map((f) => ({ ...aCita(f), nombre: f.nombre, telefono: f.telefono }));
+  }
+
+  /** Cancela una cita agendada. Devuelve la cita o null si no existía o ya estaba cancelada. */
+  async cancelar(id: string): Promise<Cita | null> {
+    const f = await this.db
+      .prepare("UPDATE citas SET estado = 'cancelada' WHERE id = ? AND estado = 'agendada' RETURNING *")
+      .bind(id)
+      .first<FilaCita>();
+    return f ? aCita(f) : null;
+  }
 }

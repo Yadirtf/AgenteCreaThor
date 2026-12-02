@@ -1,0 +1,27 @@
+/* Páginas por servicio (/servicios/<id>). Usa los tokens y piezas de sitio.css. */
+.srv-heroe { color: #fff; padding: 72px 0 80px; background: radial-gradient(900px 500px at 85% 30%, rgba(43, 95, 217, .32), transparent 60%), linear-gradient(160deg, var(--marino-800), var(--marino-900)); }
+.srv-heroe h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 800; }
+.srv-heroe-rejilla { display: grid; grid-template-columns: 1.3fr .7fr; gap: 40px; align-items: center; }
+.srv-precio { padding: 28px; border-radius: 24px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); }
+.srv-precio .etiqueta { display: block; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: #aab6d3; font-weight: 700; }
+.srv-precio strong { display: block; font-size: 2.4rem; font-weight: 800; color: var(--oro-400); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.srv-precio span { color: #c9d3ea; }
+.srv-precio p { color: #aab6d3; font-size: .9rem; margin: 14px 0 0; }
+.srv-incluye { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.srv-incluye li { padding: 18px 18px 18px 50px; border-radius: var(--radio); background: var(--fondo-suave); position: relative; font-weight: 600; color: var(--marino-800); }
+.srv-incluye li::before { content: ""; position: absolute; left: 16px; top: 18px; width: 22px; height: 22px; border-radius: 50%; background: var(--marino-800) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m7 12 3 3 7-7' fill='none' stroke='%23f2b23a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat; }
+.srv-casos { margin: 24px 0 0; color: var(--tinta-suave); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.srv-casos span { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--borde); background: #fff; font-size: .88rem; color: var(--marino-700); }
+.faq { margin-top: 28px; display: grid; gap: 10px; max-width: 820px; }
+.faq details { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 0 22px; }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 28px 18px 0; font-weight: 700; color: var(--marino-800); position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 0; top: 14px; font-size: 1.4rem; color: var(--oro-600); transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin: 0 0 18px; color: var(--tinta-suave); }
+.srv-llamado { padding-top: 72px; }
+@media (max-width: 960px) {
+  .srv-heroe-rejilla { grid-template-columns: 1fr; }
+  .srv-incluye { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) { .srv-incluye { grid-template-columns: 1fr; } }

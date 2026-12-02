@@ -36,6 +36,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="sitio.css">
+  <link rel="stylesheet" href="portafolio.css" media="print" data-tarde>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -66,7 +67,8 @@
         <a href="#servicios">Servicios</a>
         <a href="#proceso">Cómo trabajamos</a>
         <a href="#confianza">Garantías</a>
-        <a href="#contacto">Contacto</a>
+        <a href="/preguntas.html">Preguntas</a>
+        <a href="/agendar.html">Agendar</a>
       </nav>
       <button class="btn btn-oro btn-chico" type="button" data-abrir-chat>Cotizar ahora</button>
     </div>
@@ -120,15 +122,15 @@
         <div class="servicios">
           <article class="servicio">
             <span class="servicio-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
-            <h3>App Android</h3>
+            <h3><a class="servicio-enlace" href="/servicios/app-android">App Android</a></h3>
             <p>Aplicación nativa, segura y publicada en Play Store.</p>
-            <p class="precio"><small>Desde</small> $4.000.000</p>
+            <p class="precio"><small>Desde</small> $4.000.000 <span class="ver-mas" aria-hidden="true">Ver detalle →</span></p>
           </article>
           <article class="servicio">
             <span class="servicio-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5 6.8 15M17.2 9l2.6-1.5"/><circle cx="12" cy="12" r="4"/></svg></span>
-            <h3>Desarrollo a medida</h3>
+            <h3><a class="servicio-enlace" href="/servicios/desarrollo-medida">Desarrollo a medida</a></h3>
             <p>Sistemas para tus procesos: inventario, facturación, operación y más.</p>
-            <p class="precio"><small>Desde</small> $5.000.000</p>
+            <p class="precio"><small>Desde</small> $5.000.000 <span class="ver-mas" aria-hidden="true">Ver detalle →</span></p>
           </article>
           <article class="servicio servicio-cta">
             <h3>¿No sabes cuál elegir?</h3>
@@ -136,6 +138,16 @@
             <button class="btn btn-oro" type="button" data-abrir-chat>Recibir recomendación</button>
           </article>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ Portafolio (aparece solo cuando hay casos publicados desde el panel) ============ -->
+    <section class="seccion" id="portafolio" aria-labelledby="t-portafolio" hidden>
+      <div class="envoltura">
+        <p class="antetitulo">Casos de éxito</p>
+        <h2 id="t-portafolio">Proyectos que ya están funcionando</h2>
+        <div class="casos-portada" id="casos"></div>
+        <p class="ver-portafolio"><a class="btn btn-contorno-oscuro" href="/portafolio">Ver todo el portafolio</a></p>
       </div>
     </section>
 
@@ -227,5 +239,6 @@
     <p class="chat-pie">🔒 Conversación privada · <a href="/privacidad.html">Ley 1581 de 2012</a></p>
   </section>
   <script src="chat.js"></script>
+  <script src="portada.js" defer></script>
 </body>
 </html>

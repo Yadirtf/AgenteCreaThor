@@ -5,12 +5,14 @@
 // {disponible: false, alternativa} para que el agente sepa qué decir (degradación elegante).
 import { ANTICIPACION_MINIMA_MS, MODALIDADES, esHorarioLaboral, espaciosLibres, type Modalidad } from "./dominio/agenda";
 import { CATALOGO, type Catalogo } from "./dominio/catalogo";
+import { RepositorioServicios } from "./datos/servicios";
 import { CALCULADORA, type Calculadora } from "./dominio/cotizador";
 import { CALIFICADOR, CAMPOS_EDITABLES, type Calificador, type Lead, limpiarCambios, nuevoLead, resumenLead } from "./dominio/crm";
 import { crearEvento, type Publicador, type TipoEvento } from "./dominio/eventos";
 import { etiquetaEspacio, isoBogota } from "./dominio/fechas";
 import { avanzar } from "./dominio/etapas";
 import { idCorto, tokenSeguro } from "./dominio/texto";
+import { RepositorioAgenda } from "./datos/agenda";
 import { HorarioOcupado, RepositorioCitas } from "./datos/citas";
 import { RepositorioLeads } from "./datos/leads";
 
@@ -52,35 +54,53 @@ export interface CotizacionEmitida {
 export class Herramientas implements HerramientasAgente {
   private readonly leads: RepositorioLeads;
   private readonly citas: RepositorioCitas;
+  private readonly agenda: RepositorioAgenda;
+  private readonly servicios: RepositorioServicios;
   /** Lo que el canal debe entregar al terminar el turno (se llena en cotizar). */
   readonly emitidas: CotizacionEmitida[] = [];
 
   constructor(
     db: D1Database,
     private readonly publicador: Publicador,
-    private readonly catalogo: Catalogo = CATALOGO,
+    /** null = el catálogo de D1 (con el YAML como semilla). */
+    private catalogoFijo: Catalogo | null = null,
     private readonly calculadora: Calculadora = CALCULADORA,
     private readonly calificador: Calificador = CALIFICADOR,
     private readonly reloj: () => Date = () => new Date(),
   ) {
     this.leads = new RepositorioLeads(db);
     this.citas = new RepositorioCitas(db);
+    this.agenda = new RepositorioAgenda(db);
+    this.servicios = new RepositorioServicios(db);
+  }
+
+  /** Se lee una vez por turno; si D1 falla se usa la semilla para no dejar al cliente sin respuesta. */
+  private async catalogo(): Promise<Catalogo> {
+    if (this.catalogoFijo) return this.catalogoFijo;
+    try {
+      this.catalogoFijo = await this.servicios.catalogo();
+    } catch (error) {
+      console.error("no se pudo leer el catálogo; se usa la semilla", String(error));
+      this.catalogoFijo = CATALOGO;
+    }
+    return this.catalogoFijo;
   }
 
   async buscarServicios(necesidad = "", presupuestoMax = 0): Promise<Resultado> {
-    let servicios = this.catalogo.buscar(necesidad, presupuestoMax);
+    const catalogo = await this.catalogo();
+    let servicios = catalogo.buscar(necesidad, presupuestoMax);
     const coincide = servicios.length > 0;
-    if (!coincide && necesidad) servicios = this.catalogo.buscar("", presupuestoMax);
+    if (!coincide && necesidad) servicios = catalogo.buscar("", presupuestoMax);
     return { disponible: true, coincide, servicios };
   }
 
   async detalleServicio(servicioId: string): Promise<Resultado> {
-    const servicio = this.catalogo.obtener(servicioId);
+    const servicio = (await this.catalogo()).obtener(servicioId);
     return servicio ? { disponible: true, servicio } : { disponible: true, error: `No existe el servicio '${servicioId}'` };
   }
 
   async cotizar(servicioId: string, leadId: string, requisitos: Record<string, string>): Promise<Resultado> {
-    const servicio = this.catalogo.obtener(servicioId);
+    const servicio = (await this.catalogo()).obtener(servicioId);
     if (!servicio) return { disponible: true, error: `No existe el servicio '${servicioId}'` };
     const e = this.calculadora.estimar(servicio, requisitos);
     const id = idCorto("C");
@@ -157,8 +177,11 @@ export class Herramientas implements HerramientasAgente {
   async verDisponibilidad(dias = 7): Promise<Resultado> {
     try {
       const ahora = this.reloj();
-      const ocupados = await this.citas.ocupados(ahora, new Date(ahora.getTime() + (dias + 1) * 86_400_000));
-      const espacios = espaciosLibres(ahora, dias, ocupados).map((i) => ({ inicio: isoBogota(i), etiqueta: etiquetaEspacio(i) }));
+      const [ocupados, disponibilidad] = await Promise.all([
+        this.citas.ocupados(ahora, new Date(ahora.getTime() + (dias + 1) * 86_400_000)),
+        this.agenda.disponibilidad(ahora),
+      ]);
+      const espacios = espaciosLibres(ahora, dias, ocupados, 50, disponibilidad).map((i) => ({ inicio: isoBogota(i), etiqueta: etiquetaEspacio(i) }));
       return { disponible: true, espacios };
     } catch (error) {
       console.error("no se pudo leer la agenda", String(error));
@@ -171,7 +194,14 @@ export class Herramientas implements HerramientasAgente {
     if (Number.isNaN(fecha.getTime()) || !/(Z|[+-]\d{2}:?\d{2})$/.test(inicio.trim())) {
       return { disponible: true, error: "Fecha inválida: usa el valor «inicio» exacto de ver_disponibilidad" };
     }
-    if (!esHorarioLaboral(fecha) || fecha.getTime() < this.reloj().getTime() + ANTICIPACION_MINIMA_MS) {
+    let disponibilidad;
+    try {
+      disponibilidad = await this.agenda.disponibilidad(this.reloj());
+    } catch (error) {
+      console.error("no se pudo leer el horario", String(error));
+      return noDisponible("agenda");
+    }
+    if (!esHorarioLaboral(fecha, disponibilidad) || fecha.getTime() < this.reloj().getTime() + ANTICIPACION_MINIMA_MS) {
       return { disponible: true, error: "Horario fuera de la disponibilidad" };
     }
     const m: Modalidad = (MODALIDADES as readonly string[]).includes(modalidad) ? (modalidad as Modalidad) : "videollamada";

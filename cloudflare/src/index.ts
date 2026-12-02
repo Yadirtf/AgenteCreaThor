@@ -2,7 +2,7 @@
 //   fetch     → sitio estático, /api/chat, panel /admin, cotización pública /c/…, webhooks
 //   queue     → avisos al ingeniero (antes: consumidor Kafka de ms-notificaciones)
 //   scheduled → seguimientos a 48 h, resumen diario de las 7 a. m. y limpieza (cron cada hora)
-import { rutasAdmin } from "./admin/api";
+import { rutasAdmin } from "./admin/rutas";
 import { canalAvisos, conversar, dentroDelLimite, procesador, seguidor } from "./app";
 import { enviarResumen } from "./avisos/resumen";
 import { verificarWhatsapp, webhookWhatsapp } from "./canales/whatsapp";
@@ -12,7 +12,10 @@ import type { Evento } from "./dominio/eventos";
 import { valor, type Env } from "./entorno";
 import { json, leerJson, mismoOrigen } from "./http/respuestas";
 import { Rutas, type Contexto } from "./http/rutas";
+import { espacios, reservar } from "./publico/agendar";
 import { descargarPdf, verCotizacion } from "./publico/cotizacion";
+import { casosPublicados, verPortafolio } from "./publico/portafolio";
+import { verServicio } from "./publico/servicio";
 
 const SITIO_POR_DEFECTO = "https://mi.creathor.workers.dev";
 
@@ -37,6 +40,11 @@ const rutas = rutasAdmin(new Rutas())
   .agregar("GET", "/health", ({ env }) =>
     json({ estado: "ok", chat: valor(env.LLM_API_KEY) ? "llm" : "guiado", avisos: env.AVISOS ? "cola" : "directo", panel: valor(env.ADMIN_CLAVE) ? "activo" : "apagado" }),
   )
+  .agregar("GET", "/api/agenda/espacios", espacios)
+  .agregar("POST", "/api/agenda/reservar", reservar)
+  .agregar("GET", "/servicios/:id", verServicio)
+  .agregar("GET", "/portafolio", verPortafolio)
+  .agregar("GET", "/api/portafolio", casosPublicados)
   .agregar("GET", "/c/:token", verCotizacion)
   .agregar("GET", "/c/:token/:archivo", descargarPdf)
   .agregar("POST", "/telegram/webhook", ({ req, env, ctx }) => webhookTelegram(req, env, ctx))

@@ -10,6 +10,7 @@ import { Ejecutor } from "./chat/llm/ejecutor";
 import { Respuesta } from "./chat/respuesta";
 import { anotar, nuevaSesion } from "./chat/sesion";
 import { AgendaSeguimientos, Contadores, RegistroIdempotencia } from "./datos/avisos";
+import { contar } from "./datos/metricas";
 import { RepositorioSesiones } from "./datos/sesiones";
 import type { Evento, Publicador } from "./dominio/eventos";
 import { numero, valor, type Env } from "./entorno";
@@ -109,6 +110,8 @@ export function entregable(c: CotizacionEmitida, origen: string): CotizacionEntr
 export async function conversar(env: Env, ctx: ExecutionContext, e: Entrada): Promise<Salida> {
   const repo = new RepositorioSesiones(env.DB);
   const previa = e.sesionId && /^[A-Za-z0-9_-]{8,64}$/.test(e.sesionId) ? await repo.obtener(e.sesionId) : null;
+  if (!previa) ctx.waitUntil(contar(env.DB, `conversaciones:${e.canal}`).catch(() => {}));
+  else if (e.texto.trim()) ctx.waitUntil(contar(env.DB, `mensajes:${e.canal}`).catch(() => {}));
   const sesion = previa ?? (e.crearConId && e.sesionId ? nuevaSesion(e.sesionId) : nuevaSesion());
   sesion.datos.canal ??= e.canal;
   if (e.telefono) sesion.datos.telefono ??= e.telefono;
