@@ -1,34 +1,27 @@
 // CreaThor en un solo Cloudflare Worker.
-//   fetch     → sitio estático, /api/chat, webhooks de Telegram y WhatsApp
+//   fetch     → sitio estático, /api/chat, panel /admin, cotización pública /c/…, webhooks
 //   queue     → avisos al ingeniero (antes: consumidor Kafka de ms-notificaciones)
-//   scheduled → seguimientos a 48 h y limpieza (cron cada hora)
-import { conversar, dentroDelLimite, procesador, seguidor } from "./app";
+//   scheduled → seguimientos a 48 h, resumen diario de las 7 a. m. y limpieza (cron cada hora)
+import { rutasAdmin } from "./admin/api";
+import { canalAvisos, conversar, dentroDelLimite, procesador, seguidor } from "./app";
+import { enviarResumen } from "./avisos/resumen";
 import { verificarWhatsapp, webhookWhatsapp } from "./canales/whatsapp";
 import { webhookTelegram } from "./canales/telegram";
-import { limpiar } from "./datos/avisos";
+import { RegistroIdempotencia, limpiar } from "./datos/avisos";
 import type { Evento } from "./dominio/eventos";
 import { valor, type Env } from "./entorno";
+import { json, leerJson, mismoOrigen } from "./http/respuestas";
+import { Rutas, type Contexto } from "./http/rutas";
+import { descargarPdf, verCotizacion } from "./publico/cotizacion";
 
-const SEGURIDAD = {
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "strict-origin-when-cross-origin",
-  "Cache-Control": "no-store",
-};
+const SITIO_POR_DEFECTO = "https://mi.creathor.workers.dev";
 
-const json = (datos: unknown, status = 200) =>
-  new Response(JSON.stringify(datos), { status, headers: { "Content-Type": "application/json; charset=utf-8", ...SEGURIDAD } });
-
-async function chat(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const origen = req.headers.get("Origin");
-  if (origen && origen !== new URL(req.url).origin) return json({ detail: "Origen no permitido" }, 403);
+async function chat({ req, env, ctx, url }: Contexto): Promise<Response> {
+  if (!mismoOrigen(req)) return json({ detail: "Origen no permitido" }, 403);
   const ip = req.headers.get("CF-Connecting-IP") ?? "local";
   if (!(await dentroDelLimite(env, ip))) return json({ detail: "Demasiados mensajes" }, 429);
-  let cuerpo: Record<string, unknown>;
-  try {
-    cuerpo = (await req.json()) as Record<string, unknown>;
-  } catch {
-    return json({ detail: "JSON inválido" }, 400);
-  }
+  const cuerpo = await leerJson(req);
+  if (!cuerpo) return json({ detail: "JSON inválido" }, 400);
   const texto = typeof cuerpo.texto === "string" ? cuerpo.texto : "";
   const sesionId = typeof cuerpo.sesion_id === "string" ? cuerpo.sesion_id : null;
   const canal = cuerpo.canal === "whatsapp" ? "whatsapp" : "web";
@@ -36,25 +29,24 @@ async function chat(req: Request, env: Env, ctx: ExecutionContext): Promise<Resp
   if (texto.length > 1000 || (sesionId?.length ?? 0) > 64 || !/^\+?\d{0,20}$/.test(telefono)) {
     return json({ detail: "Mensaje inválido" }, 422);
   }
-  return json(await conversar(env, ctx, { sesionId, texto, canal, telefono }));
+  return json(await conversar(env, ctx, { sesionId, texto, canal, telefono, origen: url.origin }));
 }
+
+const rutas = rutasAdmin(new Rutas())
+  .agregar("POST", "/api/chat", chat)
+  .agregar("GET", "/health", ({ env }) =>
+    json({ estado: "ok", chat: valor(env.LLM_API_KEY) ? "llm" : "guiado", avisos: env.AVISOS ? "cola" : "directo", panel: valor(env.ADMIN_CLAVE) ? "activo" : "apagado" }),
+  )
+  .agregar("GET", "/c/:token", verCotizacion)
+  .agregar("GET", "/c/:token/:archivo", descargarPdf)
+  .agregar("POST", "/telegram/webhook", ({ req, env, ctx }) => webhookTelegram(req, env, ctx))
+  .agregar("GET", "/whatsapp/webhook", ({ url, env }) => verificarWhatsapp(url, env))
+  .agregar("POST", "/whatsapp/webhook", ({ req, env, ctx }) => webhookWhatsapp(req, env, ctx));
 
 export default {
   async fetch(req, env, ctx): Promise<Response> {
-    const url = new URL(req.url);
-    const ruta = `${req.method} ${url.pathname}`;
-    switch (ruta) {
-      case "POST /api/chat":
-        return chat(req, env, ctx);
-      case "GET /health":
-        return json({ estado: "ok", chat: valor(env.LLM_API_KEY) ? "llm" : "guiado", avisos: env.AVISOS ? "cola" : "directo" });
-      case "POST /telegram/webhook":
-        return webhookTelegram(req, env, ctx);
-      case "GET /whatsapp/webhook":
-        return verificarWhatsapp(url, env);
-      case "POST /whatsapp/webhook":
-        return webhookWhatsapp(req, env, ctx);
-    }
+    const respuesta = await rutas.resolver(req, env, ctx);
+    if (respuesta) return respuesta;
     // Lo demás lo sirve «assets» antes de llegar aquí; si no existe, 404.
     return env.ASSETS ? env.ASSETS.fetch(req) : new Response("No encontrado", { status: 404 });
   },
@@ -72,9 +64,15 @@ export default {
     }
   },
 
-  async scheduled(_evento, env): Promise<void> {
+  async scheduled(evento, env): Promise<void> {
     const enviados = await seguidor(env).revisar();
     if (enviados) console.log(`seguimientos enviados: ${enviados}`);
+    const panel = `${valor(env.SITIO_URL) || SITIO_POR_DEFECTO}/admin/`;
+    try {
+      await enviarResumen(env.DB, canalAvisos(env), new RegistroIdempotencia(env.DB), new Date(evento.scheduledTime), panel);
+    } catch (error) {
+      console.error("no se pudo enviar el resumen diario", String(error));
+    }
     await limpiar(env.DB, Date.now());
   },
 } satisfies ExportedHandler<Env, Evento>;

@@ -1,0 +1,65 @@
+/* Página pública de la cotización (/c/<token>). Usa los tokens de sitio.css. */
+body { background: var(--fondo-suave); }
+.barra { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; padding: 12px max(20px, calc((100vw - 880px) / 2)); background: rgba(6, 15, 38, .96); backdrop-filter: blur(12px); }
+.barra .marca { font-size: 1.2rem; }
+.barra-num { margin-left: auto; color: #aab6d3; font-size: .88rem; }
+.barra-num b { color: #fff; font-weight: 600; letter-spacing: .02em; }
+
+.cotz { width: min(880px, 100%); margin: 0 auto; padding: 0 20px 64px; }
+.cotz-heroe {
+  margin: 0 -20px; padding: 48px 20px 40px; color: #fff;
+  background:
+    radial-gradient(700px 360px at 100% 0%, rgba(242, 178, 58, .16), transparent 60%),
+    radial-gradient(600px 400px at 0% 100%, rgba(43, 95, 217, .28), transparent 60%),
+    linear-gradient(160deg, var(--marino-800), var(--marino-900));
+}
+@media (min-width: 920px) { .cotz-heroe { margin: 28px 0 0; padding: 52px 48px 44px; border-radius: 28px; box-shadow: var(--sombra-fuerte); } }
+.cotz-heroe h1 { font-size: clamp(1.7rem, 4.2vw, 2.6rem); font-weight: 800; max-width: 22ch; }
+.tarjeta-precio { display: flex; flex-wrap: wrap; gap: 28px 48px; align-items: flex-end; margin: 32px 0 28px; padding: 24px 28px; border-radius: 20px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); }
+.etiqueta { display: block; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: #aab6d3; font-weight: 700; margin-bottom: 6px; }
+.rango { display: block; font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; letter-spacing: -.02em; color: var(--oro-400); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.moneda { color: #aab6d3; font-size: .85rem; }
+.tiempo strong { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+.tiempo small { font-size: 1rem; font-weight: 600; color: #c9d3ea; }
+.acciones .btn svg, .cierre .btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.bloque { margin-top: 28px; padding: 32px; background: #fff; border: 1px solid var(--borde); border-radius: 22px; }
+.bloque h2, .cierre h2 { font-size: 1.35rem; font-weight: 800; color: var(--marino-800); }
+.bajada-bloque { color: var(--tinta-suave); margin: 6px 0 20px; }
+.reglas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.reglas li { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: var(--fondo-suave); }
+.chip { flex: none; min-width: 64px; text-align: center; padding: 6px 10px; border-radius: 999px; font-weight: 800; font-size: .9rem; color: var(--marino-900); background: linear-gradient(180deg, var(--oro-400), var(--oro-500)); font-variant-numeric: tabular-nums; }
+.chip-neutro { min-width: 32px; background: var(--marino-800); color: var(--oro-400); }
+.aviso { margin: 18px 0 0; padding: 14px 16px; border-radius: 14px; border-left: 4px solid var(--oro-500); background: #fff8ea; color: var(--marino-700); font-size: .95rem; }
+
+.ruta { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.ruta li { display: flex; gap: 14px; align-items: flex-start; }
+.ruta .num { flex: none; margin: 0; width: 36px; height: 36px; }
+.ruta strong { color: var(--marino-800); }
+.ruta p { margin: 2px 0 0; color: var(--tinta-suave); font-size: .93rem; }
+
+.cierre { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; padding: 28px 32px; border-radius: 22px; color: #fff; background: radial-gradient(500px 260px at 100% 0%, rgba(242, 178, 58, .18), transparent 60%), linear-gradient(160deg, var(--marino-700), var(--marino-900)); }
+.cierre h2 { color: #fff; }
+.cierre p { margin: 4px 0 0; color: #c9d3ea; }
+.cierre-acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn-claro { background: #fff; color: var(--marino-800); }
+.btn-claro:hover { box-shadow: 0 10px 24px rgba(0, 0, 0, .25); }
+.letra-pequena { margin: 24px 4px 0; color: var(--tinta-suave); font-size: .82rem; }
+
+.cotz-vacia { min-height: 100dvh; display: grid; place-content: center; justify-items: center; text-align: center; gap: 14px; }
+.cotz-vacia h1 { color: var(--marino-800); font-size: 1.7rem; }
+.cotz-vacia p { color: var(--tinta-suave); max-width: 44ch; margin: 0 0 8px; }
+
+.aviso-flotante { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; padding: 12px 18px; border-radius: 999px; background: var(--marino-900); color: #fff; font-weight: 600; box-shadow: var(--sombra-fuerte); transition: opacity .2s, transform .2s; pointer-events: none; }
+.aviso-flotante.visible { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 700px) {
+  .bloque, .cierre { padding: 24px 20px; }
+  .ruta { grid-template-columns: 1fr; }
+  .acciones .btn, .cierre-acciones .btn { flex: 1 1 100%; }
+  .tarjeta-precio { padding: 20px; }
+}
+@media print {
+  .barra, .acciones, .cierre { display: none; }
+  .cotz-heroe { color: var(--tinta); background: none; }
+}

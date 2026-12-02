@@ -9,6 +9,7 @@ import { etiquetaEspacio } from "../dominio/fechas";
 import { idDeContacto } from "../chat/sesion";
 import { conversar, dentroDelLimite } from "../app";
 import { valor, type Env } from "../entorno";
+import { leyendaCotizacion } from "./entrega";
 import { resolverOpcion } from "./formato";
 
 interface Update {
@@ -34,11 +35,12 @@ export async function webhookTelegram(req: Request, env: Env, ctx: ExecutionCont
   const texto = (update.message?.text ?? "").trim();
   if (chatId === undefined || update.message?.chat?.type !== "private") return new Response("ok");
   // Se responde a Telegram de inmediato; la conversación (que puede tardar por el LLM) sigue en segundo plano.
-  ctx.waitUntil(atender(env, ctx, new Telegram(token), chatId, texto).catch((e) => console.error("telegram", String(e))));
+  const origen = new URL(req.url).origin;
+  ctx.waitUntil(atender(env, ctx, new Telegram(token), chatId, texto, origen).catch((e) => console.error("telegram", String(e))));
   return new Response("ok");
 }
 
-async function atender(env: Env, ctx: ExecutionContext, bot: Telegram, chatId: number, texto: string): Promise<void> {
+async function atender(env: Env, ctx: ExecutionContext, bot: Telegram, chatId: number, texto: string, origen: string): Promise<void> {
   if (texto.startsWith("/id")) {
     await bot.enviarMensaje(chatId, `Tu chat id es ${chatId}. Cárgalo con: npx wrangler secret put TELEGRAM_CHAT_ID`);
     return;
@@ -60,12 +62,16 @@ async function atender(env: Env, ctx: ExecutionContext, bot: Telegram, chatId: n
   const sesionId = await idDeContacto("telegram", String(chatId));
   const previa = await new RepositorioSesiones(env.DB).obtener(sesionId);
   const entrada = texto === "/start" ? "" : resolverOpcion(texto, previa?.mostradas ?? []);
-  const r = await conversar(env, ctx, { sesionId, texto: entrada, canal: "telegram", crearConId: true });
+  const r = await conversar(env, ctx, { sesionId, texto: entrada, canal: "telegram", crearConId: true, origen });
   const teclado = r.opciones.length
     ? { reply_markup: { keyboard: r.opciones.map((o) => [{ text: o }]), resize_keyboard: true, one_time_keyboard: true } }
     : { reply_markup: { remove_keyboard: true } };
   for (const [i, m] of r.mensajes.entries()) {
     await bot.enviarMensaje(chatId, m, i === r.mensajes.length - 1 ? teclado : {});
+  }
+  if (r.cotizacion) {
+    // Telegram descarga el PDF desde la URL pública (no se genera dos veces en este Worker).
+    await bot.llamar("sendDocument", { chat_id: chatId, document: r.cotizacion.pdf, caption: leyendaCotizacion(r.cotizacion) });
   }
 }
 

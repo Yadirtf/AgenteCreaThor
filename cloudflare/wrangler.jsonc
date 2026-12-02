@@ -34,7 +34,7 @@
     ]
   },
 
-  // Cada hora: recordatorios de seguimiento (48 h) y limpieza de datos viejos.
+  // Cada hora: recordatorios de seguimiento (48 h), resumen diario a las 7 a. m. y limpieza de datos viejos.
   "triggers": { "crons": ["0 * * * *"] },
 
   "vars": {
@@ -45,7 +45,9 @@
     "SEGUIMIENTO_HORAS": "48",
     "TELEGRAM_ATENDER_CLIENTES": "si",
     "WHATSAPP_PERMITIDOS": "",
-    "WHATSAPP_GRAPH_VERSION": "v23.0"
+    "WHATSAPP_GRAPH_VERSION": "v23.0",
+    // Para los enlaces de los avisos programados (resumen diario). La clave del panel es el secreto ADMIN_CLAVE.
+    "SITIO_URL": "https://mi.creathor.workers.dev"
   },
 
   "observability": { "enabled": true }

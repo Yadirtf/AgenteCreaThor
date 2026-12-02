@@ -10,3 +10,5 @@ WHATSAPP_TOKEN=
 WHATSAPP_PHONE_ID=
 WHATSAPP_VERIFY_TOKEN=
 WHATSAPP_APP_SECRET=
+# Clave del panel /admin (mínimo 12 caracteres). Sin ella el panel queda apagado.
+ADMIN_CLAVE=

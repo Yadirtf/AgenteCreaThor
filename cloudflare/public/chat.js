@@ -21,6 +21,39 @@
     mensajes.scrollTop = mensajes.scrollHeight;
   }
 
+  const pesos = (n) => "$" + Math.trunc(n).toLocaleString("es-CO");
+
+  /** Tarjeta con el enlace a la cotización y su PDF (solo URLs de este mismo sitio). */
+  function tarjetaCotizacion(c) {
+    const mismoSitio = (u) => { try { return new URL(u).origin === location.origin; } catch (_) { return false; } };
+    if (!c || !mismoSitio(c.url) || !mismoSitio(c.pdf)) return;
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "tarjeta-cotizacion";
+    const titulo = document.createElement("span");
+    titulo.className = "tc-titulo";
+    titulo.textContent = `Cotización ${c.id} · ${c.servicio}`;
+    const rango = document.createElement("strong");
+    rango.textContent = `${pesos(c.precio_min_cop)} a ${pesos(c.precio_max_cop)}`;
+    const tiempo = document.createElement("span");
+    tiempo.className = "tc-tiempo";
+    tiempo.textContent = `COP · unas ${c.semanas} semanas`;
+    const acciones = document.createElement("div");
+    acciones.className = "tc-acciones";
+    const ver = document.createElement("a");
+    ver.href = c.url;
+    ver.target = "_blank";
+    ver.rel = "noopener";
+    ver.textContent = "Ver detalle";
+    const pdf = document.createElement("a");
+    pdf.href = c.pdf;
+    pdf.setAttribute("download", "");
+    pdf.textContent = "Descargar PDF";
+    acciones.append(ver, pdf);
+    tarjeta.append(titulo, rango, tiempo, acciones);
+    mensajes.appendChild(tarjeta);
+    mensajes.scrollTop = mensajes.scrollHeight;
+  }
+
   function mostrarEscribiendo(si) {
     escribiendo.hidden = !si;
     if (si) mensajes.scrollTop = mensajes.scrollHeight;
@@ -62,6 +95,7 @@
         mostrarEscribiendo(false);
         burbuja(m, "agente");
       }
+      if (datos.cotizacion) { await esperar(400); tarjetaCotizacion(datos.cotizacion); }
       pintarOpciones(datos.opciones);
     } catch (e) {
       mostrarEscribiendo(false);
@@ -92,6 +126,9 @@
   document.querySelectorAll("[data-abrir-chat]").forEach((b) => b.addEventListener("click", abrir));
   $("cerrar-chat").addEventListener("click", cerrar);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && chat.classList.contains("abierto")) cerrar(); });
+  // /#chat abre el chat directamente (lo usan los enlaces de la cotización).
+  if (location.hash === "#chat") abrir();
+
   $("formulario").addEventListener("submit", (e) => {
     e.preventDefault();
     const texto = entrada.value.trim();

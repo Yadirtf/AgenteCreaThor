@@ -1,6 +1,6 @@
 // Conversación guiada (sin LLM): máquina de estados de la venta. Es el modo de respaldo:
 // funciona sin clave de LLM, cuando el LLM falla o cuando se acaba el tope diario.
-import { formatearCop, normalizar } from "../dominio/texto";
+import { explicacionCliente, formatearCop, normalizar } from "../dominio/texto";
 import type { HerramientasAgente } from "../herramientas";
 import { elegida, esSi, extraerNombre, ofrecer, palabrasClave, pideHumano } from "./interpretacion";
 import { Respuesta } from "./respuesta";
@@ -163,7 +163,7 @@ async function cotizar(h: H, s: Sesion): Promise<Respuesta> {
         semanas: c.semanas_estimadas,
       }),
     );
-    if (c.reglas_aplicadas.length) r.decir(`${t.POR_QUE}\n${c.reglas_aplicadas.map((x) => `• ${x}`).join("\n")}`);
+    if (c.reglas_aplicadas.length) r.decir(`${t.POR_QUE}\n${c.reglas_aplicadas.map((x) => `• ${explicacionCliente(x)}`).join("\n")}`);
     r.decir(t.ACLARACION);
   } else {
     r.decir(t.llenar(t.COTIZADOR_CAIDO, { precio: formatearCop(s.datos.precio_base_cop ?? 0) }));

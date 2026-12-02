@@ -218,6 +218,7 @@ Dentro de `produccion`, crea esto:
 | Secreto | `TELEGRAM_TOKEN` | Token de @BotFather | Recomendado |
 | Secreto | `TELEGRAM_CHAT_ID` | Tu número de chat (ver abajo) | Recomendado |
 | Secreto | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | De tu app de Meta | Solo si usas la opción A de WhatsApp |
+| Secreto | `ADMIN_CLAVE` | Clave del panel `/admin/`, mínimo 12 caracteres (mejor una frase larga) | Para usar el panel |
 
 `TELEGRAM_WEBHOOK_SECRET` no hace falta: el flujo lo deriva del token y registra el webhook solo.
 Un secreto que dejes vacío no borra el valor que ya tenga el Worker.
@@ -243,6 +244,31 @@ Para probar el cron en local: `npx wrangler dev --test-scheduled` y abre
 `http://localhost:8787/__scheduled`.
 
 ## Uso diario
+
+### Panel de administración (`/admin/`)
+
+Entra a `https://mi.creathor.workers.dev/admin/` con tu `ADMIN_CLAVE`. La sesión dura 14 días
+en ese dispositivo; cambiar la clave cierra todas las sesiones abiertas.
+
+- **Bandeja de clientes:** todos los leads con su etapa, búsqueda (`/`) y navegación con `J` y `K`.
+- **Ficha:** lo que necesita, por qué tiene ese puntaje, sus cotizaciones (con el enlace que ve
+  el cliente), reuniones, la conversación completa y tus notas privadas.
+- **Etapas:** mueve al cliente a *Negociación*, *Ganado* o *Perdido* con un toque (con «Deshacer»).
+  El agente nunca saca a un cliente de una etapa que tú decidiste.
+- **Borrar datos:** cuando un cliente lo pida (Ley 1581), borra su ficha, cotizaciones, citas,
+  notas y conversación de una vez.
+- **Resumen diario:** a las 7:00 a. m. llega a tu Telegram un resumen con clientes nuevos,
+  reuniones del día y cotizados sin agendar.
+
+Seguridad: cookie firmada (HMAC) `HttpOnly`, `Secure` y `SameSite=Strict`; máximo 8 intentos de
+clave cada 15 minutos por IP; las peticiones que cambian datos exigen el mismo origen y la
+cabecera `X-CreaThor`; CSP estricta y sin indexar en buscadores.
+
+### Cotización para el cliente (`/c/<enlace>`)
+
+Cada cotización tiene un enlace privado de 128 bits (imposible de adivinar). En el chat web aparece
+como una tarjeta; por WhatsApp y Telegram el cliente recibe además el PDF. La página explica el
+precio regla por regla y ofrece descargar el PDF, compartir y agendar.
 
 - **Cambiar precios, servicios o reglas.** Edita los YAML de `src/conocimiento/` y ejecuta
   `npm test && npx wrangler deploy`. Si una regla tiene un error de formato, el Worker no arranca

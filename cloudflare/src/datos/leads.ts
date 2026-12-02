@@ -1,7 +1,7 @@
 // Repositorio de leads y cotizaciones en D1. SQL siempre parametrizado.
 import type { Lead } from "../dominio/crm";
 
-interface FilaLead {
+export interface FilaLead {
   id: string;
   nombre: string;
   canal: string;
@@ -20,9 +20,10 @@ interface FilaLead {
   ultima_cotizacion: string;
   pidio_humano: number;
   creado_en: string;
+  actualizado_en: string;
 }
 
-function aLead(f: FilaLead): Lead {
+export function aLead(f: FilaLead): Lead {
   return {
     id: f.id,
     nombre: f.nombre,
@@ -42,11 +43,30 @@ function aLead(f: FilaLead): Lead {
     ultima_cotizacion: JSON.parse(f.ultima_cotizacion) as Record<string, unknown>,
     pidio_humano: f.pidio_humano === 1,
     creado_en: f.creado_en,
+    actualizado_en: f.actualizado_en || f.creado_en,
   };
 }
 
+export interface NuevaCotizacion {
+  id: string;
+  lead_id: string;
+  servicio_id: string;
+  servicio_nombre: string;
+  precio_min_cop: number;
+  precio_max_cop: number;
+  semanas: number;
+  reglas_aplicadas: string[];
+  advertencias: string[];
+  requiere_revision_humana: boolean;
+  /** Token del enlace público /c/<enlace>. */
+  enlace: string;
+}
+
 export class RepositorioLeads {
-  constructor(private readonly db: D1Database) {}
+  constructor(
+    private readonly db: D1Database,
+    private readonly reloj: () => Date = () => new Date(),
+  ) {}
 
   async obtener(id: string): Promise<Lead | null> {
     const f = await this.db.prepare("SELECT * FROM leads WHERE id = ?").bind(id).first<FilaLead>();
@@ -63,8 +83,8 @@ export class RepositorioLeads {
       .prepare(
         `INSERT INTO leads (id, nombre, canal, telefono, negocio, necesidad, presupuesto_cop, urgencia,
            es_decisor, consentimiento, etapa, puntaje, calificado, prioridad, explicacion,
-           ultima_cotizacion, pidio_humano, creado_en)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ultima_cotizacion, pidio_humano, creado_en, actualizado_en)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT (id) DO UPDATE SET
            nombre = excluded.nombre, canal = excluded.canal, telefono = excluded.telefono,
            negocio = excluded.negocio, necesidad = excluded.necesidad,
@@ -72,32 +92,29 @@ export class RepositorioLeads {
            es_decisor = excluded.es_decisor, etapa = excluded.etapa, puntaje = excluded.puntaje,
            calificado = excluded.calificado, prioridad = excluded.prioridad,
            explicacion = excluded.explicacion, ultima_cotizacion = excluded.ultima_cotizacion,
-           pidio_humano = excluded.pidio_humano`,
+           pidio_humano = excluded.pidio_humano, actualizado_en = excluded.actualizado_en`,
       )
       .bind(
         l.id, l.nombre, l.canal, l.telefono, l.negocio, l.necesidad, l.presupuesto_cop, l.urgencia,
         l.es_decisor ? 1 : 0, l.consentimiento_datos ? 1 : 0, l.etapa, l.puntaje, l.calificado ? 1 : 0,
         l.prioridad, JSON.stringify(l.explicacion), JSON.stringify(l.ultima_cotizacion),
-        l.pidio_humano ? 1 : 0, l.creado_en,
+        l.pidio_humano ? 1 : 0, l.creado_en, this.reloj().toISOString(),
       )
       .run();
   }
 
-  async guardarCotizacion(c: {
-    id: string;
-    lead_id: string;
-    servicio_id: string;
-    precio_min_cop: number;
-    precio_max_cop: number;
-    semanas: number;
-    reglas_aplicadas: string[];
-  }): Promise<void> {
+  async guardarCotizacion(c: NuevaCotizacion): Promise<void> {
     await this.db
       .prepare(
-        `INSERT INTO cotizaciones (id, lead_id, servicio_id, precio_min_cop, precio_max_cop, semanas, reglas_aplicadas, creada_en)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO cotizaciones (id, lead_id, servicio_id, servicio_nombre, precio_min_cop, precio_max_cop, semanas,
+           reglas_aplicadas, advertencias, requiere_revision, enlace, creada_en)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
-      .bind(c.id, c.lead_id, c.servicio_id, c.precio_min_cop, c.precio_max_cop, c.semanas, JSON.stringify(c.reglas_aplicadas), new Date().toISOString())
+      .bind(
+        c.id, c.lead_id, c.servicio_id, c.servicio_nombre, c.precio_min_cop, c.precio_max_cop, c.semanas,
+        JSON.stringify(c.reglas_aplicadas), JSON.stringify(c.advertencias), c.requiere_revision_humana ? 1 : 0,
+        c.enlace, this.reloj().toISOString(),
+      )
       .run();
   }
 }

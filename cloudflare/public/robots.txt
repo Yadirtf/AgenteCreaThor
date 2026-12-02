@@ -3,5 +3,7 @@ Allow: /
 Disallow: /api/
 Disallow: /telegram/
 Disallow: /whatsapp/
+Disallow: /admin/
+Disallow: /c/
 
 Sitemap: https://mi.creathor.workers.dev/sitemap.xml
