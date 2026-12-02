@@ -1,10 +1,10 @@
-// API privada del panel (todas las rutas pasan por `privado`).
+// API privada del panel: clientes (todas las rutas pasan por `privado`).
 import { CANALES } from "../dominio/crm";
 import { esEtapa } from "../dominio/etapas";
 import { Bandeja } from "../datos/bandeja";
 import { json, leerJson } from "../http/respuestas";
 import type { Contexto, Rutas } from "../http/rutas";
-import { entrar, estado, privado, salir } from "./acceso";
+import { privado } from "./acceso";
 
 const ID_VALIDO = /^[A-Za-z0-9_-]{3,64}$/;
 const NO_EXISTE = () => json({ detail: "El cliente no existe o fue borrado" }, 404);
@@ -57,11 +57,8 @@ async function borrarCliente({ env, params }: Contexto): Promise<Response> {
   return json({ ok: true });
 }
 
-export function rutasAdmin(r: Rutas): Rutas {
+export function rutasClientes(r: Rutas): Rutas {
   return r
-    .agregar("GET", "/api/admin/estado", estado)
-    .agregar("POST", "/api/admin/entrar", entrar)
-    .agregar("POST", "/api/admin/salir", salir)
     .agregar("GET", "/api/admin/leads", privado(listar))
     .agregar("GET", "/api/admin/leads/:id", privado(ficha))
     .agregar("PATCH", "/api/admin/leads/:id", privado(cambiarEtapa))

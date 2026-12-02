@@ -1,0 +1,64 @@
+/* Agendar una reunión sin chat (/agendar.html). Usa los tokens de sitio.css. */
+body { background: var(--fondo-suave); }
+.agendar { width: min(760px, 100%); margin: 0 auto; padding: 0 16px 72px; }
+.agendar-intro { text-align: center; padding: 48px 8px 28px; }
+.agendar-intro h1 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); font-weight: 800; color: var(--marino-800); }
+.agendar-intro p:last-child { color: var(--tinta-suave); margin: 10px auto 0; max-width: 46ch; }
+
+.agendar-caja { background: #fff; border: 1px solid var(--borde); border-radius: 26px; box-shadow: var(--sombra); padding: clamp(20px, 4vw, 36px); }
+.paso { border: 0; margin: 0 0 26px; padding: 0; min-width: 0; transition: opacity .2s; }
+.paso:disabled { opacity: .38; }
+.paso legend { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--marino-800); font-size: 1.05rem; margin-bottom: 12px; padding: 0; }
+.paso .num { width: 28px; height: 28px; margin: 0; font-size: .85rem; }
+
+.dias { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.dia { flex: none; scroll-snap-align: start; width: 74px; padding: 10px 0; border-radius: 16px; border: 1.5px solid var(--borde); background: #fff; text-align: center; cursor: pointer; font: inherit; color: var(--tinta); transition: border-color .15s, background .15s, transform .15s; }
+.dia small { display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; color: var(--tinta-suave); letter-spacing: .06em; }
+.dia strong { display: block; font-size: 1.5rem; line-height: 1.2; }
+.dia span { display: block; font-size: .7rem; color: var(--oro-600); font-weight: 700; }
+.dia:hover { border-color: var(--oro-500); transform: translateY(-1px); }
+.dia[aria-checked="true"] { background: var(--marino-800); border-color: var(--marino-800); color: #fff; }
+.dia[aria-checked="true"] small { color: #aab6d3; }
+.dia[aria-checked="true"] span { color: var(--oro-400); }
+
+.horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; }
+.hora { height: 46px; border-radius: 14px; border: 1.5px solid var(--borde); background: #fff; font: 600 .98rem var(--fuente); color: var(--marino-700); cursor: pointer; font-variant-numeric: tabular-nums; }
+.hora:hover { border-color: var(--oro-500); }
+.hora[aria-checked="true"] { background: linear-gradient(180deg, var(--oro-400), var(--oro-500)); border-color: transparent; color: var(--marino-900); }
+
+.modalidades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.modalidad { position: relative; cursor: pointer; }
+.modalidad input { position: absolute; opacity: 0; }
+.modalidad span { display: block; height: 100%; padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--borde); transition: border-color .15s, box-shadow .15s; }
+.modalidad strong { display: block; color: var(--marino-800); }
+.modalidad small { color: var(--tinta-suave); }
+.modalidad input:checked + span { border-color: var(--oro-500); box-shadow: 0 0 0 4px rgba(242, 178, 58, .18); }
+.modalidad input:focus-visible + span { outline: 3px solid var(--oro-400); outline-offset: 2px; }
+
+.campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.campos label { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; color: var(--tinta-suave); }
+.campos input { height: 48px; border-radius: 14px; border: 1.5px solid var(--borde); padding: 0 14px; font: 1rem var(--fuente); color: var(--tinta); background: var(--fondo-suave); }
+.campos input:focus { outline: none; border-color: var(--oro-500); background: #fff; }
+.autorizo { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: .88rem; color: var(--tinta-suave); }
+.autorizo input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--marino-700); flex: none; }
+
+.resumen { min-height: 24px; margin: 4px 0 10px; color: var(--marino-700); font-weight: 600; text-align: center; }
+.error { min-height: 20px; margin: 0 0 10px; color: #b91c1c; text-align: center; font-size: .92rem; }
+.error:empty { display: none; }
+.confirmar { width: 100%; height: 54px; font-size: 1.05rem; }
+.confirmar:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.cargando, .vacio-agenda { color: var(--tinta-suave); padding: 12px 0; }
+
+.listo { text-align: center; background: #fff; border: 1px solid var(--borde); border-radius: 26px; box-shadow: var(--sombra); padding: 40px 24px; animation: aparecer .3s ease-out; }
+.listo:focus { outline: none; }
+.listo-icono { width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; font-size: 2rem; font-weight: 800; color: var(--marino-900); background: linear-gradient(180deg, var(--oro-400), var(--oro-500)); box-shadow: 0 12px 28px rgba(242, 178, 58, .4); }
+.listo h2 { color: var(--marino-800); font-size: 1.7rem; }
+.listo p { color: var(--tinta-suave); }
+.listo-acciones { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 22px 0 8px; }
+.btn-claro-borde { border: 1.5px solid var(--borde); color: var(--marino-800); background: #fff; }
+.nota { font-size: .88rem; }
+
+@media (max-width: 600px) {
+  .modalidades, .campos { grid-template-columns: 1fr; }
+  .listo-acciones .btn { flex: 1 1 100%; }
+}

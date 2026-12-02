@@ -1,0 +1,13 @@
+// Todas las rutas del panel de administración.
+import type { Rutas } from "../http/rutas";
+import { entrar, estado, salir } from "./acceso";
+import { rutasAgenda } from "./api_agenda";
+import { rutasCatalogo } from "./api_catalogo";
+import { rutasClientes } from "./api_clientes";
+import { rutasMetricas } from "./api_metricas";
+import { rutasPortafolio } from "./api_portafolio";
+
+export function rutasAdmin(r: Rutas): Rutas {
+  r.agregar("GET", "/api/admin/estado", estado).agregar("POST", "/api/admin/entrar", entrar).agregar("POST", "/api/admin/salir", salir);
+  return rutasPortafolio(rutasCatalogo(rutasMetricas(rutasAgenda(rutasClientes(r)))));
+}

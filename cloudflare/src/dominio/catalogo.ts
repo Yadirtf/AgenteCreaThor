@@ -1,5 +1,5 @@
-// Catálogo de servicios. Se lee de conocimiento/servicios.yaml al empaquetar el Worker:
-// para cambiar precios o servicios, edita el YAML y vuelve a desplegar.
+// Catálogo de servicios. servicios.yaml es la semilla; desde el panel se edita en D1
+// (datos/servicios.ts) y, una vez guardado allí, el YAML deja de usarse.
 import { parse } from "yaml";
 
 import servicios from "../conocimiento/servicios.yaml";
@@ -47,4 +47,5 @@ export class Catalogo {
   }
 }
 
-export const CATALOGO = new Catalogo(cargarCatalogo(servicios));
+export const CATALOGO_YAML: readonly Servicio[] = cargarCatalogo(servicios);
+export const CATALOGO = new Catalogo(CATALOGO_YAML);

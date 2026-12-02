@@ -15,7 +15,7 @@ const ICONO = {
   descargar: html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>`,
   compartir: html`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>`,
   whatsapp: html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 9.5c.3 2 2.3 4.2 5 5l1.3-1.2-1.8-1-.8.7c-.9-.4-1.8-1.3-2.2-2.2l.7-.8-1-1.8z"/></svg>`,
-  chat: html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8z"/><path d="M9 9h6M9 12h4"/></svg>`,
+  calendario: html`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>`,
 };
 
 /** «+20 % por pagos en línea» → chip «+20 %» y texto «por pagos en línea». */
@@ -32,7 +32,7 @@ export function paginaCotizacion(c: CotizacionPublica, origen: string) {
   const saludo = c.nombre_cliente ? `Hola, ${c.nombre_cliente}` : "Hola";
   const rango = `${formatearCop(c.precio_min_cop)} a ${formatearCop(c.precio_max_cop)}`;
   const pdf = `/c/${c.enlace}/${nombrePdf(c.id)}`;
-  const agendar = enlaceWhatsapp(`Hola, vi mi cotización ${c.id} de ${c.servicio_nombre} y quiero agendar la reunión.`);
+  const whatsapp = enlaceWhatsapp(`Hola, vi mi cotización ${c.id} de ${c.servicio_nombre} y tengo una pregunta.`);
   const reglas = c.reglas_aplicadas.length ? c.reglas_aplicadas.map(regla) : [html`<li><span class="chip chip-neutro">✓</span><span>Precio base del servicio, sin ajustes adicionales.</span></li>`];
 
   const cuerpo = html`
@@ -78,11 +78,11 @@ export function paginaCotizacion(c: CotizacionPublica, origen: string) {
   <section class="cierre">
     <div>
       <h2>¿Le damos vida a tu proyecto?</h2>
-      <p>Agenda una reunión sin compromiso. El valor final se confirma contigo.</p>
+      <p>Agenda una reunión sin compromiso en segundos. El valor final se confirma contigo.</p>
     </div>
     <div class="cierre-acciones">
-      <a class="btn btn-whatsapp" href="${agendar}" target="_blank" rel="noopener">${ICONO.whatsapp}Agendar por WhatsApp</a>
-      <a class="btn btn-claro" href="/#chat">${ICONO.chat}Hablar con la asesora</a>
+      <a class="btn btn-oro" href="/agendar.html?c=${c.enlace}">${ICONO.calendario}Elegir día y hora</a>
+      <a class="btn btn-whatsapp" href="${whatsapp}" target="_blank" rel="noopener">${ICONO.whatsapp}Preguntar por WhatsApp</a>
     </div>
   </section>
 

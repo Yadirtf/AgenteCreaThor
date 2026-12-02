@@ -1,0 +1,13 @@
+/* Portafolio (/portafolio y la sección de la portada). */
+.cabecera-cta { margin-left: auto; }
+.portafolio { width: min(1100px, calc(100% - 32px)); margin: -40px auto 72px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+.caso { background: #fff; border: 1px solid var(--borde); border-radius: 22px; padding: 28px; box-shadow: var(--sombra); display: flex; flex-direction: column; }
+.caso-sector { margin: 0 0 6px; color: var(--oro-600); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.caso h2, .caso h3 { color: var(--marino-800); font-size: 1.3rem; }
+.caso dl { margin: 14px 0 0; }
+.caso dt { font-size: .78rem; font-weight: 700; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .08em; margin-top: 10px; }
+.caso dd { margin: 2px 0 0; color: var(--tinta); }
+.caso-resultado { margin: 18px 0 0; padding: 12px 14px; border-radius: 14px; background: #fff8ea; border-left: 4px solid var(--oro-500); color: var(--marino-700); font-weight: 600; }
+.caso-enlace { margin-top: auto; padding-top: 16px; color: var(--marino-600); font-weight: 700; text-decoration: none; }
+.caso-vacio { grid-column: 1 / -1; text-align: center; align-items: center; gap: 10px; }
+.casos-portada { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 40px; }

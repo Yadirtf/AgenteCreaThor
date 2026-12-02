@@ -195,3 +195,14 @@ a { color: inherit; }
   .llamado-acciones { flex-direction: column; align-self: stretch; }
 }
 .chat-pie a { color: inherit; }
+
+/* Toda la tarjeta del servicio lleva a su página (el enlace del título cubre la tarjeta). */
+.servicio { position: relative; }
+.servicio-enlace { text-decoration: none; }
+.servicio-enlace::after { content: ""; position: absolute; inset: 0; border-radius: var(--radio); }
+.ver-mas { float: right; font-size: .85rem; font-weight: 700; color: var(--oro-600); opacity: 0; transform: translateX(-4px); transition: opacity .2s, transform .2s; }
+.servicio:hover .ver-mas, .servicio:focus-within .ver-mas { opacity: 1; transform: none; }
+@media (hover: none) { .ver-mas { opacity: 1; transform: none; } }
+.ver-portafolio { margin: 28px 0 0; text-align: center; }
+.btn-contorno-oscuro { border: 1.5px solid var(--borde); color: var(--marino-800); background: #fff; }
+.btn-contorno-oscuro:hover { border-color: var(--oro-500); }

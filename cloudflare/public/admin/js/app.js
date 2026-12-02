@@ -1,17 +1,46 @@
-// Arranque del panel: sesión, estructura y rutas (#/clientes/<id>).
+// Arranque del panel: sesión, riel de secciones y rutas (#/inicio, #/clientes/<id>, …).
 import { api } from "./api.js";
+import { crearAgenda } from "./agenda.js";
 import { crearBandeja } from "./bandeja.js";
+import { crearCatalogo } from "./catalogo.js";
 import { h, icono, montar } from "./dom.js";
+import { crearInicio } from "./inicio.js";
 import { pantallaEntrada } from "./login.js";
+import { crearPortafolio } from "./portafolio.js";
 
 const app = document.getElementById("app");
-let bandeja = null;
 
-const idDeRuta = () => decodeURIComponent((/^#\/clientes\/(.+)$/.exec(location.hash) ?? [])[1] ?? "") || null;
+/** Cada sección: ícono, nombre y cómo se dibuja. El orden es el del riel. */
+const SECCIONES = {
+  inicio: { icono: "inicio", nombre: "Inicio", crear: (c) => crearInicio(c) },
+  clientes: { icono: "clientes", nombre: "Clientes", crear: (c, id) => crearBandeja(c, { idInicial: id, alNavegar: (x) => navegar("clientes", x) }) },
+  agenda: { icono: "calendario", nombre: "Agenda", crear: (c) => crearAgenda(c) },
+  catalogo: { icono: "catalogo", nombre: "Catálogo", crear: (c) => crearCatalogo(c) },
+  portafolio: { icono: "estrella", nombre: "Portafolio", crear: (c) => crearPortafolio(c) },
+};
 
-function navegar(id) {
-  const destino = id ? `#/clientes/${encodeURIComponent(id)}` : "#/clientes";
+let actual = { seccion: null, vista: null };
+let contenido = null;
+let enlaces = {};
+
+function leerRuta() {
+  const [, seccion = "inicio", id = ""] = /^#\/([a-z]+)(?:\/(.+))?$/.exec(location.hash) ?? [];
+  return { seccion: SECCIONES[seccion] ? seccion : "inicio", id: decodeURIComponent(id) || null };
+}
+
+function navegar(seccion, id = null) {
+  const destino = `#/${seccion}${id ? `/${encodeURIComponent(id)}` : ""}`;
   if (location.hash !== destino) history.pushState(null, "", destino);
+}
+
+function mostrarRuta() {
+  const { seccion, id } = leerRuta();
+  for (const [s, a] of Object.entries(enlaces)) a.setAttribute("aria-current", s === seccion ? "page" : "false");
+  // Dentro de Clientes solo cambia la ficha: no se vuelve a dibujar la lista.
+  if (seccion === actual.seccion && actual.vista?.irA) return actual.vista.irA(id);
+  actual.vista?.destruir?.();
+  actual = { seccion, vista: SECCIONES[seccion].crear(contenido, id) };
+  document.title = `${SECCIONES[seccion].nombre} · Panel CreaThor`;
 }
 
 async function salir() {
@@ -19,32 +48,38 @@ async function salir() {
   mostrarEntrada(true);
 }
 
+function listo() {
+  app.classList.remove("cargando-app");
+  app.removeAttribute("aria-busy");
+}
+
 function mostrarPanel() {
-  bandeja?.destruir();
-  const contenido = h("main", { class: "contenido" });
+  contenido = h("main", { class: "contenido" });
+  enlaces = Object.fromEntries(Object.entries(SECCIONES).map(([clave, s]) => [clave, h("a", { href: `#/${clave}` }, icono(s.icono), s.nombre)]));
   montar(app, h("div", { class: "armazon" },
     h("nav", { class: "riel", "aria-label": "Secciones" },
       h("a", { class: "riel-marca", href: "/", title: "Ver el sitio" }, h("img", { src: "/img/emblema-256.png", alt: "CreaThor" })),
-      h("a", { href: "#/clientes", "aria-current": "page" }, icono("clientes"), "Clientes"),
+      Object.values(enlaces),
       h("button", { type: "button", class: "salir", onclick: salir }, icono("salir"), "Salir"),
     ),
     contenido,
   ));
-  app.classList.remove("cargando-app");
-  app.removeAttribute("aria-busy");
-  bandeja = crearBandeja(contenido, { idInicial: idDeRuta(), alNavegar: navegar });
+  listo();
+  actual = { seccion: null, vista: null };
+  mostrarRuta();
 }
 
 function mostrarEntrada(configurado) {
-  bandeja?.destruir();
-  bandeja = null;
-  app.classList.remove("cargando-app");
-  app.removeAttribute("aria-busy");
+  actual.vista?.destruir?.();
+  actual = { seccion: null, vista: null };
+  contenido = null;
+  listo();
   pantallaEntrada(app, { configurado, alEntrar: mostrarPanel });
 }
 
-window.addEventListener("popstate", () => bandeja?.irA(idDeRuta()));
-window.addEventListener("sesion-vencida", () => bandeja && mostrarEntrada(true));
+window.addEventListener("popstate", () => contenido && mostrarRuta());
+window.addEventListener("hashchange", () => contenido && mostrarRuta());
+window.addEventListener("sesion-vencida", () => contenido && mostrarEntrada(true));
 
 (async () => {
   try {

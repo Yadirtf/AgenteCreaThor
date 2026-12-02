@@ -250,6 +250,8 @@ Para probar el cron en local: `npx wrangler dev --test-scheduled` y abre
 Entra a `https://mi.creathor.workers.dev/admin/` con tu `ADMIN_CLAVE`. La sesión dura 14 días
 en ese dispositivo; cambiar la clave cierra todas las sesiones abiertas.
 
+- **Inicio:** conversaciones por día, clientes nuevos, cotizaciones, reuniones y ganados en
+  7, 30 o 90 días; embudo por etapa, de dónde llegan, lo más cotizado y el uso de la IA hoy.
 - **Bandeja de clientes:** todos los leads con su etapa, búsqueda (`/`) y navegación con `J` y `K`.
 - **Ficha:** lo que necesita, por qué tiene ese puntaje, sus cotizaciones (con el enlace que ve
   el cliente), reuniones, la conversación completa y tus notas privadas.
@@ -257,6 +259,12 @@ en ese dispositivo; cambiar la clave cierra todas las sesiones abiertas.
   El agente nunca saca a un cliente de una etapa que tú decidiste.
 - **Borrar datos:** cuando un cliente lo pida (Ley 1581), borra su ficha, cotizaciones, citas,
   notas y conversación de una vez.
+- **Agenda:** próximas reuniones (con cancelar), tu horario semanal (toca o arrastra; se guarda
+  solo) y días sin reuniones. La asesora y `/agendar` ofrecen solo esos espacios.
+- **Catálogo:** nombre, precio base, semanas, palabras clave y si se ofrece. Mientras no guardes
+  nada, manda `src/conocimiento/servicios.yaml`; al guardar, el catálogo vive en D1.
+- **Portafolio:** casos de éxito. Al publicar el primero aparece la sección en la portada y la
+  página `/portafolio`.
 - **Resumen diario:** a las 7:00 a. m. llega a tu Telegram un resumen con clientes nuevos,
   reuniones del día y cotizados sin agendar.
 
@@ -270,7 +278,15 @@ Cada cotización tiene un enlace privado de 128 bits (imposible de adivinar). En
 como una tarjeta; por WhatsApp y Telegram el cliente recibe además el PDF. La página explica el
 precio regla por regla y ofrece descargar el PDF, compartir y agendar.
 
-- **Cambiar precios, servicios o reglas.** Edita los YAML de `src/conocimiento/` y ejecuta
+### Páginas públicas
+
+- `/agendar.html`: día, hora, modalidad y datos (con autorización). Desde una cotización
+  (`?c=<enlace>`) no vuelve a pedir datos. Al confirmar ofrece Google Calendar y un `.ics`.
+- `/servicios/<id>`: una página por servicio activo, generada desde el catálogo, con datos
+  estructurados para Google.
+- `/preguntas.html`: preguntas frecuentes. `/portafolio`: los casos publicados.
+
+- **Cambiar las reglas.** Los servicios y precios base se editan en el panel. Para las reglas, edita los YAML de `src/conocimiento/` y ejecuta
   `npm test && npx wrangler deploy`. Si una regla tiene un error de formato, el Worker no arranca
   y las pruebas lo detectan antes.
 - **Ver los logs en vivo:** `npx wrangler tail`. Sin Telegram configurado, los avisos aparecen ahí.

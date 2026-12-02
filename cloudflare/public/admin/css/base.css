@@ -97,3 +97,4 @@ dialog::backdrop { background: rgba(4, 10, 26, .55); backdrop-filter: blur(3px);
   .avisos { bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 760px) { .riel a, .riel button { width: auto; flex: 1; font-size: .62rem; } }

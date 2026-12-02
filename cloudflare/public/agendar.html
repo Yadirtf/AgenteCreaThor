@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agenda una reunión · CreaThor</title>
+  <meta name="description" content="Elige el día y la hora para conversar con el ingeniero de CreaThor sobre tu proyecto. Virtual o presencial, sin compromiso.">
+  <meta name="theme-color" content="#0a1633">
+  <link rel="canonical" href="https://mi.creathor.workers.dev/agendar.html">
+  <meta property="og:title" content="Agenda una reunión con CreaThor">
+  <meta property="og:description" content="Elige día y hora en segundos. Virtual o presencial, sin compromiso.">
+  <meta property="og:image" content="https://mi.creathor.workers.dev/img/compartir.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/sitio.css">
+  <link rel="stylesheet" href="/agendar.css">
+  <script src="/agendar.js" defer></script>
+</head>
+<body>
+  <header class="cabecera">
+    <div class="envoltura cabecera-fila">
+      <a class="marca" href="/" aria-label="CreaThor, inicio">
+        <img src="/img/emblema-256.png" alt="" width="40" height="40">
+        <span>Crea<b>Thor</b></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="agendar">
+    <section class="agendar-intro">
+      <p class="antetitulo">Reunión sin compromiso</p>
+      <h1>Elige cuándo conversamos</h1>
+      <p>Una hora con el ingeniero para entender tu proyecto y afinar el alcance. Hora de Colombia.</p>
+    </section>
+
+    <form class="agendar-caja" id="agendar" novalidate>
+      <fieldset class="paso">
+        <legend><span class="num">1</span>Día</legend>
+        <div class="dias" id="dias" role="radiogroup" aria-label="Día"><div class="cargando">Buscando espacios libres…</div></div>
+      </fieldset>
+
+      <fieldset class="paso" id="paso-hora" disabled>
+        <legend><span class="num">2</span>Hora</legend>
+        <div class="horas" id="horas" role="radiogroup" aria-label="Hora"></div>
+      </fieldset>
+
+      <fieldset class="paso" id="paso-modalidad" disabled>
+        <legend><span class="num">3</span>¿Cómo prefieres?</legend>
+        <div class="modalidades" role="radiogroup" aria-label="Modalidad">
+          <label class="modalidad"><input type="radio" name="modalidad" value="videollamada" checked><span><strong>Videollamada</strong><small>Desde donde estés</small></span></label>
+          <label class="modalidad"><input type="radio" name="modalidad" value="presencial_villagarzon"><span><strong>Villagarzón</strong><small>Presencial</small></span></label>
+          <label class="modalidad"><input type="radio" name="modalidad" value="presencial_mocoa"><span><strong>Mocoa</strong><small>Presencial</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="paso" id="paso-datos" disabled>
+        <legend><span class="num">4</span>Tus datos</legend>
+        <div class="campos">
+          <label>Nombre<input name="nombre" autocomplete="name" maxlength="120" required></label>
+          <label>WhatsApp<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="300 123 4567" required></label>
+        </div>
+        <label class="autorizo"><input type="checkbox" name="consentimiento" required> <span>Autorizo el tratamiento de mis datos según la <a href="/privacidad.html" target="_blank">política de privacidad</a> (Ley 1581 de 2012).</span></label>
+      </fieldset>
+
+      <div class="resumen" id="resumen" aria-live="polite"></div>
+      <p class="error" id="error" role="alert"></p>
+      <button class="btn btn-oro confirmar" type="submit" id="confirmar" disabled>Confirmar reunión</button>
+    </form>
+
+    <section class="listo" id="listo" hidden tabindex="-1">
+      <div class="listo-icono" aria-hidden="true">✓</div>
+      <h2>¡Reunión agendada!</h2>
+      <p id="listo-texto"></p>
+      <div class="listo-acciones">
+        <a class="btn btn-oro" id="google" target="_blank" rel="noopener">Añadir a Google Calendar</a>
+        <a class="btn btn-claro-borde" id="ics" download="reunion-creathor.ics">Descargar para otro calendario</a>
+      </div>
+      <p class="nota">El ingeniero te escribirá por WhatsApp antes de la reunión.</p>
+    </section>
+  </main>
+</body>
+</html>
