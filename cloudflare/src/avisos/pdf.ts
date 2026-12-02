@@ -5,7 +5,7 @@ import { PDFDocument, type PDFFont, type PDFPage, StandardFonts, rgb } from "pdf
 
 import type { Evento } from "../dominio/eventos";
 import { fechaLarga, fechaYHora } from "../dominio/fechas";
-import { formatearCop } from "../dominio/texto";
+import { explicacionCliente, formatearCop } from "../dominio/texto";
 import { EMBLEMA_JPG_BASE64 } from "./emblema";
 
 type Color = ReturnType<typeof rgb>;
@@ -207,7 +207,7 @@ export async function generarPdf(e: Evento, ahora?: Date): Promise<Uint8Array> {
   p.y = y + 40;
 
   p.titulo("¿Cómo calculamos este valor?");
-  const reglas = Array.isArray(d.reglas_aplicadas) && d.reglas_aplicadas.length ? d.reglas_aplicadas.map(String) : ["Precio base del catálogo, sin ajustes adicionales."];
+  const reglas = Array.isArray(d.reglas_aplicadas) && d.reglas_aplicadas.length ? d.reglas_aplicadas.map((r) => explicacionCliente(String(r))) : ["Precio base del catálogo, sin ajustes adicionales."];
   for (const regla of reglas) {
     if (p.y + 6 > LIMITE_INFERIOR) p.nuevaPagina();
     p.pagina.drawCircle({ x: 19.9 * MM, y: (ALTO - p.y - 2.8) * MM, size: 0.9 * MM, color: ORO });

@@ -2,8 +2,9 @@
 import reglasCalificacion from "../conocimiento/reglas_calificacion.yaml";
 import { cargarReglas } from "../motor/cargador";
 import { MotorInferencia } from "../motor/motor";
+import type { Etapa } from "./etapas";
 
-export type Etapa = "nuevo" | "cotizado" | "cita_pendiente" | "cita_agendada" | "escalado";
+export type { Etapa } from "./etapas";
 export const CANALES = ["web", "whatsapp", "telegram", "consola"] as const;
 export type CanalLead = (typeof CANALES)[number];
 
@@ -26,6 +27,7 @@ export interface Lead {
   ultima_cotizacion: Record<string, unknown>;
   pidio_humano: boolean;
   creado_en: string;
+  actualizado_en: string;
 }
 
 /** Campos que el chat puede escribir; el resto lo deciden las reglas. */
@@ -33,6 +35,7 @@ export const CAMPOS_EDITABLES = ["nombre", "telefono", "negocio", "necesidad", "
 export type CambiosLead = Partial<Pick<Lead, (typeof CAMPOS_EDITABLES)[number]>>;
 
 export function nuevoLead(datos: CambiosLead & { id: string; consentimiento_datos: boolean }): Lead {
+  const ahora = new Date().toISOString();
   return {
     nombre: "Cliente",
     canal: "web",
@@ -49,7 +52,8 @@ export function nuevoLead(datos: CambiosLead & { id: string; consentimiento_dato
     explicacion: [],
     ultima_cotizacion: {},
     pidio_humano: false,
-    creado_en: new Date().toISOString(),
+    creado_en: ahora,
+    actualizado_en: ahora,
     ...limpiarCambios(datos),
     id: datos.id,
     consentimiento_datos: datos.consentimiento_datos,

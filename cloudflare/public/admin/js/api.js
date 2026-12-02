@@ -1,0 +1,40 @@
+// Cliente de la API privada. Toda petición que cambia datos lleva X-CreaThor (defensa CSRF).
+
+export class ErrorApi extends Error {
+  constructor(mensaje, estado) {
+    super(mensaje);
+    this.estado = estado;
+  }
+}
+
+async function pedir(metodo, ruta, cuerpo) {
+  let r;
+  try {
+    r = await fetch(ruta, {
+      method: metodo,
+      credentials: "same-origin",
+      headers: { ...(cuerpo ? { "Content-Type": "application/json" } : {}), ...(metodo !== "GET" ? { "X-CreaThor": "1" } : {}) },
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+    });
+  } catch (_) {
+    throw new ErrorApi("Sin conexión. Revisa tu internet.", 0);
+  }
+  const datos = await r.json().catch(() => ({}));
+  if (r.status === 401 && ruta !== "/api/admin/entrar") window.dispatchEvent(new Event("sesion-vencida"));
+  if (!r.ok) throw new ErrorApi(datos.detail || "Algo salió mal. Intenta de nuevo.", r.status);
+  return datos;
+}
+
+const lead = (id) => `/api/admin/leads/${encodeURIComponent(id)}`;
+
+export const api = {
+  estado: () => pedir("GET", "/api/admin/estado"),
+  entrar: (clave) => pedir("POST", "/api/admin/entrar", { clave }),
+  salir: () => pedir("POST", "/api/admin/salir"),
+  leads: (filtro) => pedir("GET", `/api/admin/leads?${new URLSearchParams(Object.entries(filtro).filter(([, v]) => v !== "" && v != null))}`),
+  ficha: (id) => pedir("GET", lead(id)),
+  cambiarEtapa: (id, etapa) => pedir("PATCH", lead(id), { etapa }),
+  agregarNota: (id, texto) => pedir("POST", `${lead(id)}/notas`, { texto }),
+  borrarNota: (id, nota) => pedir("DELETE", `${lead(id)}/notas/${encodeURIComponent(nota)}`),
+  borrarCliente: (id) => pedir("DELETE", lead(id)),
+};

@@ -25,6 +25,11 @@ export interface Env {
   WHATSAPP_APP_SECRET?: string;
   WHATSAPP_PERMITIDOS?: string;
   WHATSAPP_GRAPH_VERSION?: string;
+
+  /** Clave del panel de administración (secreto, mínimo 12 caracteres). Sin ella el panel está apagado. */
+  ADMIN_CLAVE?: string;
+  /** Dirección pública del sitio, para los enlaces de los avisos programados (cron). */
+  SITIO_URL?: string;
 }
 
 /** Quita espacios y comillas que se cuelan al pegar valores (p. ej. desde Windows). */

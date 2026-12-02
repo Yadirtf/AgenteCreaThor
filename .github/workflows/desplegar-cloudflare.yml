@@ -75,6 +75,7 @@ jobs:
           WHATSAPP_PHONE_ID: ${{ secrets.WHATSAPP_PHONE_ID }}
           WHATSAPP_APP_SECRET: ${{ secrets.WHATSAPP_APP_SECRET }}
           WHATSAPP_VERIFY_TOKEN: ${{ secrets.WHATSAPP_VERIFY_TOKEN }}
+          ADMIN_CLAVE: ${{ secrets.ADMIN_CLAVE }}
         run: |
           # El secreto del webhook de Telegram se deriva del token: estable y sin otra clave que guardar.
           if [ -n "$TELEGRAM_TOKEN" ]; then
@@ -84,7 +85,7 @@ jobs:
           fi
           # Solo se suben los que tienen valor; los vacíos no borran lo que ya estaba.
           umask 077
-          jq -n 'env | with_entries(select(.key | IN("LLM_API_KEY","TELEGRAM_TOKEN","TELEGRAM_CHAT_ID","TELEGRAM_WEBHOOK_SECRET","WHATSAPP_TOKEN","WHATSAPP_PHONE_ID","WHATSAPP_APP_SECRET","WHATSAPP_VERIFY_TOKEN")) | select(.value != ""))' > "$RUNNER_TEMP/secretos.json"
+          jq -n 'env | with_entries(select(.key | IN("LLM_API_KEY","TELEGRAM_TOKEN","TELEGRAM_CHAT_ID","TELEGRAM_WEBHOOK_SECRET","WHATSAPP_TOKEN","WHATSAPP_PHONE_ID","WHATSAPP_APP_SECRET","WHATSAPP_VERIFY_TOKEN","ADMIN_CLAVE")) | select(.value != ""))' > "$RUNNER_TEMP/secretos.json"
           echo "Secretos a subir: $(jq -r 'keys | join(", ")' "$RUNNER_TEMP/secretos.json")"
 
       # El Worker se llamó «creathor» hasta el 1 de diciembre de 2026 y ahora se llama «mi».

@@ -6,6 +6,7 @@ import { idDeContacto } from "../chat/sesion";
 import { conversar, dentroDelLimite } from "../app";
 import { RepositorioSesiones } from "../datos/sesiones";
 import { valor, type Env } from "../entorno";
+import { leyendaCotizacion } from "./entrega";
 import { conOpciones, crearFiltro, resolverOpcion } from "./formato";
 import { iguales } from "./telegram";
 
@@ -39,17 +40,18 @@ export async function webhookWhatsapp(req: Request, env: Env, ctx: ExecutionCont
     return new Response("ok");
   }
   const permitido = crearFiltro(valor(env.WHATSAPP_PERMITIDOS));
+  const origen = new URL(req.url).origin;
   for (const entrada of datos.entry ?? [])
     for (const cambio of entrada.changes ?? [])
       for (const m of cambio.value?.messages ?? []) {
         if (!m.from || !permitido(m.from)) continue;
         const texto = m.type === "text" ? (m.text?.body ?? "").trim() : "";
-        ctx.waitUntil(atender(env, ctx, m.from, texto).catch((e) => console.error("whatsapp", String(e))));
+        ctx.waitUntil(atender(env, ctx, m.from, texto, origen).catch((e) => console.error("whatsapp", String(e))));
       }
   return new Response("ok"); // Meta reintenta si no recibe 200 rápido
 }
 
-async function atender(env: Env, ctx: ExecutionContext, numero: string, texto: string): Promise<void> {
+async function atender(env: Env, ctx: ExecutionContext, numero: string, texto: string, origen: string): Promise<void> {
   if (!texto) return enviar(env, numero, ["Por ahora solo puedo leer mensajes de texto 🙏 ¿Me lo escribes?"]);
   if (!(await dentroDelLimite(env, `wa:${numero}`, 20))) return;
   const sesionId = await idDeContacto("whatsapp", numero);
@@ -60,19 +62,26 @@ async function atender(env: Env, ctx: ExecutionContext, numero: string, texto: s
     canal: "whatsapp",
     telefono: `+${numero}`,
     crearConId: true,
+    origen,
   });
   await enviar(env, numero, conOpciones(r.mensajes, r.opciones));
+  if (r.cotizacion) {
+    const nombre = r.cotizacion.pdf.slice(r.cotizacion.pdf.lastIndexOf("/") + 1);
+    await mandar(env, { to: numero, type: "document", document: { link: r.cotizacion.pdf, filename: nombre, caption: leyendaCotizacion(r.cotizacion) } });
+  }
 }
 
 async function enviar(env: Env, numero: string, mensajes: string[]): Promise<void> {
+  for (const texto of mensajes) await mandar(env, { to: numero, type: "text", text: { body: texto.slice(0, 4096) } });
+}
+
+async function mandar(env: Env, mensaje: Record<string, unknown>): Promise<void> {
   const version = valor(env.WHATSAPP_GRAPH_VERSION) || "v23.0";
-  for (const texto of mensajes) {
-    const r = await fetch(`https://graph.facebook.com/${version}/${valor(env.WHATSAPP_PHONE_ID)}/messages`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${valor(env.WHATSAPP_TOKEN)}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ messaging_product: "whatsapp", to: numero, type: "text", text: { body: texto.slice(0, 4096) } }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!r.ok) throw new Error(`WhatsApp respondió ${r.status}: ${(await r.text()).slice(0, 300)}`);
-  }
+  const r = await fetch(`https://graph.facebook.com/${version}/${valor(env.WHATSAPP_PHONE_ID)}/messages`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${valor(env.WHATSAPP_TOKEN)}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", ...mensaje }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!r.ok) throw new Error(`WhatsApp respondió ${r.status}: ${(await r.text()).slice(0, 300)}`);
 }

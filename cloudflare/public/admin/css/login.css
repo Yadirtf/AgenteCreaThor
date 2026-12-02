@@ -1,0 +1,28 @@
+/* Panel CreaThor · pantalla de entrada. */
+.entrada {
+  min-height: 100%; display: grid; place-items: center; padding: 24px;
+  background:
+    radial-gradient(800px 480px at 85% 10%, rgba(242, 178, 58, .16), transparent 60%),
+    radial-gradient(700px 520px at 10% 90%, rgba(43, 95, 217, .3), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66 0 50V17L28 1l28 16v33zM28 98 0 82' fill='none' stroke='%23ffffff' stroke-opacity='.045'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, var(--marino-800), var(--marino-950));
+}
+.entrada-caja { width: min(400px, 100%); padding: 36px 32px 30px; border-radius: 28px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); backdrop-filter: blur(14px); color: #fff; box-shadow: var(--sombra-3); text-align: center; animation: subir .3s ease-out; }
+.entrada-caja img { width: 84px; height: 84px; margin: 0 auto 14px; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .4)); }
+.entrada-caja h1 { font-size: 1.5rem; font-weight: 800; }
+.entrada-caja h1 b { color: var(--oro-400); }
+.entrada-caja > p { color: #aab6d3; margin: 6px 0 26px; font-size: .92rem; }
+.campo-clave { position: relative; }
+.campo-clave input { width: 100%; height: 52px; padding: 0 52px 0 18px; border-radius: 16px; border: 1.5px solid rgba(255, 255, 255, .16); background: rgba(4, 10, 26, .45); color: #fff; font-size: 1rem; letter-spacing: .04em; }
+.campo-clave input::placeholder { color: #7f8bab; letter-spacing: 0; }
+.campo-clave input:focus { outline: none; border-color: var(--oro-500); box-shadow: 0 0 0 4px rgba(242, 178, 58, .18); }
+.campo-clave button { position: absolute; right: 6px; top: 6px; width: 40px; height: 40px; border: 0; border-radius: 12px; background: none; color: #aab6d3; display: grid; place-items: center; }
+.campo-clave button:hover { color: #fff; }
+.entrada-caja .btn { width: 100%; height: 50px; margin-top: 14px; font-size: 1rem; }
+.entrada-error { min-height: 22px; margin: 12px 0 0; color: #fca5a5; font-size: .88rem; }
+.entrada-error:empty { visibility: hidden; }
+.sacudir { animation: sacudir .35s; }
+@keyframes sacudir { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.entrada-pie { margin-top: 18px; font-size: .78rem; color: #7f8bab; }
+.entrada-config { text-align: left; color: #c9d3ea; font-size: .9rem; }
+.entrada-config code { background: rgba(255, 255, 255, .08); padding: 2px 6px; border-radius: 6px; color: var(--oro-400); }

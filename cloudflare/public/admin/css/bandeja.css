@@ -1,0 +1,55 @@
+/* Panel CreaThor · bandeja de clientes (lista a la izquierda, ficha a la derecha). */
+.bandeja { height: 100%; display: grid; grid-template-columns: minmax(340px, 400px) 1fr; }
+.lista { min-width: 0; display: flex; flex-direction: column; background: var(--papel); border-right: 1px solid var(--linea); }
+.lista-cabecera { padding: 20px 18px 10px; }
+.lista-titulo { display: flex; align-items: baseline; gap: 10px; }
+.lista-titulo h1 { font-size: 1.35rem; font-weight: 800; }
+.lista-titulo span { color: var(--tinta-3); font-size: .88rem; font-variant-numeric: tabular-nums; }
+
+.buscador { position: relative; margin-top: 14px; }
+.buscador svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--tinta-3); width: 18px; height: 18px; }
+.buscador input { width: 100%; height: 42px; padding: 0 44px 0 40px; border-radius: 12px; border: 1.5px solid var(--linea); background: var(--fondo); }
+.buscador input:focus { outline: none; border-color: var(--oro-500); background: var(--papel); box-shadow: 0 0 0 4px rgba(242, 178, 58, .15); }
+.buscador kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font: 600 .72rem var(--fuente); color: var(--tinta-3); border: 1px solid var(--linea); border-radius: 6px; padding: 1px 6px; background: var(--papel); }
+
+/* Embudo: filtros por etapa con su contador. Se desliza en horizontal si no cabe. */
+.embudo { display: flex; gap: 6px; overflow-x: auto; padding: 12px 18px 12px; margin: 0 -0px; scrollbar-width: none; border-bottom: 1px solid var(--linea-suave); }
+.embudo::-webkit-scrollbar { display: none; }
+.filtro { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--linea); background: var(--papel); font-size: .84rem; font-weight: 600; color: var(--tinta-2); }
+.filtro i { font-style: normal; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--linea-suave); color: var(--tinta-2); font-size: .74rem; text-align: center; font-variant-numeric: tabular-nums; }
+.filtro::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--tinta-3)); }
+.filtro.todos::before { display: none; }
+.filtro[aria-pressed="true"] { background: var(--marino-800); border-color: var(--marino-800); color: #fff; }
+.filtro[aria-pressed="true"] i { background: rgba(255, 255, 255, .16); color: #fff; }
+
+.filas { flex: 1; overflow-y: auto; padding: 6px 8px 24px; overscroll-behavior: contain; }
+.fila { width: 100%; display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; padding: 12px 10px; border: 0; border-radius: 14px; background: none; text-align: left; position: relative; }
+.fila:hover { background: var(--fondo); }
+.fila[aria-current="true"] { background: #fff8ea; box-shadow: inset 3px 0 0 var(--oro-500); }
+.avatar { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; font-size: .95rem; color: #fff; background: var(--marino-700); position: relative; }
+.avatar[data-canal="whatsapp"] { background: linear-gradient(160deg, #1fa855, #0d7a3b); }
+.avatar[data-canal="telegram"] { background: linear-gradient(160deg, #2aa3e0, #1477b0); }
+.avatar[data-canal="web"] { background: linear-gradient(160deg, var(--marino-600), var(--marino-800)); }
+.avatar .fuego { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; background: var(--papel); display: grid; place-items: center; font-size: .72rem; box-shadow: var(--sombra-1); }
+.fila-info { min-width: 0; }
+.fila-nombre { display: flex; min-width: 0; align-items: center; gap: 6px; font-weight: 700; }
+.fila-nombre span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila-detalle { display: block; color: var(--tinta-2); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.fila-meta time { color: var(--tinta-3); font-size: .76rem; white-space: nowrap; }
+.pildora { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: .72rem; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); white-space: nowrap; }
+
+.mas { margin: 10px auto 0; display: flex; }
+.vacio { height: 100%; display: grid; place-content: center; justify-items: center; text-align: center; padding: 32px; color: var(--tinta-2); gap: 6px; }
+.vacio img { width: 72px; height: 72px; opacity: .9; margin-bottom: 8px; }
+.vacio strong { color: var(--tinta); font-size: 1.05rem; }
+.esqueleto { height: 68px; margin: 6px 2px; border-radius: 14px; background: linear-gradient(90deg, var(--linea-suave) 25%, #f7f9fc 50%, var(--linea-suave) 75%); background-size: 200% 100%; animation: brillo 1.2s infinite linear; }
+@keyframes brillo { to { background-position: -200% 0; } }
+
+.panel-ficha { min-width: 0; overflow-y: auto; }
+
+@media (max-width: 1024px) {
+  .bandeja { grid-template-columns: 1fr; }
+  .bandeja.con-ficha .lista { display: none; }
+  .bandeja:not(.con-ficha) .panel-ficha { display: none; }
+}

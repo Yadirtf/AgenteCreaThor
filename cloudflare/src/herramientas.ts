@@ -9,7 +9,8 @@ import { CALCULADORA, type Calculadora } from "./dominio/cotizador";
 import { CALIFICADOR, CAMPOS_EDITABLES, type Calificador, type Lead, limpiarCambios, nuevoLead, resumenLead } from "./dominio/crm";
 import { crearEvento, type Publicador, type TipoEvento } from "./dominio/eventos";
 import { etiquetaEspacio, isoBogota } from "./dominio/fechas";
-import { idCorto } from "./dominio/texto";
+import { avanzar } from "./dominio/etapas";
+import { idCorto, tokenSeguro } from "./dominio/texto";
 import { HorarioOcupado, RepositorioCitas } from "./datos/citas";
 import { RepositorioLeads } from "./datos/leads";
 
@@ -38,9 +39,21 @@ export interface HerramientasAgente {
   escalarAHumano(leadId: string, motivo: string): Promise<Resultado>;
 }
 
+/** Cotización emitida en este turno: el canal le entrega al cliente el enlace y el PDF. */
+export interface CotizacionEmitida {
+  id: string;
+  enlace: string;
+  servicio: string;
+  precio_min_cop: number;
+  precio_max_cop: number;
+  semanas: number;
+}
+
 export class Herramientas implements HerramientasAgente {
   private readonly leads: RepositorioLeads;
   private readonly citas: RepositorioCitas;
+  /** Lo que el canal debe entregar al terminar el turno (se llena en cotizar). */
+  readonly emitidas: CotizacionEmitida[] = [];
 
   constructor(
     db: D1Database,
@@ -71,6 +84,7 @@ export class Herramientas implements HerramientasAgente {
     if (!servicio) return { disponible: true, error: `No existe el servicio '${servicioId}'` };
     const e = this.calculadora.estimar(servicio, requisitos);
     const id = idCorto("C");
+    const enlace = tokenSeguro();
     const datosEvento = {
       cotizacion_id: id,
       servicio: servicio.id,
@@ -80,15 +94,21 @@ export class Herramientas implements HerramientasAgente {
       semanas: e.semanas,
       reglas_aplicadas: e.reglas_aplicadas,
       requiere_revision_humana: e.requiere_revision_humana,
+      enlace,
     };
+    let guardada = true;
     try {
-      await this.leads.guardarCotizacion({ id, lead_id: leadId, servicio_id: servicio.id, ...e });
+      await this.leads.guardarCotizacion({ id, lead_id: leadId, servicio_id: servicio.id, servicio_nombre: servicio.nombre, enlace, ...e });
       await this.aplicarAlLead(leadId, (l) => ({ ...l, ultima_cotizacion: datosEvento, etapa: l.etapa === "nuevo" ? "cotizado" : l.etapa }));
     } catch (error) {
-      // El cliente recibe su cotización aunque no se pueda guardar.
+      // El cliente recibe su cotización aunque no se pueda guardar (sin enlace público).
+      guardada = false;
       console.error("no se pudo guardar la cotización", String(error));
     }
     await this.publicar("cotizacion.generada", leadId, datosEvento);
+    if (guardada) {
+      this.emitidas.push({ id, enlace, servicio: servicio.nombre, precio_min_cop: e.precio_min_cop, precio_max_cop: e.precio_max_cop, semanas: e.semanas });
+    }
     return {
       disponible: true,
       cotizacion: {
@@ -100,6 +120,8 @@ export class Herramientas implements HerramientasAgente {
         reglas_aplicadas: e.reglas_aplicadas,
         advertencias: e.advertencias,
         requiere_revision_humana: e.requiere_revision_humana,
+        // El canal envía el enlace y el PDF por su cuenta: el agente solo lo menciona.
+        enlace_y_pdf_enviados_al_cliente: guardada,
       },
     };
   }
@@ -163,7 +185,7 @@ export class Herramientas implements HerramientasAgente {
     }
     await this.publicar("cita.agendada", leadId, { cita_id: cita.id, inicio: isoBogota(fecha), modalidad: m });
     try {
-      await this.aplicarAlLead(leadId, (l) => ({ ...l, etapa: "cita_agendada" }));
+      await this.aplicarAlLead(leadId, (l) => ({ ...l, etapa: avanzar(l.etapa, "cita_agendada") }));
     } catch (error) {
       console.error("no se pudo actualizar la etapa del lead", String(error));
     }
@@ -172,7 +194,7 @@ export class Herramientas implements HerramientasAgente {
 
   async escalarAHumano(leadId: string, motivo: string): Promise<Resultado> {
     try {
-      const lead = await this.aplicarAlLead(leadId, (l) => ({ ...l, pidio_humano: true, etapa: "escalado" }), false);
+      const lead = await this.aplicarAlLead(leadId, (l) => ({ ...l, pidio_humano: true, etapa: avanzar(l.etapa, "escalado") }), false);
       // Sin lead registrado igual se avisa: el ingeniero ve el motivo y la referencia.
       const resumen = lead ? resumenLead(lead) : { nombre: "Cliente sin registrar", puntaje: 0 };
       await this.publicar("lead.calificado", leadId, { motivo: motivo.slice(0, 300), ...resumen, prioridad: "alta" });

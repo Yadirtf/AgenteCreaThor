@@ -1,0 +1,17 @@
+/* Páginas legales: lectura cómoda, mismo estilo del sitio. */
+body { background: var(--fondo-suave); }
+.legal-cabecera { color: #fff; padding: 56px 0 72px; background: radial-gradient(700px 360px at 100% 0%, rgba(242, 178, 58, .14), transparent 60%), linear-gradient(160deg, var(--marino-800), var(--marino-900)); }
+.legal-cabecera h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; max-width: 24ch; }
+.legal-cabecera p { color: #c9d3ea; margin: 12px 0 0; max-width: 60ch; }
+.legal { width: min(820px, calc(100% - 32px)); margin: -40px auto 64px; padding: 40px clamp(20px, 5vw, 56px); background: #fff; border: 1px solid var(--borde); border-radius: 24px; box-shadow: var(--sombra); }
+.legal h2 { font-size: 1.2rem; color: var(--marino-800); margin: 32px 0 8px; }
+.legal h2:first-child { margin-top: 0; }
+.legal p, .legal li { color: var(--tinta-suave); }
+.legal li { margin: 4px 0; }
+.legal strong { color: var(--tinta); }
+.indice { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 8px; list-style: none; }
+.indice a { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--fondo-suave); color: var(--marino-700); text-decoration: none; font-size: .85rem; font-weight: 600; }
+.indice a:hover { background: var(--marino-800); color: #fff; }
+.caja-contacto { margin-top: 32px; padding: 20px 24px; border-radius: 18px; background: var(--fondo-suave); display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+.caja-contacto p { margin: 0; }
+.cabecera-fila > .btn:last-child { margin-left: auto; }
