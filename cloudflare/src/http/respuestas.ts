@@ -36,6 +36,16 @@ export function mismoOrigen(req: Request): boolean {
   return !origen || origen === new URL(req.url).origin;
 }
 
+/**
+ * Formulario HTML enviado desde una página propia. Con «Referrer-Policy: no-referrer» el
+ * navegador manda «Origin: null», así que se usa Sec-Fetch-Site (no lo puede fijar una página).
+ */
+export function envioPropio(req: Request): boolean {
+  const sitio = req.headers.get("Sec-Fetch-Site");
+  if (sitio) return sitio === "same-origin";
+  return mismoOrigen(req);
+}
+
 export async function leerJson(req: Request, maximo = 16_384): Promise<Record<string, unknown> | null> {
   const texto = await req.text();
   if (texto.length > maximo) return null;

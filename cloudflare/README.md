@@ -285,6 +285,20 @@ en ese dispositivo; cambiar la clave cierra todas las sesiones abiertas.
 - **Estado del sistema:** la píldora de Inicio lleva a `#/sistema`: Telegram, la IA (uso de
   hoy), WhatsApp y las tareas automáticas, cada una con qué hacer si algo falla.
 
+### Postventa: soporte y reseñas
+
+- **Soporte:** en su portal `/proyecto/<enlace>` el cliente reporta un fallo, pide un cambio o
+  pregunta (marca si es urgente). Te llega a Telegram con un botón al proyecto; lo respondes y
+  lo marcas resuelto en **Proyectos**, y la respuesta aparece en su portal. Funciona sin JavaScript.
+- **Reseñas:** cuando el proyecto está terminado (o todas sus etapas listas), el portal le pide
+  una reseña con estrellas. Solo sale en la portada si el cliente dio permiso y tú la publicas
+  desde el proyecto; si la edita, vuelve a quedar oculta hasta que la revises.
+
+### Versión en inglés (`/en/`)
+
+La portada en inglés, con `hreflang` y enlace al español. Con la IA activa, la asesora responde
+en inglés; sin IA (el modo guiado solo existe en español) ofrece seguir por WhatsApp en inglés.
+
 ### Tu panel de bolsillo en Telegram
 
 Desde tu chat con el bot (el de `TELEGRAM_CHAT_ID`; el menú de comandos se registra al desplegar):

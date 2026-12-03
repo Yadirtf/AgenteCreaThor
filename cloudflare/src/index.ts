@@ -17,6 +17,7 @@ import { enviarCotizacion, estimarPublico, opcionesCotizador } from "./publico/c
 import { descargarPdf, verCotizacion } from "./publico/cotizacion";
 import { casosPublicados, verPortafolio } from "./publico/portafolio";
 import { responderPropuesta, verPropuesta } from "./publico/propuesta";
+import { dejarResena, pedirSoporte, resenasPublicas } from "./publico/postventa";
 import { verProyecto } from "./publico/proyecto";
 import { verServicio } from "./publico/servicio";
 
@@ -33,7 +34,8 @@ async function chat({ req, env, ctx, url }: Contexto): Promise<Response> {
   if (texto.length > 1000 || (sesionId?.length ?? 0) > 64 || !/^\+?\d{0,20}$/.test(telefono)) {
     return json({ detail: "Mensaje inválido" }, 422);
   }
-  return json(await conversar(env, ctx, { sesionId, texto, canal, telefono, origen: url.origin }));
+  const idioma = cuerpo.idioma === "en" ? "en" : "es";
+  return json(await conversar(env, ctx, { sesionId, texto, canal, telefono, origen: url.origin, idioma }));
 }
 
 const rutas = rutasAdmin(new Rutas())
@@ -53,6 +55,9 @@ const rutas = rutasAdmin(new Rutas())
   .agregar("GET", "/p/:token", verPropuesta)
   .agregar("POST", "/p/:token/responder", responderPropuesta)
   .agregar("GET", "/proyecto/:token", verProyecto)
+  .agregar("POST", "/proyecto/:token/soporte", pedirSoporte)
+  .agregar("POST", "/proyecto/:token/resena", dejarResena)
+  .agregar("GET", "/api/resenas", resenasPublicas)
   .agregar("GET", "/c/:token", verCotizacion)
   .agregar("GET", "/c/:token/:archivo", descargarPdf)
   .agregar("POST", "/telegram/webhook", ({ req, env, ctx }) => webhookTelegram(req, env, ctx))

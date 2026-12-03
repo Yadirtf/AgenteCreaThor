@@ -4,7 +4,7 @@ import type { MensajeLLM, Sesion } from "../sesion";
 import { ErrorLLM, type MensajeAsistente, type ModeloChat } from "./cliente";
 import { HERRAMIENTAS } from "./definiciones";
 import type { Ejecutor } from "./ejecutor";
-import { instrucciones, saludo } from "./prompt";
+import { idiomaDe, instrucciones, saludo } from "./prompt";
 
 const MAX_PASOS_HERRAMIENTAS = 6;
 const MAX_HISTORIAL = 40;
@@ -23,7 +23,7 @@ export class Conversador {
   ) {}
 
   iniciar(s: Sesion): Respuesta {
-    const texto = saludo(this.asesora);
+    const texto = saludo(this.asesora, idiomaDe(s.datos));
     s.historial = [{ role: "assistant", content: texto }];
     return new Respuesta().decir(texto);
   }
@@ -33,7 +33,7 @@ export class Conversador {
     s.historial.push({ role: "user", content: texto });
     for (let i = 0; i < MAX_PASOS_HERRAMIENTAS; i++) {
       recortar(s.historial);
-      const mensaje = await this.llm.completar([{ role: "system", content: instrucciones(this.asesora) }, ...s.historial], HERRAMIENTAS);
+      const mensaje = await this.llm.completar([{ role: "system", content: instrucciones(this.asesora, new Date(), idiomaDe(s.datos)) }, ...s.historial], HERRAMIENTAS);
       const llamadas = mensaje.tool_calls ?? [];
       s.historial.push(limpiar(mensaje));
       if (!llamadas.length) {

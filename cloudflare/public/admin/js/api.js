@@ -60,6 +60,8 @@ export const api = {
   proyectos: () => pedir("GET", "/api/admin/proyectos"),
   proyecto: (id) => pedir("GET", `/api/admin/proyectos/${encodeURIComponent(id)}`),
   cambiarProyecto: (id, cambios) => pedir("PATCH", `/api/admin/proyectos/${encodeURIComponent(id)}`, cambios),
+  responderSolicitud: (id, datos) => pedir("PATCH", `/api/admin/solicitudes/${encodeURIComponent(id)}`, datos),
+  publicarResena: (proyecto, publicada) => pedir("PUT", `/api/admin/resenas/${encodeURIComponent(proyecto)}`, { publicada }),
   salud: () => pedir("GET", "/api/admin/salud"),
   /** Enlace de descarga (GET con la cookie de sesión): respeta los filtros de la bandeja. */
   enlaceExportar: (filtro) => `/api/admin/exportar/clientes.csv?${new URLSearchParams(Object.entries(filtro).filter(([, v]) => v !== "" && v != null))}`,

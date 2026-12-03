@@ -79,6 +79,8 @@ export interface Entrada {
   contacto?: string;
   /** Dirección pública del sitio (https://…): arma los enlaces de la cotización. */
   origen: string;
+  /** «en» si escribe desde la versión en inglés del sitio. */
+  idioma?: "es" | "en";
 }
 
 /** Cotización lista para entregar al cliente: página pública y PDF. */
@@ -124,6 +126,7 @@ export async function conversar(env: Env, ctx: ExecutionContext, e: Entrada): Pr
   sesion.datos.canal ??= e.canal;
   if (e.telefono) sesion.datos.telefono ??= e.telefono;
   if (e.contacto) sesion.datos.contacto ??= e.contacto;
+  if (e.idioma === "en") sesion.datos.idioma ??= "en";
   if (sesion.atendida) return esperarAlIngeniero(env, ctx, repo, sesion, e.texto);
   const h = herramientas(env, ctx);
   let respuesta: Respuesta;

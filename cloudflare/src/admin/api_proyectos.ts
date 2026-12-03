@@ -1,4 +1,5 @@
 // API privada: proyectos en curso (hitos, novedades para el cliente y estado).
+import { RepositorioResenas, RepositorioSoporte } from "../datos/postventa";
 import { RepositorioProyectos } from "../datos/proyectos";
 import { ESTADOS_HITO, ESTADOS_PROYECTO, marcarHito, publicarNovedad, type EstadoHito, type EstadoProyecto } from "../dominio/proyecto";
 import { json, leerJson } from "../http/respuestas";
@@ -14,7 +15,9 @@ async function listar({ env, url }: Contexto): Promise<Response> {
 
 async function ver({ env, params, url }: Contexto): Promise<Response> {
   const p = ID.test(params.id ?? "") ? await new RepositorioProyectos(env.DB).obtener(params.id!) : null;
-  return p ? json({ proyecto: p, origen: url.origin }) : NO_EXISTE();
+  if (!p) return NO_EXISTE();
+  const [solicitudes, resena] = await Promise.all([new RepositorioSoporte(env.DB).deProyecto(p.id), new RepositorioResenas(env.DB).deProyecto(p.id)]);
+  return json({ proyecto: p, solicitudes, resena, origen: url.origin });
 }
 
 /** Cambios puntuales: estado de un hito, estado o nombre del proyecto, o una novedad nueva. */

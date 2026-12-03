@@ -16,13 +16,36 @@
     ultimo = Number(sessionStorage.getItem("chat_ultimo")) || 0;
   } catch (_) { /* almacenamiento bloqueado */ }
 
+  // Textos de la interfaz según el idioma de la página (<html lang>).
+  const ingles = document.documentElement.lang === "en";
+  const T = ingles
+    ? { cotizacion: "Quote", semanas: (n) => `COP · about ${n} weeks`, ver: "See details", pdf: "Download PDF", ingeniero: "Yadir, CreaThor's engineer, is with you now", asesora: "The assistant is back with you", rapido: "You're going a bit fast, give me a second 🙏", corte: "I lost the connection for a moment. Could you repeat that?", sinRed: "No connection. Check your internet and try again.", a: "to" }
+    : { cotizacion: "Cotización", semanas: (n) => `COP · unas ${n} semanas`, ver: "Ver detalle", pdf: "Descargar PDF", ingeniero: "Ahora te atiende Yadir, el ingeniero de CreaThor", asesora: "Te atiende de nuevo la asesora", rapido: "Vas muy rápido, dame un momento 🙏", corte: "Se me cortó la conexión un momento. ¿Me lo repites?", sinRed: "Sin conexión. Revisa tu internet e intenta de nuevo.", a: "a" };
+
   const esperar = (ms) => new Promise((r) => setTimeout(r, reducido ? 0 : ms));
   const pausa = (texto) => Math.min(450 + texto.length * 18, 2200);
+
+  // Solo se vuelven enlace las direcciones de confianza (este sitio y WhatsApp); el resto es texto.
+  const ENLACE = /https:\/\/(?:wa\.me|api\.whatsapp\.com)\/\S+|https?:\/\/[^\s/]+\/\S*/g;
+  const confiable = (url) => { try { const u = new URL(url); return u.origin === location.origin || ["wa.me", "api.whatsapp.com"].includes(u.hostname); } catch (_) { return false; } };
 
   function burbuja(texto, quien) {
     const div = document.createElement("div");
     div.className = `burbuja ${quien}`;
-    div.textContent = texto; // textContent: nunca se interpreta HTML (evita XSS)
+    // Nodos de texto y <a> creados a mano: nunca se interpreta HTML (evita XSS).
+    let desde = 0;
+    for (const m of texto.matchAll(ENLACE)) {
+      if (!confiable(m[0])) continue;
+      div.append(texto.slice(desde, m.index));
+      const a = document.createElement("a");
+      a.href = m[0];
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = new URL(m[0]).hostname === "wa.me" ? "WhatsApp ↗" : m[0].replace(/^https?:\/\//, "");
+      div.append(a);
+      desde = m.index + m[0].length;
+    }
+    div.append(texto.slice(desde));
     mensajes.appendChild(div);
     mensajes.scrollTop = mensajes.scrollHeight;
   }
@@ -37,23 +60,23 @@
     tarjeta.className = "tarjeta-cotizacion";
     const titulo = document.createElement("span");
     titulo.className = "tc-titulo";
-    titulo.textContent = `Cotización ${c.id} · ${c.servicio}`;
+    titulo.textContent = `${T.cotizacion} ${c.id} · ${c.servicio}`;
     const rango = document.createElement("strong");
-    rango.textContent = `${pesos(c.precio_min_cop)} a ${pesos(c.precio_max_cop)}`;
+    rango.textContent = `${pesos(c.precio_min_cop)} ${T.a} ${pesos(c.precio_max_cop)}`;
     const tiempo = document.createElement("span");
     tiempo.className = "tc-tiempo";
-    tiempo.textContent = `COP · unas ${c.semanas} semanas`;
+    tiempo.textContent = T.semanas(c.semanas);
     const acciones = document.createElement("div");
     acciones.className = "tc-acciones";
     const ver = document.createElement("a");
     ver.href = c.url;
     ver.target = "_blank";
     ver.rel = "noopener";
-    ver.textContent = "Ver detalle";
+    ver.textContent = T.ver;
     const pdf = document.createElement("a");
     pdf.href = c.pdf;
     pdf.setAttribute("download", "");
-    pdf.textContent = "Descargar PDF";
+    pdf.textContent = T.pdf;
     acciones.append(ver, pdf);
     tarjeta.append(titulo, rango, tiempo, acciones);
     mensajes.appendChild(tarjeta);
@@ -66,7 +89,7 @@
     atendida = si;
     const aviso = document.createElement("div");
     aviso.className = "aviso-humano";
-    aviso.textContent = si ? "Ahora te atiende Yadir, el ingeniero de CreaThor" : "Te atiende de nuevo la asesora";
+    aviso.textContent = si ? T.ingeniero : T.asesora;
     mensajes.appendChild(aviso);
     mensajes.scrollTop = mensajes.scrollHeight;
     programarConsulta();
@@ -124,10 +147,10 @@
       const r = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sesion_id: sesionId, texto }),
+        body: JSON.stringify({ sesion_id: sesionId, texto, ...(ingles ? { idioma: "en" } : {}) }),
       });
-      if (r.status === 429) throw new Error("Vas muy rápido, dame un momento 🙏");
-      if (!r.ok) throw new Error("Se me cortó la conexión un momento. ¿Me lo repites?");
+      if (r.status === 429) throw new Error(T.rapido);
+      if (!r.ok) throw new Error(T.corte);
       const datos = await r.json();
       sesionId = datos.sesion_id;
       try { sessionStorage.setItem("sesion_chat", sesionId); } catch (_) { /* sin almacenamiento */ }
@@ -143,7 +166,7 @@
       programarConsulta();
     } catch (e) {
       mostrarEscribiendo(false);
-      burbuja(e.message || "Sin conexión. Revisa tu internet e intenta de nuevo.", "agente");
+      burbuja(e.message || T.sinRed, "agente");
     } finally {
       mostrarEscribiendo(false);
       ocupado = false;

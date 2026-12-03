@@ -1,5 +1,7 @@
 // Portal del cliente (/proyecto/<token>): en qué va su proyecto, sin tener que preguntar.
+import { RepositorioResenas, RepositorioSoporte } from "../datos/postventa";
 import { RepositorioProyectos } from "../datos/proyectos";
+import type { Resena, Solicitud } from "../dominio/postventa";
 import { fechaLarga } from "../dominio/fechas";
 import { enlaceWhatsapp } from "../dominio/negocio";
 import { avance, type Proyecto } from "../dominio/proyecto";
@@ -7,11 +9,20 @@ import { html as respuestaHtml } from "../http/respuestas";
 import type { Contexto } from "../http/rutas";
 import { documento, html } from "./plantilla";
 import { ICONO } from "./vista_cotizacion";
+import { bloqueResena, bloqueSoporte, type Resultado } from "./vista_postventa";
+
+const RESULTADOS: readonly Resultado[] = ["soporte", "resena", "error-soporte", "error-resena"];
+
+interface Postventa {
+  solicitudes: Solicitud[];
+  resena: Resena | null;
+  resultado: Resultado;
+}
 
 const ESTADO_HITO = { pendiente: "Por empezar", en_curso: "En curso", listo: "Listo" } as const;
 const ESTADO_PROYECTO = { activo: "En marcha", pausado: "En pausa", terminado: "Terminado" } as const;
 
-function pagina(p: Proyecto) {
+function pagina(p: Proyecto, pv: Postventa) {
   const pct = avance(p.hitos);
   const whatsapp = enlaceWhatsapp(`Hola Yadir, te escribo por el proyecto ${p.nombre} (${p.id}).`);
   return {
@@ -47,8 +58,11 @@ function pagina(p: Proyecto) {
     <ul class="novedades">${p.novedades.map((n) => html`<li><time datetime="${n.en}">${fechaLarga(new Date(n.en))}</time><p>${n.texto}</p></li>`)}</ul>
   </section>
 
+  ${bloqueResena(p, pv.resena, pv.resultado)}
+  ${bloqueSoporte(p, pv.solicitudes, pv.resultado)}
+
   <section class="cierre">
-    <div><h2>¿Tienes una duda o un cambio?</h2><p>Escríbele directo a Yadir o agenda una reunión de seguimiento.</p></div>
+    <div><h2>¿Prefieres hablarlo?</h2><p>Escríbele directo a Yadir o agenda una reunión de seguimiento.</p></div>
     <div class="cierre-acciones">
       <a class="btn btn-whatsapp" href="${whatsapp}" target="_blank" rel="noopener">${ICONO.whatsapp}Escribirle a Yadir</a>
       <a class="btn btn-oro" href="/agendar.html">${ICONO.calendario}Agendar reunión</a>
@@ -59,7 +73,7 @@ function pagina(p: Proyecto) {
   };
 }
 
-export async function verProyecto({ env, params }: Contexto): Promise<Response> {
+export async function verProyecto({ env, params, url }: Contexto): Promise<Response> {
   const p = await new RepositorioProyectos(env.DB).porEnlace(params.token ?? "");
   if (!p) {
     return respuestaHtml(documento({
@@ -69,5 +83,7 @@ export async function verProyecto({ env, params }: Contexto): Promise<Response> 
       cuerpo: html`<main class="cotz cotz-vacia"><img src="/img/emblema-256.png" alt="" width="96" height="96"><h1>No encontramos este proyecto</h1><p>Revisa que el enlace esté completo.</p><a class="btn btn-oro" href="/">Ir a CreaThor</a></main>`,
     }), 404);
   }
-  return respuestaHtml(documento(pagina(p)));
+  const [solicitudes, resena] = await Promise.all([new RepositorioSoporte(env.DB).deProyecto(p.id), new RepositorioResenas(env.DB).deProyecto(p.id)]);
+  const r = url.searchParams.get("r") as Resultado;
+  return respuestaHtml(documento(pagina(p, { solicitudes, resena, resultado: RESULTADOS.includes(r) ? r : null })));
 }

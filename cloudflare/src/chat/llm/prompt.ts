@@ -25,13 +25,23 @@ Reglas firmes:
 
 const esMarca = (asesora: string) => !asesora.trim() || asesora.toLowerCase().includes("creathor");
 
-export function instrucciones(asesora: string, ahora = new Date()): string {
-  return SISTEMA.replace("{asesora}", esMarca(asesora) ? "parte" : `${asesora},`).replace("{fecha}", ahoraTexto(ahora));
+const INGLES = `
+
+Idioma: el cliente llegó por la versión en inglés del sitio. Escribe SIEMPRE en inglés natural y cálido, aunque estas instrucciones estén en español. Los precios van en pesos colombianos (COP); si te lo piden, aclara que Yadir puede cotizar en dólares en la reunión. La autorización de datos se pide así: «May I save your contact details to send you the proposal? (Colombian data protection law 1581 of 2012)».`;
+
+export type Idioma = "es" | "en";
+
+export function instrucciones(asesora: string, ahora = new Date(), idioma: Idioma = "es"): string {
+  const base = SISTEMA.replace("{asesora}", esMarca(asesora) ? "parte" : `${asesora},`).replace("{fecha}", ahoraTexto(ahora));
+  return idioma === "en" ? base + INGLES : base;
 }
 
-export function saludo(asesora: string): string {
+export function saludo(asesora: string, idioma: Idioma = "es"): string {
+  if (idioma === "en") return `Hi there! 👋 This is ${esMarca(asesora) ? "the CreaThor team" : `${asesora} from CreaThor`}. How can I help you today?`;
   const quien = esMarca(asesora) ? "el equipo de CreaThor" : `${asesora} de CreaThor`;
   return `¡Hola! 👋 Qué gusto saludarte, te habla ${quien}. ¿En qué te puedo ayudar?`;
 }
+
+export const idiomaDe = (datos: Record<string, unknown>): Idioma => (datos.idioma === "en" ? "en" : "es");
 
 export const DISCULPA_GUIADO = "Disculpa, tuve un inconveniente. Sigamos por aquí, es rapidito:";
