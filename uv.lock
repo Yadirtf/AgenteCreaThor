@@ -29,7 +29,7 @@ dev = [
     { name = "pytest", specifier = ">=8.3" },
     { name = "pytest-cov", specifier = ">=5.0" },
     { name = "ruff", specifier = ">=0.8" },
-    { name = "testcontainers", extras = ["postgres", "kafka"], specifier = ">=4.8" },
+    { name = "testcontainers", extras = ["postgres", "kafka"], specifier = ">=4.15.0" },
     { name = "types-grpcio", specifier = ">=1.0" },
     { name = "types-protobuf", specifier = ">=5.28" },
     { name = "types-pyyaml", specifier = ">=6.0" },
@@ -51,7 +51,7 @@ dependencies = [
 requires-dist = [
     { name = "comun", editable = "libs/comun" },
     { name = "fastapi", specifier = ">=0.115" },
-    { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.2" },
+    { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3.9" },
     { name = "pydantic-settings", specifier = ">=2.6" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
 ]
@@ -180,7 +180,7 @@ requires-dist = [
     { name = "contratos", editable = "libs/contratos" },
     { name = "grpcio", specifier = ">=1.85" },
     { name = "grpcio-health-checking", specifier = ">=1.85" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
     { name = "pydantic-settings", specifier = ">=2.6" },
     { name = "pyyaml", specifier = ">=6.0.2" },
 ]
@@ -532,7 +532,7 @@ requires-dist = [
     { name = "grpcio", specifier = ">=1.85" },
     { name = "grpcio-health-checking", specifier = ">=1.85" },
     { name = "motor-inferencia", editable = "libs/motor_inferencia" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
     { name = "pybreaker", specifier = ">=1.2" },
     { name = "pydantic-settings", specifier = ">=2.6" },
     { name = "redis", specifier = ">=5.2" },
@@ -668,7 +668,7 @@ requires-dist = [
     { name = "comun", editable = "libs/comun" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "motor-inferencia", editable = "libs/motor_inferencia" },
-    { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.2" },
+    { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3.9" },
     { name = "pydantic-settings", specifier = ">=2.6" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
 ]

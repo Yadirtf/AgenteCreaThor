@@ -1,13 +1,28 @@
+# Dependabot agrupa las actualizaciones: un solo PR por ecosistema y por mes,
+# para que no se acumulen PRs sueltos que chocan entre sí en uv.lock.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
-    schedule: {interval: weekly}
+    schedule: {interval: monthly}
+    groups:
+      acciones:
+        patterns: ["*"]
   - package-ecosystem: uv
     directory: /
-    schedule: {interval: weekly}
-    open-pull-requests-limit: 5
+    schedule: {interval: monthly}
+    open-pull-requests-limit: 2
+    groups:
+      python:
+        patterns: ["*"]
+    ignore:
+      # mcp 2.x cambia la API y rompe el gateway; migrar a mano cuando haga falta.
+      - dependency-name: mcp
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /whatsapp
-    schedule: {interval: weekly}
-    open-pull-requests-limit: 3
+    schedule: {interval: monthly}
+    open-pull-requests-limit: 2
+    groups:
+      whatsapp:
+        patterns: ["*"]
