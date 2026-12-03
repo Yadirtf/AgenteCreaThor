@@ -14,6 +14,7 @@ import { json, leerJson, mismoOrigen } from "./http/respuestas";
 import { Rutas, type Contexto } from "./http/rutas";
 import { espacios, reservar } from "./publico/agendar";
 import { mensajesNuevos } from "./publico/chat_nuevos";
+import { enviarCotizacion, estimarPublico, opcionesCotizador } from "./publico/cotizar";
 import { descargarPdf, verCotizacion } from "./publico/cotizacion";
 import { casosPublicados, verPortafolio } from "./publico/portafolio";
 import { verServicio } from "./publico/servicio";
@@ -44,6 +45,9 @@ const rutas = rutasAdmin(new Rutas())
   )
   .agregar("GET", "/api/agenda/espacios", espacios)
   .agregar("POST", "/api/agenda/reservar", reservar)
+  .agregar("GET", "/api/cotizar/opciones", opcionesCotizador)
+  .agregar("POST", "/api/cotizar/estimar", estimarPublico)
+  .agregar("POST", "/api/cotizar/enviar", enviarCotizacion)
   .agregar("GET", "/servicios/:id", verServicio)
   .agregar("GET", "/portafolio", verPortafolio)
   .agregar("GET", "/api/portafolio", casosPublicados)

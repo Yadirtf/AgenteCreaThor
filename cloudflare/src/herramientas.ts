@@ -6,7 +6,8 @@
 import { ANTICIPACION_MINIMA_MS, MODALIDADES, esHorarioLaboral, espaciosLibres, type Modalidad } from "./dominio/agenda";
 import { CATALOGO, type Catalogo } from "./dominio/catalogo";
 import { RepositorioServicios } from "./datos/servicios";
-import { CALCULADORA, type Calculadora } from "./dominio/cotizador";
+import { CALCULADORA, type Calculadora, type Estimacion } from "./dominio/cotizador";
+import { RepositorioReglas } from "./datos/reglas";
 import { CALIFICADOR, CAMPOS_EDITABLES, type Calificador, type Lead, limpiarCambios, nuevoLead, resumenLead } from "./dominio/crm";
 import { crearEvento, type Publicador, type TipoEvento } from "./dominio/eventos";
 import { etiquetaEspacio, isoBogota } from "./dominio/fechas";
@@ -56,6 +57,7 @@ export class Herramientas implements HerramientasAgente {
   private readonly citas: RepositorioCitas;
   private readonly agenda: RepositorioAgenda;
   private readonly servicios: RepositorioServicios;
+  private readonly reglas: RepositorioReglas;
   /** Lo que el canal debe entregar al terminar el turno (se llena en cotizar). */
   readonly emitidas: CotizacionEmitida[] = [];
 
@@ -64,7 +66,8 @@ export class Herramientas implements HerramientasAgente {
     private readonly publicador: Publicador,
     /** null = el catálogo de D1 (con el YAML como semilla). */
     private catalogoFijo: Catalogo | null = null,
-    private readonly calculadora: Calculadora = CALCULADORA,
+    /** null = las reglas del YAML con los ajustes guardados desde el panel. */
+    private calculadoraFija: Calculadora | null = null,
     private readonly calificador: Calificador = CALIFICADOR,
     private readonly reloj: () => Date = () => new Date(),
   ) {
@@ -72,6 +75,24 @@ export class Herramientas implements HerramientasAgente {
     this.citas = new RepositorioCitas(db);
     this.agenda = new RepositorioAgenda(db);
     this.servicios = new RepositorioServicios(db);
+    this.reglas = new RepositorioReglas(db);
+  }
+
+  private async calculadora(): Promise<Calculadora> {
+    if (this.calculadoraFija) return this.calculadoraFija;
+    try {
+      this.calculadoraFija = await this.reglas.calculadora();
+    } catch (error) {
+      console.error("no se pudieron leer los ajustes de reglas; se usa el YAML", String(error));
+      this.calculadoraFija = CALCULADORA;
+    }
+    return this.calculadoraFija;
+  }
+
+  /** Precio orientativo sin guardar nada (cotizador rápido del sitio). */
+  async estimar(servicioId: string, requisitos: Record<string, string>): Promise<{ servicio: string; estimacion: Estimacion } | null> {
+    const servicio = (await this.catalogo()).obtener(servicioId);
+    return servicio ? { servicio: servicio.nombre, estimacion: (await this.calculadora()).estimar(servicio, requisitos) } : null;
   }
 
   /** Se lee una vez por turno; si D1 falla se usa la semilla para no dejar al cliente sin respuesta. */
@@ -102,7 +123,7 @@ export class Herramientas implements HerramientasAgente {
   async cotizar(servicioId: string, leadId: string, requisitos: Record<string, string>): Promise<Resultado> {
     const servicio = (await this.catalogo()).obtener(servicioId);
     if (!servicio) return { disponible: true, error: `No existe el servicio '${servicioId}'` };
-    const e = this.calculadora.estimar(servicio, requisitos);
+    const e = (await this.calculadora()).estimar(servicio, requisitos);
     const id = idCorto("C");
     const enlace = tokenSeguro();
     const datosEvento = {
