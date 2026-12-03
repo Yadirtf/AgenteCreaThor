@@ -9,11 +9,11 @@
   let iniciado = false;
   let ocupado = false;
   let atendida = false; // true: responde el ingeniero en persona
-  let ultimo = Date.now(); // último mensaje del ingeniero ya mostrado
+  let ultimo = 0; // instante del último mensaje del ingeniero ya mostrado
   let consulta = null;
   try {
     sesionId = sessionStorage.getItem("sesion_chat");
-    ultimo = Number(sessionStorage.getItem("chat_ultimo")) || ultimo;
+    ultimo = Number(sessionStorage.getItem("chat_ultimo")) || 0;
   } catch (_) { /* almacenamiento bloqueado */ }
 
   const esperar = (ms) => new Promise((r) => setTimeout(r, reducido ? 0 : ms));

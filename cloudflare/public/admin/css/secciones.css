@@ -12,6 +12,8 @@
 
 /* Selector de periodo */
 .segmentos { display: inline-flex; padding: 4px; border-radius: 12px; background: var(--papel); border: 1px solid var(--linea); }
+.segmentos a { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 9px; font-weight: 600; font-size: .86rem; color: var(--tinta-2); text-decoration: none; }
+.segmentos a[aria-current="page"] { background: var(--marino-800); color: #fff; }
 .segmentos button { height: 32px; padding: 0 14px; border: 0; border-radius: 9px; background: none; font-weight: 600; font-size: .86rem; color: var(--tinta-2); }
 .segmentos button[aria-pressed="true"] { background: var(--marino-800); color: #fff; }
 

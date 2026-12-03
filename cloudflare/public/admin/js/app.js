@@ -15,7 +15,7 @@ const SECCIONES = {
   inicio: { icono: "inicio", nombre: "Inicio", crear: (c) => crearInicio(c) },
   clientes: { icono: "clientes", nombre: "Clientes", crear: (c, id) => crearBandeja(c, { idInicial: id, alNavegar: (x) => navegar("clientes", x) }) },
   agenda: { icono: "calendario", nombre: "Agenda", crear: (c) => crearAgenda(c) },
-  catalogo: { icono: "catalogo", nombre: "Catálogo", crear: (c) => crearCatalogo(c) },
+  catalogo: { icono: "catalogo", nombre: "Catálogo", crear: (c, sub) => crearCatalogo(c, sub) },
   portafolio: { icono: "estrella", nombre: "Portafolio", crear: (c) => crearPortafolio(c) },
 };
 

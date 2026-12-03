@@ -48,5 +48,8 @@ export const api = {
   guardarServicios: (servicios) => pedir("PUT", "/api/admin/servicios", { servicios }),
   portafolio: () => pedir("GET", "/api/admin/portafolio"),
   guardarPortafolio: (casos) => pedir("PUT", "/api/admin/portafolio", { casos }),
+  reglas: () => pedir("GET", "/api/admin/reglas"),
+  guardarReglas: (cambios) => pedir("PUT", "/api/admin/reglas", { cambios }),
+  probarReglas: (datos) => pedir("POST", "/api/admin/reglas/probar", datos),
   cancelarCita: (id) => pedir("POST", `/api/admin/citas/${encodeURIComponent(id)}/cancelar`),
 };

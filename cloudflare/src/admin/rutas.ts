@@ -7,8 +7,10 @@ import { rutasClientes } from "./api_clientes";
 import { rutasConversacion } from "./api_conversacion";
 import { rutasMetricas } from "./api_metricas";
 import { rutasPortafolio } from "./api_portafolio";
+import { rutasReglas } from "./api_reglas";
 
 export function rutasAdmin(r: Rutas): Rutas {
   r.agregar("GET", "/api/admin/estado", estado).agregar("POST", "/api/admin/entrar", entrar).agregar("POST", "/api/admin/salir", salir);
-  return rutasPortafolio(rutasCatalogo(rutasMetricas(rutasAgenda(rutasConversacion(rutasClientes(r))))));
+  const modulos = [rutasClientes, rutasConversacion, rutasAgenda, rutasMetricas, rutasCatalogo, rutasReglas, rutasPortafolio];
+  return modulos.reduce((rutas, agregar) => agregar(rutas), r);
 }
