@@ -3,6 +3,7 @@ import { api } from "./api.js";
 import { avisar } from "./avisos.js";
 import { h, montar } from "./dom.js";
 import { editorLista } from "./editor_lista.js";
+import { crearReglas } from "./reglas.js";
 
 const CAMPOS = [
   { clave: "nombre", etiqueta: "Nombre", tipo: "texto", max: 80 },
@@ -16,13 +17,27 @@ const CAMPOS = [
 
 const aIdentificador = (texto) => texto.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 
-export function crearCatalogo(contenedor) {
+const PESTANAS = [
+  ["servicios", "Servicios", "Lo que la asesora ofrece y cotiza. Los servicios apagados no se ofrecen ni tienen página."],
+  ["reglas", "Reglas de precio", "Cómo se calcula cada cotización sobre el precio base. Prueba tus cambios antes de guardarlos."],
+];
+
+export function crearCatalogo(contenedor, sub) {
+  const [clave, , texto] = PESTANAS.find(([c]) => c === sub) ?? PESTANAS[0];
   const cuerpo = h("div", {}, h("div", { class: "esqueleto", style: { height: "240px" } }));
-  let editor = null;
   montar(contenedor, h("div", { class: "seccion-panel" },
-    h("header", { class: "seccion-cabecera" }, h("h1", {}, "Catálogo"), h("p", {}, "Lo que la asesora ofrece y cotiza. Los servicios apagados no se ofrecen ni tienen página.")),
+    h("header", { class: "seccion-cabecera con-control" },
+      h("div", {}, h("h1", {}, "Catálogo"), h("p", {}, texto)),
+      h("nav", { class: "segmentos", "aria-label": "Catálogo" }, PESTANAS.map(([c, nombre]) =>
+        h("a", { href: c === "servicios" ? "#/catalogo" : `#/catalogo/${c}`, "aria-current": c === clave ? "page" : "false" }, nombre))),
+    ),
     cuerpo,
   ));
+  return clave === "reglas" ? crearReglas(cuerpo) : crearServicios(cuerpo);
+}
+
+function crearServicios(cuerpo) {
+  let editor = null;
 
   api.servicios().then(({ servicios }) => {
     editor = editorLista(cuerpo, {

@@ -62,7 +62,7 @@ async function atender(env: Env, ctx: ExecutionContext, bot: Telegram, chatId: n
   const sesionId = await idDeContacto("telegram", String(chatId));
   const previa = await new RepositorioSesiones(env.DB).obtener(sesionId);
   const entrada = texto === "/start" ? "" : resolverOpcion(texto, previa?.mostradas ?? []);
-  const r = await conversar(env, ctx, { sesionId, texto: entrada, canal: "telegram", crearConId: true, origen });
+  const r = await conversar(env, ctx, { sesionId, texto: entrada, canal: "telegram", crearConId: true, contacto: String(chatId), origen });
   const teclado = r.opciones.length
     ? { reply_markup: { keyboard: r.opciones.map((o) => [{ text: o }]), resize_keyboard: true, one_time_keyboard: true } }
     : { reply_markup: { remove_keyboard: true } };

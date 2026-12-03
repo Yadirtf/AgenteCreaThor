@@ -1,0 +1,29 @@
+/* Portal del proyecto (/proyecto/<token>). Se apoya en cotizacion.css. */
+.avance { display: flex; align-items: center; gap: 24px; margin-top: 28px; padding: 22px 26px; border-radius: 20px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); }
+.avance-cifra { display: flex; align-items: baseline; color: var(--oro-400); font-weight: 800; line-height: 1; }
+.avance-cifra strong { font-size: 3.2rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.avance-cifra span { font-size: 1.4rem; margin-left: 2px; }
+.avance-barra { flex: 1; display: grid; gap: 8px; }
+.avance-barra small { color: #c9d3ea; }
+.avance progress { width: 100%; height: 12px; appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, .12); }
+.avance progress::-webkit-progress-bar { background: rgba(255, 255, 255, .12); border-radius: 999px; }
+.avance progress::-webkit-progress-value { background: linear-gradient(90deg, var(--oro-400), var(--oro-500)); border-radius: 999px; transition: width .6s ease; }
+.avance progress::-moz-progress-bar { background: linear-gradient(90deg, var(--oro-400), var(--oro-500)); border-radius: 999px; }
+
+.etapas-portal { list-style: none; margin: 16px 0 0; padding: 0; display: grid; }
+.etapas-portal li { position: relative; display: flex; gap: 16px; padding: 0 0 22px; }
+.etapas-portal li:not(:last-child)::before { content: ""; position: absolute; left: 17px; top: 38px; bottom: 4px; width: 2px; background: var(--borde); }
+.etapas-portal li.listo:not(:last-child)::before { background: #16a34a; }
+.punto { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--tinta-suave); background: var(--fondo-suave); border: 2px solid var(--borde); }
+.listo .punto { background: #16a34a; border-color: #16a34a; color: #fff; }
+.en_curso .punto { background: #fff8ea; border-color: var(--oro-500); color: var(--marino-800); box-shadow: 0 0 0 5px rgba(242, 178, 58, .18); }
+.etapas-portal strong { display: block; color: var(--marino-800); margin-top: 6px; }
+.etapas-portal small { color: var(--tinta-suave); }
+.en_curso small { color: var(--oro-600); font-weight: 700; }
+
+.novedades { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.novedades li { padding: 14px 16px; border-radius: 14px; background: var(--fondo-suave); border-left: 3px solid var(--oro-500); }
+.novedades time { font-size: .78rem; font-weight: 700; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .06em; }
+.novedades p { margin: 4px 0 0; white-space: pre-line; color: var(--tinta); }
+
+@media (max-width: 600px) { .avance { flex-direction: column; align-items: stretch; gap: 12px; } }

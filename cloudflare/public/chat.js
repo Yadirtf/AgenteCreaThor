@@ -8,7 +8,13 @@
   let sesionId = null;
   let iniciado = false;
   let ocupado = false;
-  try { sesionId = sessionStorage.getItem("sesion_chat"); } catch (_) { /* almacenamiento bloqueado */ }
+  let atendida = false; // true: responde el ingeniero en persona
+  let ultimo = 0; // instante del último mensaje del ingeniero ya mostrado
+  let consulta = null;
+  try {
+    sesionId = sessionStorage.getItem("sesion_chat");
+    ultimo = Number(sessionStorage.getItem("chat_ultimo")) || 0;
+  } catch (_) { /* almacenamiento bloqueado */ }
 
   const esperar = (ms) => new Promise((r) => setTimeout(r, reducido ? 0 : ms));
   const pausa = (texto) => Math.min(450 + texto.length * 18, 2200);
@@ -54,6 +60,42 @@
     mensajes.scrollTop = mensajes.scrollHeight;
   }
 
+  /** Aviso discreto cuando el ingeniero toma (o devuelve) la conversación. */
+  function cambiarAtencion(si) {
+    if (si === atendida) return;
+    atendida = si;
+    const aviso = document.createElement("div");
+    aviso.className = "aviso-humano";
+    aviso.textContent = si ? "Ahora te atiende Yadir, el ingeniero de CreaThor" : "Te atiende de nuevo la asesora";
+    mensajes.appendChild(aviso);
+    mensajes.scrollTop = mensajes.scrollHeight;
+    programarConsulta();
+  }
+
+  // Mientras el chat está abierto y visible, se pregunta si el ingeniero escribió:
+  // cada 5 s si te está atendiendo, cada 20 s si no (por si toma el control).
+  function programarConsulta() {
+    clearTimeout(consulta);
+    if (!sesionId || !chat.classList.contains("abierto") || document.hidden) return;
+    consulta = setTimeout(consultar, atendida ? 5000 : 20000);
+  }
+
+  async function consultar() {
+    try {
+      const r = await fetch(`/api/chat/${encodeURIComponent(sesionId)}/nuevos?desde=${ultimo}`, { cache: "no-store" });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.mensajes.length) cambiarAtencion(true);
+        for (const m of d.mensajes) burbuja(m, "ingeniero");
+        ultimo = d.ultimo || ultimo;
+        try { sessionStorage.setItem("chat_ultimo", String(ultimo)); } catch (_) { /* sin almacenamiento */ }
+        cambiarAtencion(Boolean(d.atendida));
+      }
+    } catch (_) { /* sin conexión: se reintenta en la próxima vuelta */ }
+    programarConsulta();
+  }
+  document.addEventListener("visibilitychange", () => (document.hidden ? clearTimeout(consulta) : consultar()));
+
   function mostrarEscribiendo(si) {
     escribiendo.hidden = !si;
     if (si) mensajes.scrollTop = mensajes.scrollHeight;
@@ -97,6 +139,8 @@
       }
       if (datos.cotizacion) { await esperar(400); tarjetaCotizacion(datos.cotizacion); }
       pintarOpciones(datos.opciones);
+      cambiarAtencion(Boolean(datos.atendida));
+      programarConsulta();
     } catch (e) {
       mostrarEscribiendo(false);
       burbuja(e.message || "Sin conexión. Revisa tu internet e intenta de nuevo.", "agente");
@@ -112,11 +156,12 @@
     lanzador.hidden = true;
     lanzador.setAttribute("aria-expanded", "true");
     entrada.focus();
-    if (!iniciado) { iniciado = true; enviar(""); }
+    if (!iniciado) { iniciado = true; enviar(""); } else programarConsulta();
   }
 
   function cerrar() {
     chat.classList.remove("abierto");
+    clearTimeout(consulta);
     lanzador.hidden = false;
     lanzador.setAttribute("aria-expanded", "false");
     lanzador.focus();

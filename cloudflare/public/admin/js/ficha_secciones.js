@@ -1,8 +1,8 @@
-// Contenido de las pestañas de la ficha: resumen, conversación y notas.
+// Contenido de las pestañas de la ficha: resumen y notas (la conversación vive en conversacion.js).
 import { api } from "./api.js";
 import { avisar, copiar } from "./avisos.js";
 import { h, icono, montar } from "./dom.js";
-import { dia, fechaCompleta, fechaCorta, haceCuanto, hora, mes, numeroDia, pesos } from "./formato.js";
+import { fechaCompleta, fechaCorta, haceCuanto, mes, numeroDia, pesos } from "./formato.js";
 
 const MODALIDADES = { videollamada: "Videollamada", presencial_villagarzon: "Presencial · Villagarzón", presencial_mocoa: "Presencial · Mocoa" };
 const sinId = (regla) => regla.replace(/^[A-Z]+\d+:\s*/, "");
@@ -61,22 +61,6 @@ function cita(c) {
     h("span", { class: "cita-fecha" }, h("small", {}, mes(c.inicio)), numeroDia(c.inicio)),
     h("div", {}, h("strong", {}, fechaCompleta(c.inicio)), h("small", { class: "nada" }, ` · ${MODALIDADES[c.modalidad] ?? c.modalidad}`)),
   );
-}
-
-export function seccionConversacion(f) {
-  if (!f.conversacion.length) {
-    return h("div", { class: "conversacion" }, h("p", { class: "nada" }, "No hay conversación guardada (se borran a los 30 días, y las anteriores al panel no se guardaban)."));
-  }
-  const nodos = [];
-  let diaAnterior = "";
-  for (const linea of f.conversacion) {
-    const iso = new Date(linea.en).toISOString();
-    const d = dia(iso);
-    if (d !== diaAnterior) nodos.push(h("span", { class: "separador-dia" }, d));
-    diaAnterior = d;
-    nodos.push(h("div", { class: `globo ${linea.de}`, title: hora(iso) }, linea.texto));
-  }
-  return h("div", { class: "conversacion" }, nodos);
 }
 
 export function seccionNotas(f, eventos) {

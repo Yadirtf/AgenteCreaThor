@@ -62,6 +62,7 @@ async function atender(env: Env, ctx: ExecutionContext, numero: string, texto: s
     canal: "whatsapp",
     telefono: `+${numero}`,
     crearConId: true,
+    contacto: numero,
     origen,
   });
   await enviar(env, numero, conOpciones(r.mensajes, r.opciones));
@@ -71,7 +72,8 @@ async function atender(env: Env, ctx: ExecutionContext, numero: string, texto: s
   }
 }
 
-async function enviar(env: Env, numero: string, mensajes: string[]): Promise<void> {
+/** Envía textos por la API oficial (también lo usa el panel al responder a mano). */
+export async function enviar(env: Env, numero: string, mensajes: string[]): Promise<void> {
   for (const texto of mensajes) await mandar(env, { to: numero, type: "text", text: { body: texto.slice(0, 4096) } });
 }
 

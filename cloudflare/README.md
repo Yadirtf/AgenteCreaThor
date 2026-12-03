@@ -259,8 +259,21 @@ en ese dispositivo; cambiar la clave cierra todas las sesiones abiertas.
   El agente nunca saca a un cliente de una etapa que tú decidiste.
 - **Borrar datos:** cuando un cliente lo pida (Ley 1581), borra su ficha, cotizaciones, citas,
   notas y conversación de una vez.
+- **Conversación con control:** en la ficha, «Tomar el control» pausa a la asesora y le
+  respondes tú al cliente por su mismo canal (chat del sitio, Telegram o WhatsApp). Cada mensaje
+  que te escriba mientras tanto te llega a Telegram. «Devolver a la asesora» la reactiva.
+- **Propuesta formal:** en la ficha, «Crear propuesta» arma un borrador con la última
+  cotización (alcance, valor, hitos con pagos que suman 100 %, condiciones). Lo ajustas, lo
+  marcas como enviado y compartes el enlace `/p/<enlace>`; ves cuándo la abrió. El cliente la
+  acepta o rechaza en su página y la puede guardar en PDF.
+- **Proyectos:** al aceptarse una propuesta nace el proyecto con sus etapas. Marcas cada
+  etapa (por empezar, en curso, lista) y publicas novedades; el cliente lo ve todo en su portal
+  privado `/proyecto/<enlace>`.
 - **Agenda:** próximas reuniones (con cancelar), tu horario semanal (toca o arrastra; se guarda
   solo) y días sin reuniones. La asesora y `/agendar` ofrecen solo esos espacios.
+- **Catálogo › Reglas de precio:** enciende o apaga cada regla y ajusta sus porcentajes y
+  semanas; el simulador muestra el precio de un caso antes y después de tus cambios. Las
+  condiciones de cada regla siguen en `reglas_precio.yaml` (con sus pruebas).
 - **Catálogo:** nombre, precio base, semanas, palabras clave y si se ofrece. Mientras no guardes
   nada, manda `src/conocimiento/servicios.yaml`; al guardar, el catálogo vive en D1.
 - **Portafolio:** casos de éxito. Al publicar el primero aparece la sección en la portada y la
@@ -282,11 +295,13 @@ precio regla por regla y ofrece descargar el PDF, compartir y agendar.
 
 - `/agendar.html`: día, hora, modalidad y datos (con autorización). Desde una cotización
   (`?c=<enlace>`) no vuelve a pedir datos. Al confirmar ofrece Google Calendar y un `.ics`.
+- `/cotizar.html`: cotizador rápido sin chat. El precio se recalcula en vivo con el mismo motor
+  de reglas; si el cliente deja su nombre y WhatsApp recibe la cotización formal con enlace y PDF.
 - `/servicios/<id>`: una página por servicio activo, generada desde el catálogo, con datos
   estructurados para Google.
 - `/preguntas.html`: preguntas frecuentes. `/portafolio`: los casos publicados.
 
-- **Cambiar las reglas.** Los servicios y precios base se editan en el panel. Para las reglas, edita los YAML de `src/conocimiento/` y ejecuta
+- **Cambiar las reglas.** Servicios, precios base y los números de cada regla se editan en el panel. Para crear reglas o cambiar sus condiciones, edita los YAML de `src/conocimiento/` y ejecuta
   `npm test && npx wrangler deploy`. Si una regla tiene un error de formato, el Worker no arranca
   y las pruebas lo detectan antes.
 - **Ver los logs en vivo:** `npx wrangler tail`. Sin Telegram configurado, los avisos aparecen ahí.

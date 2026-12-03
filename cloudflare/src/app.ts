@@ -8,7 +8,7 @@ import { ClienteLLM } from "./chat/llm/cliente";
 import { Conversador } from "./chat/llm/conversador";
 import { Ejecutor } from "./chat/llm/ejecutor";
 import { Respuesta } from "./chat/respuesta";
-import { anotar, nuevaSesion } from "./chat/sesion";
+import { anotar, leadId, nuevaSesion, type Sesion } from "./chat/sesion";
 import { AgendaSeguimientos, Contadores, RegistroIdempotencia } from "./datos/avisos";
 import { contar } from "./datos/metricas";
 import { RepositorioSesiones } from "./datos/sesiones";
@@ -71,6 +71,8 @@ export interface Entrada {
   telefono?: string;
   /** Si no existe la sesión, crearla con este id (canales con id estable por contacto). */
   crearConId?: boolean;
+  /** Contacto del canal (chat de Telegram o número de WhatsApp) para responder a mano desde el panel. */
+  contacto?: string;
   /** Dirección pública del sitio (https://…): arma los enlaces de la cotización. */
   origen: string;
 }
@@ -91,6 +93,8 @@ export interface Salida {
   mensajes: string[];
   opciones: string[];
   cotizacion?: CotizacionEntregable;
+  /** true: te está atendiendo el ingeniero (la asesora no responde). */
+  atendida?: boolean;
 }
 
 export function entregable(c: CotizacionEmitida, origen: string): CotizacionEntregable {
@@ -115,6 +119,8 @@ export async function conversar(env: Env, ctx: ExecutionContext, e: Entrada): Pr
   const sesion = previa ?? (e.crearConId && e.sesionId ? nuevaSesion(e.sesionId) : nuevaSesion());
   sesion.datos.canal ??= e.canal;
   if (e.telefono) sesion.datos.telefono ??= e.telefono;
+  if (e.contacto) sesion.datos.contacto ??= e.contacto;
+  if (sesion.atendida) return esperarAlIngeniero(env, ctx, repo, sesion, e.texto);
   const h = herramientas(env, ctx);
   let respuesta: Respuesta;
   try {
@@ -133,6 +139,19 @@ export async function conversar(env: Env, ctx: ExecutionContext, e: Entrada): Pr
     opciones: respuesta.opciones,
     ...(ultima ? { cotizacion: entregable(ultima, e.origen) } : {}),
   };
+}
+
+/** Con el control tomado: se guarda el mensaje y se avisa al ingeniero; la asesora no responde. */
+async function esperarAlIngeniero(env: Env, ctx: ExecutionContext, repo: RepositorioSesiones, sesion: Sesion, texto: string): Promise<Salida> {
+  if (texto.trim()) {
+    anotar(sesion, texto, []);
+    const nombre = typeof sesion.datos.nombre === "string" ? sesion.datos.nombre : "Un cliente";
+    const panel = `${valor(env.SITIO_URL) || ""}/admin/#/clientes/${leadId(sesion)}`;
+    ctx.waitUntil(canalAvisos(env).enviar(`💬 ${nombre}: ${texto.trim().slice(0, 500)}
+Responde en el panel: ${panel}`).catch(() => {}));
+  }
+  await repo.guardar(sesion);
+  return { sesion_id: sesion.id, mensajes: [], opciones: [], atendida: true };
 }
 
 /** Límite de mensajes por IP y minuto (frena abusos y costos del LLM). */

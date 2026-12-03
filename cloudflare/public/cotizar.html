@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cotiza tu proyecto en un minuto · CreaThor</title>
+  <meta name="description" content="Elige lo que necesitas y mira el precio de tu app o software al instante, explicado punto por punto. Sin registrarte.">
+  <meta name="theme-color" content="#0a1633">
+  <link rel="canonical" href="https://mi.creathor.workers.dev/cotizar.html">
+  <meta property="og:title" content="¿Cuánto cuesta tu app? Cotiza en un minuto">
+  <meta property="og:description" content="Precio al instante y explicado punto por punto, sin registrarte.">
+  <meta property="og:image" content="https://mi.creathor.workers.dev/img/compartir.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/sitio.css">
+  <link rel="stylesheet" href="/agendar.css">
+  <link rel="stylesheet" href="/cotizar.css">
+  <script src="/cotizar.js" type="module"></script>
+</head>
+<body>
+  <header class="cabecera">
+    <div class="envoltura cabecera-fila">
+      <a class="marca" href="/" aria-label="CreaThor, inicio">
+        <img src="/img/emblema-256.png" alt="" width="40" height="40">
+        <span>Crea<b>Thor</b></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="cotizador">
+    <section class="agendar-intro">
+      <p class="antetitulo">Cotizador rápido</p>
+      <h1>¿Cuánto cuesta tu proyecto?</h1>
+      <p>Elige lo que necesitas y mira el precio al instante, explicado punto por punto. Sin registrarte.</p>
+    </section>
+
+    <div class="cotizador-rejilla">
+      <form class="agendar-caja preguntas" id="preguntas" novalidate>
+        <fieldset class="paso">
+          <legend><span class="num">1</span>¿Qué quieres construir?</legend>
+          <div class="servicios-opc" id="servicios" role="radiogroup" aria-label="Servicio"><div class="cargando">Cargando servicios…</div></div>
+        </fieldset>
+        <div id="detalles"></div>
+      </form>
+
+      <aside class="precio" id="precio" aria-live="polite">
+        <span class="precio-etiqueta">Precio estimado</span>
+        <strong class="precio-rango" id="rango">Elige un servicio</strong>
+        <span class="precio-tiempo" id="tiempo">COP · tiempo de entrega</span>
+        <ul class="precio-detalle" id="detalle"></ul>
+        <p class="precio-aviso" id="aviso" hidden></p>
+        <button class="btn btn-oro precio-cta" type="button" id="quiero" disabled>Recibir mi cotización formal</button>
+        <p class="precio-nota">Es un precio orientativo. El valor final se confirma en una reunión sin costo.</p>
+      </aside>
+    </div>
+
+    <form class="agendar-caja formal" id="formal" hidden novalidate>
+      <h2>Te enviamos la cotización formal</h2>
+      <p>Con tu enlace privado y el PDF para compartir. Yadir la revisa y te escribe por WhatsApp.</p>
+      <div class="campos">
+        <label>Nombre<input name="nombre" autocomplete="name" maxlength="120" required></label>
+        <label>WhatsApp<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="300 123 4567" required></label>
+      </div>
+      <label class="autorizo"><input type="checkbox" name="consentimiento" required> <span>Autorizo el tratamiento de mis datos según la <a href="/privacidad.html" target="_blank">política de privacidad</a> (Ley 1581 de 2012).</span></label>
+      <p class="error" id="error" role="alert"></p>
+      <button class="btn btn-oro confirmar" type="submit" id="enviar">Ver mi cotización</button>
+    </form>
+  </main>
+
+  <footer class="pie">
+    <div class="envoltura pie-fila">
+      <span>CreaThor · Ingeniería de software · Putumayo, Colombia · <a href="/privacidad.html">Privacidad</a></span>
+    </div>
+  </footer>
+</body>
+</html>

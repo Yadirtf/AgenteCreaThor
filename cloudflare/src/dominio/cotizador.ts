@@ -2,7 +2,7 @@
 import reglasPrecio from "../conocimiento/reglas_precio.yaml";
 import { cargarReglas } from "../motor/cargador";
 import { MotorInferencia } from "../motor/motor";
-import type { Hechos } from "../motor/tipos";
+import type { Hechos, Regla } from "../motor/tipos";
 import type { Servicio } from "./catalogo";
 
 const MARGEN_BASE_PCT = 20;
@@ -73,4 +73,7 @@ export class Calculadora {
   }
 }
 
-export const CALCULADORA = new Calculadora(new MotorInferencia(cargarReglas(reglasPrecio)));
+/** Reglas de precio tal como vienen en el YAML (la semilla del editor del panel). */
+export const REGLAS_PRECIO = cargarReglas(reglasPrecio);
+export const CALCULADORA = new Calculadora(new MotorInferencia(REGLAS_PRECIO));
+export const calculadoraCon = (reglas: readonly Regla[]) => new Calculadora(new MotorInferencia(reglas));

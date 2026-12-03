@@ -40,7 +40,7 @@ export async function verServicio({ env, params, url }: Contexto): Promise<Respo
       <h1>${servicio.nombre}</h1>
       <p class="bajada">${c.promesa} ${servicio.descripcion}</p>
       <div class="acciones">
-        <a class="btn btn-oro" href="/#chat">Cotizar en 3 minutos</a>
+        <a class="btn btn-oro" href="/cotizar.html?servicio=${servicio.id}">Ver mi precio en 1 minuto</a>
         <a class="btn btn-contorno" href="/agendar.html">Agendar una reunión</a>
       </div>
     </div>

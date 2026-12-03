@@ -1,5 +1,5 @@
 // Consultas del panel: bandeja de clientes, ficha completa y borrado (Ley 1581).
-import type { Linea, Sesion } from "../chat/sesion";
+import { prefijoSesion, type Linea, type Sesion } from "../chat/sesion";
 import type { Lead } from "../dominio/crm";
 import { ETAPAS, type Etapa } from "../dominio/etapas";
 import { aLead, type FilaLead } from "./leads";
@@ -53,10 +53,11 @@ export interface Ficha {
   citas: CitaGuardada[];
   notas: Nota[];
   conversacion: Linea[];
+  /** Instante en que tomaste el control del chat (null: responde la asesora). */
+  atendida: number | null;
 }
 
 /** El lead «W-0123456789» nace de la sesión cuyo id empieza por «0123456789». */
-const prefijoSesion = (leadId: string) => leadId.replace(/^W-/, "");
 
 const CAMPOS_BUSQUEDA = ["nombre", "negocio", "necesidad", "telefono", "id"] as const;
 
@@ -114,12 +115,14 @@ export class Bandeja {
     const fila = (lead?.results ?? [])[0] as FilaLead | undefined;
     if (!fila) return null;
     const datosSesion = ((sesion?.results ?? [])[0] as { datos: string } | undefined)?.datos;
+    const s = datosSesion ? (JSON.parse(datosSesion) as Sesion) : null;
     return {
       lead: aLead(fila),
       cotizaciones: ((cotizaciones?.results ?? []) as Record<string, unknown>[]).map(aCotizacion),
       citas: (citas?.results ?? []) as unknown as CitaGuardada[],
       notas: (notas?.results ?? []) as unknown as Nota[],
-      conversacion: datosSesion ? ((JSON.parse(datosSesion) as Sesion).transcripcion ?? []) : [],
+      conversacion: s?.transcripcion ?? [],
+      atendida: s?.atendida ?? null,
     };
   }
 
@@ -153,6 +156,8 @@ export class Bandeja {
       this.db.prepare("DELETE FROM citas WHERE lead_id = ?").bind(leadId),
       this.db.prepare("DELETE FROM notas WHERE lead_id = ?").bind(leadId),
       this.db.prepare("DELETE FROM seguimientos WHERE lead_id = ?").bind(leadId),
+      this.db.prepare("DELETE FROM propuestas WHERE lead_id = ?").bind(leadId),
+      this.db.prepare("DELETE FROM proyectos WHERE lead_id = ?").bind(leadId),
       this.db.prepare("DELETE FROM sesiones WHERE id >= ? AND id < ?").bind(prefijo, `${prefijo}~`),
     ]);
   }

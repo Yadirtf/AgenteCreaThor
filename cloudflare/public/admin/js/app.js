@@ -7,6 +7,7 @@ import { h, icono, montar } from "./dom.js";
 import { crearInicio } from "./inicio.js";
 import { pantallaEntrada } from "./login.js";
 import { crearPortafolio } from "./portafolio.js";
+import { crearProyectos } from "./proyectos.js";
 
 const app = document.getElementById("app");
 
@@ -14,8 +15,9 @@ const app = document.getElementById("app");
 const SECCIONES = {
   inicio: { icono: "inicio", nombre: "Inicio", crear: (c) => crearInicio(c) },
   clientes: { icono: "clientes", nombre: "Clientes", crear: (c, id) => crearBandeja(c, { idInicial: id, alNavegar: (x) => navegar("clientes", x) }) },
+  proyectos: { icono: "proyectos", nombre: "Proyectos", crear: (c, id) => crearProyectos(c, id) },
   agenda: { icono: "calendario", nombre: "Agenda", crear: (c) => crearAgenda(c) },
-  catalogo: { icono: "catalogo", nombre: "Catálogo", crear: (c) => crearCatalogo(c) },
+  catalogo: { icono: "catalogo", nombre: "Catálogo", crear: (c, sub) => crearCatalogo(c, sub) },
   portafolio: { icono: "estrella", nombre: "Portafolio", crear: (c) => crearPortafolio(c) },
 };
 

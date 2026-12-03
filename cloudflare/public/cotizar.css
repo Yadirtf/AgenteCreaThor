@@ -1,0 +1,55 @@
+/* Cotizador rápido (/cotizar.html): preguntas a la izquierda, precio en vivo a la derecha. */
+.cotizador { width: min(1120px, 100%); margin: 0 auto; padding: 0 16px 72px; }
+.cotizador-rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+
+.servicios-opc { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.servicio-opc { text-align: left; padding: 16px 18px; border-radius: 18px; border: 1.5px solid var(--borde); background: #fff; font: inherit; color: var(--tinta); cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.servicio-opc strong { display: block; color: var(--marino-800); font-size: 1.05rem; }
+.servicio-opc small { display: block; margin-top: 4px; color: var(--tinta-suave); line-height: 1.4; }
+.servicio-opc em { display: inline-block; margin-top: 10px; font-style: normal; font-size: .8rem; font-weight: 700; color: var(--oro-600); }
+.servicio-opc:hover { transform: translateY(-1px); border-color: var(--oro-500); }
+.servicio-opc[aria-checked="true"] { border-color: var(--oro-500); box-shadow: 0 0 0 4px rgba(242, 178, 58, .18); }
+
+.pregunta { border: 0; margin: 24px 0 0; padding: 0; min-width: 0; animation: aparecer .2s ease-out; }
+.pregunta legend { padding: 0; margin-bottom: 10px; font-weight: 700; color: var(--marino-800); }
+.pregunta legend small { display: block; font-weight: 500; color: var(--tinta-suave); font-size: .85rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { height: 42px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--borde); background: #fff; font: 600 .92rem var(--fuente); color: var(--marino-700); cursor: pointer; transition: background .15s, border-color .15s; }
+.chip:hover { border-color: var(--oro-500); }
+.chip[aria-checked="true"] { background: var(--marino-800); border-color: var(--marino-800); color: #fff; }
+.extras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.extra { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--borde); cursor: pointer; transition: border-color .15s, background .15s; }
+.extra input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--marino-700); flex: none; }
+.extra strong { display: block; color: var(--marino-800); font-size: .95rem; }
+.extra small { color: var(--tinta-suave); font-size: .82rem; }
+.extra:has(input:checked) { border-color: var(--oro-500); background: #fffbf1; }
+
+.precio { position: sticky; top: 88px; padding: 26px; border-radius: 26px; color: #fff; background: radial-gradient(320px 200px at 100% 0%, rgba(242, 178, 58, .22), transparent 60%), linear-gradient(160deg, var(--marino-700), var(--marino-900)); box-shadow: var(--sombra-fuerte); display: flex; flex-direction: column; gap: 4px; }
+.precio-etiqueta { font-size: .76rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #aab6d3; }
+.precio-rango { font-size: clamp(1.5rem, 3vw, 1.9rem); font-weight: 800; color: var(--oro-400); letter-spacing: -.01em; font-variant-numeric: tabular-nums; line-height: 1.2; transition: opacity .2s; }
+.precio.calculando .precio-rango { opacity: .55; }
+.precio-tiempo { color: #c9d3ea; font-size: .92rem; }
+.precio-detalle { list-style: none; margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255, 255, 255, .12); display: grid; gap: 8px; font-size: .88rem; color: #dce3f3; }
+.precio-detalle li { display: flex; gap: 8px; }
+.precio-detalle li::before { content: "+"; color: var(--oro-400); font-weight: 800; }
+.precio-detalle li.base::before { content: "•"; }
+.precio-aviso { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(242, 178, 58, .14); color: #ffe3a8; font-size: .84rem; }
+.precio-cta { margin-top: 18px; height: 50px; width: 100%; }
+.precio-cta:disabled { opacity: .45; cursor: not-allowed; }
+.precio-nota { margin: 10px 0 0; font-size: .78rem; color: #93a0c0; text-align: center; }
+
+.formal { margin-top: 20px; animation: aparecer .25s ease-out; }
+.formal h2 { color: var(--marino-800); font-size: 1.4rem; }
+.formal > p { color: var(--tinta-suave); margin: 4px 0 16px; }
+.formal .confirmar { margin-top: 16px; }
+
+@media (max-width: 900px) {
+  .cotizador-rejilla { grid-template-columns: minmax(0, 1fr); }
+  .precio { position: sticky; top: auto; bottom: 10px; padding: 16px 18px; border-radius: 20px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; }
+  .precio-etiqueta, .precio-rango, .precio-tiempo { grid-column: 1; }
+  .precio-rango { font-size: 1.15rem; }
+  .cotizador { padding-bottom: 32px; }
+  .precio-detalle, .precio-nota, .precio-aviso { display: none; }
+  .precio-cta { grid-column: 2; grid-row: 1 / span 3; margin: 0; width: auto; height: 46px; padding: 0 16px; font-size: .9rem; white-space: normal; max-width: 150px; line-height: 1.2; }
+}
+@media (max-width: 600px) { .extras { grid-template-columns: 1fr; } }
