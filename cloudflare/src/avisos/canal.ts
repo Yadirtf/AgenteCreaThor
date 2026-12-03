@@ -1,8 +1,11 @@
 // Canal de avisos al ingeniero: Telegram si hay token y chat; si no, los logs del Worker.
 
+/** Botón bajo un aviso: responde con `dato` (callback) o abre `url`. */
+export type Boton = { texto: string; dato: string } | { texto: string; url: string };
+
 export interface Canal {
   nombre: string;
-  enviar(texto: string): Promise<void>;
+  enviar(texto: string, botones?: Boton[][]): Promise<void>;
   enviarDocumento(nombre: string, contenido: Uint8Array, leyenda: string): Promise<void>;
 }
 
@@ -44,6 +47,12 @@ export class Telegram {
   }
 }
 
+export function tecladoEnLinea(botones: Boton[][]): { inline_keyboard: Record<string, string>[][] } {
+  return {
+    inline_keyboard: botones.map((fila) => fila.map((b): Record<string, string> => ("url" in b ? { text: b.texto, url: b.url } : { text: b.texto, callback_data: b.dato }))),
+  };
+}
+
 export class CanalTelegram implements Canal {
   nombre = "telegram";
 
@@ -52,8 +61,8 @@ export class CanalTelegram implements Canal {
     private readonly chatId: string,
   ) {}
 
-  async enviar(texto: string): Promise<void> {
-    await this.bot.enviarMensaje(this.chatId, texto);
+  async enviar(texto: string, botones: Boton[][] = []): Promise<void> {
+    await this.bot.enviarMensaje(this.chatId, texto, botones.length ? { reply_markup: tecladoEnLinea(botones) } : {});
   }
 
   async enviarDocumento(nombre: string, contenido: Uint8Array, leyenda: string): Promise<void> {

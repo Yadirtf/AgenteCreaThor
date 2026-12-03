@@ -67,7 +67,8 @@ const comoTexto = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 export class Bandeja {
   constructor(private readonly db: D1Database) {}
 
-  async listar(f: Filtro): Promise<PaginaBandeja> {
+  /** WHERE de la búsqueda y el canal (`base`) y el mismo con la etapa (`conEtapa`). */
+  private donde(f: Filtro): { base: string; valores: unknown[]; conEtapa: string; valoresEtapa: unknown[] } {
     const condiciones: string[] = [];
     const valores: unknown[] = [];
     if (f.canal) {
@@ -81,7 +82,21 @@ export class Bandeja {
     }
     const base = condiciones.length ? `WHERE ${condiciones.join(" AND ")}` : "";
     const conEtapa = f.etapa ? `${base ? `${base} AND` : "WHERE"} etapa = ?` : base;
-    const valoresEtapa = f.etapa ? [...valores, f.etapa] : valores;
+    return { base, valores, conEtapa, valoresEtapa: f.etapa ? [...valores, f.etapa] : valores };
+  }
+
+  /** Todos los leads del filtro (sin paginar), para exportar. */
+  async exportar(f: Filtro, maximo = 5000): Promise<Lead[]> {
+    const { conEtapa, valoresEtapa } = this.donde(f);
+    const { results } = await this.db
+      .prepare(`SELECT * FROM leads ${conEtapa} ORDER BY creado_en DESC LIMIT ?`)
+      .bind(...valoresEtapa, maximo)
+      .all<FilaLead>();
+    return results.map(aLead);
+  }
+
+  async listar(f: Filtro): Promise<PaginaBandeja> {
+    const { base, valores, conEtapa, valoresEtapa } = this.donde(f);
     const pagina = Math.max(0, Math.trunc(f.pagina ?? 0));
 
     const [filas, total, conteos] = await this.db.batch([

@@ -13,13 +13,14 @@ export function crearBandeja(contenedor, { idInicial, alNavegar }) {
 
   const buscador = h("input", { type: "search", placeholder: "Buscar por nombre, negocio o teléfono", "aria-label": "Buscar clientes", oninput: alBuscar });
   const total = h("span");
+  const exportar = h("a", { class: "btn btn-suave btn-icono btn-exportar", href: api.enlaceExportar({}), download: "", title: "Exportar a Excel (CSV) con los filtros actuales", "aria-label": "Exportar clientes a CSV" }, icono("descargar"));
   const embudo = h("div", { class: "embudo", role: "toolbar", "aria-label": "Filtrar por etapa" });
   const filas = h("div", { class: "filas", role: "list" });
   const panel = h("section", { class: "panel-ficha", "aria-label": "Ficha del cliente" });
   const raiz = h("div", { class: "bandeja" },
     h("section", { class: "lista", "aria-label": "Clientes" },
       h("header", { class: "lista-cabecera" },
-        h("div", { class: "lista-titulo" }, h("h1", {}, "Clientes"), total),
+        h("div", { class: "lista-titulo" }, h("h1", {}, "Clientes"), total, exportar),
         h("div", { class: "buscador" }, icono("buscar"), buscador, h("kbd", {}, "/")),
       ),
       embudo,
@@ -48,6 +49,7 @@ export function crearBandeja(contenedor, { idInicial, alNavegar }) {
       estado.leads = mas ? [...estado.leads, ...r.leads] : r.leads;
       estado.total = r.total;
       estado.conteos = r.conteos;
+      exportar.href = api.enlaceExportar({ etapa: estado.etapa, q: estado.q });
       pintarEmbudo();
       pintarFilas();
     } catch (e) {

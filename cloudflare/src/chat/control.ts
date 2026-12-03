@@ -8,14 +8,25 @@ import { anotarIngeniero, type Linea, type Sesion } from "./sesion";
 
 export class SinConversacion extends Error {}
 
-async function entregar(env: Env, s: Sesion, texto: string): Promise<void> {
-  const contacto = typeof s.datos.contacto === "string" ? s.datos.contacto : "";
-  if (s.datos.canal === "telegram" && contacto) {
+/**
+ * Escribe al cliente por su canal. Devuelve false si el canal no admite mensajes salientes
+ * (la web: el chat del sitio los recoge al consultar /api/chat/<sesión>/nuevos).
+ */
+export async function entregarPorCanal(env: Env, canal: unknown, contacto: unknown, texto: string): Promise<boolean> {
+  if (typeof contacto !== "string" || !contacto) return false;
+  if (canal === "telegram") {
     await new Telegram(valor(env.TELEGRAM_TOKEN)).enviarMensaje(contacto, texto, { reply_markup: { remove_keyboard: true } });
-  } else if (s.datos.canal === "whatsapp" && contacto) {
-    await enviarWhatsapp(env, contacto, [texto]);
+    return true;
   }
-  // Web: el chat del sitio consulta /api/chat/<sesión>/nuevos.
+  if (canal === "whatsapp") {
+    await enviarWhatsapp(env, contacto, [texto]);
+    return true;
+  }
+  return false;
+}
+
+async function entregar(env: Env, s: Sesion, texto: string): Promise<void> {
+  await entregarPorCanal(env, s.datos.canal, s.datos.contacto, texto);
 }
 
 async function sesionDe(env: Env, lead: string): Promise<{ repo: RepositorioSesiones; s: Sesion }> {

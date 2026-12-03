@@ -8,10 +8,11 @@ import { crearInicio } from "./inicio.js";
 import { pantallaEntrada } from "./login.js";
 import { crearPortafolio } from "./portafolio.js";
 import { crearProyectos } from "./proyectos.js";
+import { crearSistema } from "./sistema.js";
 
 const app = document.getElementById("app");
 
-/** Cada sección: ícono, nombre y cómo se dibuja. El orden es el del riel. */
+/** Cada sección: ícono, nombre y cómo se dibuja. El orden es el del riel (las «ocultas» no salen en él). */
 const SECCIONES = {
   inicio: { icono: "inicio", nombre: "Inicio", crear: (c) => crearInicio(c) },
   clientes: { icono: "clientes", nombre: "Clientes", crear: (c, id) => crearBandeja(c, { idInicial: id, alNavegar: (x) => navegar("clientes", x) }) },
@@ -19,6 +20,7 @@ const SECCIONES = {
   agenda: { icono: "calendario", nombre: "Agenda", crear: (c) => crearAgenda(c) },
   catalogo: { icono: "catalogo", nombre: "Catálogo", crear: (c, sub) => crearCatalogo(c, sub) },
   portafolio: { icono: "estrella", nombre: "Portafolio", crear: (c) => crearPortafolio(c) },
+  sistema: { icono: "pulso", nombre: "Sistema", oculta: true, crear: (c) => crearSistema(c) },
 };
 
 let actual = { seccion: null, vista: null };
@@ -57,7 +59,7 @@ function listo() {
 
 function mostrarPanel() {
   contenido = h("main", { class: "contenido" });
-  enlaces = Object.fromEntries(Object.entries(SECCIONES).map(([clave, s]) => [clave, h("a", { href: `#/${clave}` }, icono(s.icono), s.nombre)]));
+  enlaces = Object.fromEntries(Object.entries(SECCIONES).filter(([, s]) => !s.oculta).map(([clave, s]) => [clave, h("a", { href: `#/${clave}` }, icono(s.icono), s.nombre)]));
   montar(app, h("div", { class: "armazon" },
     h("nav", { class: "riel", "aria-label": "Secciones" },
       h("a", { class: "riel-marca", href: "/", title: "Ver el sitio" }, h("img", { src: "/img/emblema-256.png", alt: "CreaThor" })),

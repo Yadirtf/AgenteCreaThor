@@ -1,13 +1,12 @@
 // CreaThor en un solo Cloudflare Worker.
 //   fetch     → sitio estático, /api/chat, panel /admin, cotización pública /c/…, webhooks
 //   queue     → avisos al ingeniero (antes: consumidor Kafka de ms-notificaciones)
-//   scheduled → seguimientos a 48 h, resumen diario de las 7 a. m. y limpieza (cron cada hora)
+//   scheduled → seguimientos, resumen de las 7 a. m., preparación de reuniones y limpieza (cron cada hora)
 import { rutasAdmin } from "./admin/rutas";
-import { canalAvisos, conversar, dentroDelLimite, procesador, seguidor } from "./app";
-import { enviarResumen } from "./avisos/resumen";
+import { conversar, dentroDelLimite, procesador } from "./app";
+import { tareasProgramadas } from "./asistente/programadas";
 import { verificarWhatsapp, webhookWhatsapp } from "./canales/whatsapp";
 import { webhookTelegram } from "./canales/telegram";
-import { RegistroIdempotencia, limpiar } from "./datos/avisos";
 import type { Evento } from "./dominio/eventos";
 import { valor, type Env } from "./entorno";
 import { json, leerJson, mismoOrigen } from "./http/respuestas";
@@ -20,8 +19,6 @@ import { casosPublicados, verPortafolio } from "./publico/portafolio";
 import { responderPropuesta, verPropuesta } from "./publico/propuesta";
 import { verProyecto } from "./publico/proyecto";
 import { verServicio } from "./publico/servicio";
-
-const SITIO_POR_DEFECTO = "https://mi.creathor.workers.dev";
 
 async function chat({ req, env, ctx, url }: Contexto): Promise<Response> {
   if (!mismoOrigen(req)) return json({ detail: "Origen no permitido" }, 403);
@@ -84,14 +81,6 @@ export default {
   },
 
   async scheduled(evento, env): Promise<void> {
-    const enviados = await seguidor(env).revisar();
-    if (enviados) console.log(`seguimientos enviados: ${enviados}`);
-    const panel = `${valor(env.SITIO_URL) || SITIO_POR_DEFECTO}/admin/`;
-    try {
-      await enviarResumen(env.DB, canalAvisos(env), new RegistroIdempotencia(env.DB), new Date(evento.scheduledTime), panel);
-    } catch (error) {
-      console.error("no se pudo enviar el resumen diario", String(error));
-    }
-    await limpiar(env.DB, Date.now());
+    await tareasProgramadas(env, new Date(evento.scheduledTime));
   },
 } satisfies ExportedHandler<Env, Evento>;

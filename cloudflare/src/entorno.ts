@@ -41,3 +41,8 @@ export function numero(texto: string | undefined, porDefecto: number): number {
   const n = Number(valor(texto));
   return Number.isFinite(n) && valor(texto) !== "" ? n : porDefecto;
 }
+
+/** Dirección pública del sitio para enlaces fuera de una petición (cron, avisos), sin «/» final. */
+export function sitio(env: Env): string {
+  return (valor(env.SITIO_URL) || "https://mi.creathor.workers.dev").replace(/\/+$/, "");
+}

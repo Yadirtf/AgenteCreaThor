@@ -41,6 +41,8 @@ const TRAZOS = {
   mas: ["M12 5v14", "M5 12h14"],
   proyectos: ["M4 7h16v12H4z", "M9 7V5h6v2", "M4 12h16"],
   enviar: ["M4 12l16-8-6 16-2.5-6.5z", "M11.5 13.5 20 4"],
+  descargar: ["M12 4v11", "M7 10l5 5 5-5", "M5 20h14"],
+  pulso: ["M3 12h4l3-7 4 14 3-7h4"],
   basura: ["M4 7h16", "M10 11v6M14 11v6", "M6 7l1 13h10l1-13", "M9 7V4h6v3"],
 };
 

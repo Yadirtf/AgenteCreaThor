@@ -7,7 +7,7 @@ import { RepositorioProyectos } from "../datos/proyectos";
 import type { Propuesta } from "../dominio/propuesta";
 import type { Proyecto } from "../dominio/proyecto";
 import { formatearCop } from "../dominio/texto";
-import { valor, type Env } from "../entorno";
+import { sitio, type Env } from "../entorno";
 
 export async function aceptarPropuesta(env: Env, ctx: ExecutionContext, p: Propuesta, quien: "cliente" | "ingeniero"): Promise<Proyecto | null> {
   const aceptada = await new RepositorioPropuestas(env.DB).responder(p.id, "aceptada");
@@ -16,7 +16,7 @@ export async function aceptarPropuesta(env: Env, ctx: ExecutionContext, p: Propu
     new RepositorioProyectos(env.DB).desdePropuesta(aceptada),
     new Bandeja(env.DB).cambiarEtapa(aceptada.lead_id, "ganado"),
   ]);
-  const panel = `${valor(env.SITIO_URL)}/admin/#/proyectos/${proyecto.id}`;
+  const panel = `${sitio(env)}/admin/#/proyectos/${proyecto.id}`;
   const texto = quien === "cliente"
     ? `🎉 ¡Aceptaron la propuesta ${p.id}!\n${p.titulo} · ${formatearCop(p.valor_cop)}\nEl proyecto ya está creado: ${panel}`
     : `✅ Marcaste como aceptada la propuesta ${p.id}. Proyecto creado: ${panel}`;

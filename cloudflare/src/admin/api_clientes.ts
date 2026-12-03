@@ -1,7 +1,8 @@
 // API privada del panel: clientes (todas las rutas pasan por `privado`).
 import { CANALES } from "../dominio/crm";
 import { esEtapa } from "../dominio/etapas";
-import { Bandeja } from "../datos/bandeja";
+import { Auditoria } from "../datos/auditoria";
+import { Bandeja, type Filtro } from "../datos/bandeja";
 import { json, leerJson } from "../http/respuestas";
 import type { Contexto, Rutas } from "../http/rutas";
 import { privado } from "./acceso";
@@ -9,18 +10,20 @@ import { privado } from "./acceso";
 const ID_VALIDO = /^[A-Za-z0-9_-]{3,64}$/;
 const NO_EXISTE = () => json({ detail: "El cliente no existe o fue borrado" }, 404);
 
-async function listar({ env, url }: Contexto): Promise<Response> {
-  const p = url.searchParams;
+/** Filtro de la bandeja a partir de la URL (también lo usa la exportación). */
+export function filtroDe(p: URLSearchParams): Filtro {
   const etapa = p.get("etapa");
   const canal = p.get("canal");
-  return json(
-    await new Bandeja(env.DB).listar({
-      etapa: esEtapa(etapa) ? etapa : undefined,
-      canal: canal && (CANALES as readonly string[]).includes(canal) ? canal : undefined,
-      q: p.get("q") ?? undefined,
-      pagina: Number(p.get("pagina")) || 0,
-    }),
-  );
+  return {
+    etapa: esEtapa(etapa) ? etapa : undefined,
+    canal: canal && (CANALES as readonly string[]).includes(canal) ? canal : undefined,
+    q: p.get("q") ?? undefined,
+    pagina: Number(p.get("pagina")) || 0,
+  };
+}
+
+async function listar({ env, url }: Contexto): Promise<Response> {
+  return json(await new Bandeja(env.DB).listar(filtroDe(url.searchParams)));
 }
 
 async function ficha({ env, params }: Contexto): Promise<Response> {
@@ -54,6 +57,7 @@ async function borrarNota({ env, params }: Contexto): Promise<Response> {
 async function borrarCliente({ env, params }: Contexto): Promise<Response> {
   if (!ID_VALIDO.test(params.id ?? "")) return NO_EXISTE();
   await new Bandeja(env.DB).borrarTodo(params.id!);
+  await new Auditoria(env.DB).registrar("borrar_cliente", params.id!);
   return json({ ok: true });
 }
 

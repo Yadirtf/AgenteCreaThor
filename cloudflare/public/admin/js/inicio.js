@@ -4,6 +4,7 @@ import { avisar } from "./avisos.js";
 import { h, montar } from "./dom.js";
 import { ETAPAS, colorEtapa, nombreCanal, pesosCorto } from "./formato.js";
 import { barrasDiarias, barrasHorizontales } from "./graficas.js";
+import { resumenSalud } from "./sistema.js";
 
 const PERIODOS = [[7, "7 días"], [30, "30 días"], [90, "90 días"]];
 let periodo = 30;
@@ -13,10 +14,11 @@ const tasa = (parte, total) => (total ? `${Math.round((parte / total) * 100)} %`
 export function crearInicio(contenedor) {
   const cuerpo = h("div");
   const selector = h("div", { class: "segmentos", role: "group", "aria-label": "Periodo" });
+  const salud = h("a", { class: "pildora-salud", href: "#/sistema" }, "Revisando el sistema…");
   montar(contenedor, h("div", { class: "seccion-panel" },
     h("header", { class: "seccion-cabecera con-control" },
       h("div", {}, h("h1", {}, "Inicio"), h("p", {}, "Cómo va CreaThor, de la conversación a la venta.")),
-      selector,
+      h("div", { class: "controles-inicio" }, salud, selector),
     ),
     cuerpo,
   ));
@@ -83,6 +85,14 @@ export function crearInicio(contenedor) {
       h("p", {}, tope > 0 ? `${usados} de ${tope} mensajes. Al llegar al tope, la asesora sigue en modo guiado.` : `${usados} mensajes (sin tope).`),
     );
   }
+
+  // El estado del sistema llega aparte: consulta a Telegram y no debe frenar las métricas.
+  api.salud().then((s) => {
+    const r = resumenSalud(s.piezas);
+    salud.dataset.estado = r.estado;
+    salud.textContent = r.texto;
+    salud.title = "Ver el estado del sistema";
+  }).catch(() => { salud.textContent = "Estado del sistema"; });
 
   pintarSelector();
   cargar();

@@ -116,6 +116,7 @@ jobs:
         if: steps.publicar.outputs.url != ''
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           URL: ${{ steps.publicar.outputs.url }}
         run: |
           [ -n "$TELEGRAM_TOKEN" ] || { echo "Sin TELEGRAM_TOKEN: se omite."; exit 0; }
@@ -124,7 +125,16 @@ jobs:
           curl -sf "https://api.telegram.org/bot${TELEGRAM_TOKEN}/setWebhook" \
             --data-urlencode "url=${URL}/telegram/webhook" \
             --data-urlencode "secret_token=${secreto}" \
-            --data-urlencode 'allowed_updates=["message"]' | jq '{ok, description}'
+            --data-urlencode 'allowed_updates=["message","callback_query"]' | jq '{ok, description}'
+          # Menú de comandos solo en tu chat (los clientes no lo ven).
+          [ -n "$TELEGRAM_CHAT_ID" ] || exit 0
+          jq -n --arg chat "$TELEGRAM_CHAT_ID" '{scope: {type: "chat", chat_id: ($chat | tonumber? // $chat)}, commands: [
+            {command: "hoy", description: "Cómo va el día"},
+            {command: "leads", description: "Últimos clientes"},
+            {command: "citas", description: "Próximas reuniones"},
+            {command: "lead", description: "Ficha de un cliente: /lead Ana"},
+            {command: "nota", description: "Nota en una ficha: /nota W-123 texto"}]}' |
+            curl -sf "https://api.telegram.org/bot${TELEGRAM_TOKEN}/setMyCommands" -H 'Content-Type: application/json' -d @- | jq '{ok, description}' || true
 
       - name: Comprobar que responde
         if: steps.publicar.outputs.url != ''

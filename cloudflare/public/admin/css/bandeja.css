@@ -4,6 +4,7 @@
 .lista-cabecera { padding: 20px 18px 10px; }
 .lista-titulo { display: flex; align-items: baseline; gap: 10px; }
 .lista-titulo h1 { font-size: 1.35rem; font-weight: 800; }
+.lista-titulo .btn-exportar { margin-left: auto; align-self: center; width: 36px; height: 36px; color: var(--tinta-2); }
 .lista-titulo span { color: var(--tinta-3); font-size: .88rem; font-variant-numeric: tabular-nums; }
 
 .buscador { position: relative; margin-top: 14px; }
