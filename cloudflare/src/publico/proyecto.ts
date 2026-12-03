@@ -65,7 +65,7 @@ function pagina(p: Proyecto, pv: Postventa) {
     <div><h2>¿Prefieres hablarlo?</h2><p>Escríbele directo a Yadir o agenda una reunión de seguimiento.</p></div>
     <div class="cierre-acciones">
       <a class="btn btn-whatsapp" href="${whatsapp}" target="_blank" rel="noopener">${ICONO.whatsapp}Escribirle a Yadir</a>
-      <a class="btn btn-oro" href="/agendar.html">${ICONO.calendario}Agendar reunión</a>
+      <a class="btn btn-oro" href="/agendar">${ICONO.calendario}Agendar reunión</a>
     </div>
   </section>
   <p class="letra-pequena">Este enlace es privado: compártelo solo con tu equipo.</p>

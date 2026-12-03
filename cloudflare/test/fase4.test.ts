@@ -119,7 +119,7 @@ describe("seguimiento al cliente", () => {
   it("redacta un mensaje corto con los enlaces", () => {
     const m = mensajeRecordatorio({ nombre: "Ana María", telefono: "", servicio: "App Android", enlace: "abc" }, SITIO);
     expect(m).toContain("Hola, Ana 👋");
-    expect(m).toContain(`${SITIO}/agendar.html`);
+    expect(m).toContain(`${SITIO}/agendar`);
     expect(m).toContain(`${SITIO}/c/abc`);
     expect(numeroWhatsapp("318 475 0620")).toBe("573184750620");
     expect(numeroWhatsapp("+57 318 475 0620")).toBe("573184750620");

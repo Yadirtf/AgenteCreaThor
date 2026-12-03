@@ -38,7 +38,7 @@ ${cabecera("portafolio")}
 </main>
 <footer class="pie"><div class="envoltura pie-fila">
   <span class="marca marca-pie"><img src="/img/emblema-256.png" alt="" width="28" height="28"><span>Crea<b>Thor</b></span></span>
-  <p>Ingeniería de software · Putumayo, Colombia · <a href="/privacidad.html">Privacidad</a></p>
+  <p>Ingeniería de software · Putumayo, Colombia · <a href="/privacidad">Privacidad</a></p>
 </div></footer>`;
   return respuestaHtml(
     documento({

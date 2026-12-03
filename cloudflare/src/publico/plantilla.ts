@@ -35,6 +35,10 @@ interface Documento {
   /** Por defecto las páginas generadas no se indexan (cotizaciones privadas). */
   indexar?: boolean;
   canonico?: string;
+  /** Idioma de la página (por defecto español). */
+  idioma?: "es" | "en";
+  /** Versiones en otros idiomas: hreflang → URL absoluta (incluye la propia y x-default). */
+  alternos?: Record<string, string>;
   /** JSON-LD ya serializado y con «<» escapado. */
   jsonLd?: string;
   cuerpo: Seguro;
@@ -42,7 +46,7 @@ interface Documento {
 
 export function documento(d: Documento): string {
   return html`<!doctype html>
-<html lang="es">
+<html lang="${d.idioma ?? "es"}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -50,12 +54,15 @@ export function documento(d: Documento): string {
 <meta name="description" content="${d.descripcion}">
 <meta name="robots" content="${d.indexar ? "index, follow" : "noindex, nofollow"}">
 ${d.canonico ? html`<link rel="canonical" href="${d.canonico}">` : ""}
+${Object.entries(d.alternos ?? {}).map(([lang, href]) => html`<link rel="alternate" hreflang="${lang}" href="${href}">`)}
 <meta name="theme-color" content="#0a1633">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CreaThor">
 <meta property="og:title" content="${d.titulo}">
 <meta property="og:description" content="${d.descripcion}">
-${d.imagen ? html`<meta property="og:image" content="${d.imagen}">` : ""}
+<meta property="og:locale" content="${d.idioma === "en" ? "en_US" : "es_CO"}">
+${d.canonico ? html`<meta property="og:url" content="${d.canonico}">` : ""}
+${d.imagen ? html`<meta property="og:image" content="${d.imagen}"><meta name="twitter:card" content="summary_large_image">` : ""}
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">

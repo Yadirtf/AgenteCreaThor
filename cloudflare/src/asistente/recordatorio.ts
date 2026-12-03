@@ -36,7 +36,7 @@ export function mensajeRecordatorio(l: LeadCorto, sitio: string): string {
     `${hola} Soy Yadir, el ingeniero de CreaThor.`,
     `Hace un par de días cotizaste ${l.servicio} con nosotros. ¿Lo revisamos juntos en una llamada corta? Sin compromiso.`,
     "",
-    `Elige tu horario aquí: ${sitio}/agendar.html`,
+    `Elige tu horario aquí: ${sitio}/agendar`,
   ];
   if (l.enlace) lineas.push(`Tu cotización: ${sitio}/c/${l.enlace}`);
   return lineas.join("\n");

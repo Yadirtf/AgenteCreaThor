@@ -1,0 +1,11 @@
+/* Páginas «¿Qué necesito?» y por ciudad: tarjetas de necesidades en palabras sencillas. */
+.necesidades { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 36px; }
+.necesidad { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+.necesidad-frase { margin: 0; font-style: italic; color: var(--tinta-suave); }
+.necesidad h3 { font-size: 1.12rem; color: var(--marino-800); margin: 0; }
+.necesidad p { margin: 0; color: var(--tinta-suave); }
+.necesidad a { margin-top: auto; padding-top: 8px; font-weight: 700; color: var(--marino-700); text-decoration: none; }
+.necesidad a:hover { color: var(--oro-600); }
+.seccion .intro + .intro { margin-top: 12px; }
+.seccion .intro a { color: var(--marino-700); font-weight: 600; }
+@media (max-width: 480px) { .necesidad { padding: 20px; } }

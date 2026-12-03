@@ -92,7 +92,7 @@ ${p.estado === "borrador" ? html`<p class="vista-previa">Vista previa: el client
 
   ${decision(d, ahora)}
 
-  <p class="letra-pequena">Propuesta ${p.id} de CreaThor · Ingeniería de software · Putumayo, Colombia. Tus datos se tratan según nuestra <a href="/privacidad.html">política de privacidad</a>.</p>
+  <p class="letra-pequena">Propuesta ${p.id} de CreaThor · Ingeniería de software · Putumayo, Colombia. Tus datos se tratan según nuestra <a href="/privacidad">política de privacidad</a>.</p>
 </main>`;
 
   return {
