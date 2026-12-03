@@ -1,19 +1,26 @@
 // Webhook de Telegram. Dos usos:
-// - Desde el chat del ingeniero (TELEGRAM_CHAT_ID): /leads y /citas para revisar sin panel.
+// - Desde el chat del ingeniero (TELEGRAM_CHAT_ID): comandos (/hoy, /lead…) y botones de los avisos.
 // - Desde cualquier otro chat: el mismo asistente de la web (si TELEGRAM_ATENDER_CLIENTES=si).
 import { Telegram } from "../avisos/canal";
 import { RepositorioSesiones } from "../datos/sesiones";
-import { RepositorioCitas } from "../datos/citas";
-import { RepositorioLeads } from "../datos/leads";
-import { etiquetaEspacio } from "../dominio/fechas";
+import { comandoIngeniero } from "../asistente/comandos";
+import { PREFIJO, enviarRecordatorio } from "../asistente/recordatorio";
 import { idDeContacto } from "../chat/sesion";
 import { conversar, dentroDelLimite } from "../app";
 import { valor, type Env } from "../entorno";
 import { leyendaCotizacion } from "./entrega";
 import { resolverOpcion } from "./formato";
 
+interface MensajeTelegram {
+  message_id?: number;
+  chat?: { id?: number; type?: string };
+  text?: string;
+}
+
 interface Update {
-  message?: { chat?: { id?: number; type?: string }; text?: string };
+  message?: MensajeTelegram;
+  /** Toque en un botón de un aviso. */
+  callback_query?: { id: string; data?: string; message?: MensajeTelegram };
 }
 
 /** Compara secretos en tiempo constante. */
@@ -31,11 +38,15 @@ export async function webhookTelegram(req: Request, env: Env, ctx: ExecutionCont
   if (!secreto || !token) return new Response("No configurado", { status: 404 });
   if (!iguales(req.headers.get("X-Telegram-Bot-Api-Secret-Token") ?? "", secreto)) return new Response("Prohibido", { status: 403 });
   const update = (await req.json().catch(() => ({}))) as Update;
+  const origen = new URL(req.url).origin;
+  if (update.callback_query) {
+    ctx.waitUntil(alTocarBoton(env, new Telegram(token), update.callback_query, origen).catch((e) => console.error("telegram botón", String(e))));
+    return new Response("ok");
+  }
   const chatId = update.message?.chat?.id;
   const texto = (update.message?.text ?? "").trim();
   if (chatId === undefined || update.message?.chat?.type !== "private") return new Response("ok");
   // Se responde a Telegram de inmediato; la conversación (que puede tardar por el LLM) sigue en segundo plano.
-  const origen = new URL(req.url).origin;
   ctx.waitUntil(atender(env, ctx, new Telegram(token), chatId, texto, origen).catch((e) => console.error("telegram", String(e))));
   return new Response("ok");
 }
@@ -47,7 +58,7 @@ async function atender(env: Env, ctx: ExecutionContext, bot: Telegram, chatId: n
   }
   const esIngeniero = String(chatId) === valor(env.TELEGRAM_CHAT_ID);
   if (esIngeniero) {
-    await bot.enviarMensaje(chatId, await comandoIngeniero(env, texto));
+    await bot.enviarMensaje(chatId, await comandoIngeniero(env.DB, texto, origen), { link_preview_options: { is_disabled: true } });
     return;
   }
   if (valor(env.TELEGRAM_ATENDER_CLIENTES).toLowerCase() !== "si") {
@@ -75,19 +86,16 @@ async function atender(env: Env, ctx: ExecutionContext, bot: Telegram, chatId: n
   }
 }
 
-async function comandoIngeniero(env: Env, texto: string): Promise<string> {
-  if (texto.startsWith("/leads")) {
-    const leads = await new RepositorioLeads(env.DB).recientes(8);
-    if (!leads.length) return "Aún no hay leads registrados.";
-    return leads
-      .map((l) => `${l.calificado ? "✅" : "•"} ${l.nombre} · ${l.etapa} · ${l.puntaje}/100\n   ${l.id} · ${l.telefono || "sin teléfono"} · ${l.canal}`)
-      .join("\n");
+/** Botones de los avisos: solo valen en tu chat (un botón reenviado a otro chat no hace nada). */
+async function alTocarBoton(env: Env, bot: Telegram, q: NonNullable<Update["callback_query"]>, origen: string): Promise<void> {
+  const chat = q.message?.chat?.id;
+  const dato = q.data ?? "";
+  if (String(chat) !== valor(env.TELEGRAM_CHAT_ID) || !dato.startsWith(PREFIJO)) {
+    await bot.llamar("answerCallbackQuery", { callback_query_id: q.id });
+    return;
   }
-  if (texto.startsWith("/citas")) {
-    const citas = await new RepositorioCitas(env.DB).proximas(new Date(), 10);
-    if (!citas.length) return "No hay citas próximas.";
-    return citas.map((c) => `📅 ${etiquetaEspacio(c.inicio)} · ${c.modalidad} · ${c.lead_id}`).join("\n");
-  }
-  return "✅ Este chat recibe los avisos de CreaThor.\n/leads · últimos leads\n/citas · próximas reuniones";
+  await bot.llamar("answerCallbackQuery", { callback_query_id: q.id, text: "Enviando…" });
+  const resultado = await enviarRecordatorio(env, dato.slice(PREFIJO.length), origen);
+  // El aviso queda con el resultado y sin el botón, para que no se envíe dos veces.
+  await bot.llamar("editMessageText", { chat_id: chat, message_id: q.message?.message_id, text: `${q.message?.text ?? ""}\n\n${resultado}`.slice(0, 4096) });
 }
-

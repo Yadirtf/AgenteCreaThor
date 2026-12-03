@@ -13,7 +13,9 @@ import { AgendaSeguimientos, Contadores, RegistroIdempotencia } from "./datos/av
 import { contar } from "./datos/metricas";
 import { RepositorioSesiones } from "./datos/sesiones";
 import type { Evento, Publicador } from "./dominio/eventos";
-import { numero, valor, type Env } from "./entorno";
+import { numero, sitio, valor, type Env } from "./entorno";
+import { enlaceFicha } from "./asistente/ficha_texto";
+import { botonesSeguimiento } from "./asistente/recordatorio";
 import { nombrePdf } from "./dominio/texto";
 import { Herramientas, type CotizacionEmitida } from "./herramientas";
 
@@ -24,7 +26,9 @@ export function canalAvisos(env: Env): Canal {
 }
 
 export function seguidor(env: Env): Seguidor {
-  return new Seguidor(new AgendaSeguimientos(env.DB), canalAvisos(env), numero(env.SEGUIMIENTO_HORAS, 48) * 3_600_000);
+  return new Seguidor(new AgendaSeguimientos(env.DB), canalAvisos(env), numero(env.SEGUIMIENTO_HORAS, 48) * 3_600_000, Date.now, (lead) =>
+    botonesSeguimiento(env, lead, sitio(env)),
+  );
 }
 
 export function procesador(env: Env): Procesador {
@@ -146,7 +150,7 @@ async function esperarAlIngeniero(env: Env, ctx: ExecutionContext, repo: Reposit
   if (texto.trim()) {
     anotar(sesion, texto, []);
     const nombre = typeof sesion.datos.nombre === "string" ? sesion.datos.nombre : "Un cliente";
-    const panel = `${valor(env.SITIO_URL) || ""}/admin/#/clientes/${leadId(sesion)}`;
+    const panel = enlaceFicha(sitio(env), leadId(sesion));
     ctx.waitUntil(canalAvisos(env).enviar(`💬 ${nombre}: ${texto.trim().slice(0, 500)}
 Responde en el panel: ${panel}`).catch(() => {}));
   }

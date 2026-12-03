@@ -1,0 +1,46 @@
+/* Panel CreaThor · estado del sistema y píldora de estado en Inicio. */
+.piezas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pieza { --c: var(--verde); --f: #e9f7ee; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 18px; border-radius: 18px; background: var(--papel); border: 1px solid var(--linea); box-shadow: var(--sombra-1); }
+.pieza[data-estado="aviso"] { --c: #b45309; --f: #fdf3e1; }
+.pieza[data-estado="error"] { --c: var(--rojo); --f: #fdecec; border-color: #f6c9c9; }
+.pieza[data-estado="apagado"] { --c: var(--tinta-3); --f: var(--linea-suave); }
+.pieza-sello { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--f); color: var(--c); font-weight: 800; font-size: 1.05rem; }
+.pieza h2 { font-size: 1rem; font-weight: 700; }
+.pieza p { margin: 4px 0 0; color: var(--tinta-2); font-size: .88rem; overflow-wrap: anywhere; }
+.pieza-estado { font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c); background: var(--f); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+
+.cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 18px 0; border-radius: 18px; background: var(--marino-900); color: #fff; overflow: hidden; }
+.cifras div { padding: 16px 20px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cifras div + div { border-left: 1px solid rgba(255, 255, 255, .08); }
+.cifras strong { font-size: 1.6rem; font-weight: 800; color: var(--oro-400); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.cifras span { color: #c9d3ea; font-size: .8rem; }
+
+.tarjetas-sistema { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.comandos { margin: 14px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: baseline; }
+.comandos dt code { font: 600 .84rem ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--fondo); border: 1px solid var(--linea); border-radius: 8px; padding: 3px 8px; white-space: nowrap; }
+.comandos dd { margin: 0; color: var(--tinta-2); font-size: .9rem; }
+.registro { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.registro li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linea-suave); }
+.registro li:first-child { border-top: 0; }
+.registro li svg { color: var(--tinta-3); }
+.registro strong { display: block; font-size: .9rem; }
+.registro span { color: var(--tinta-2); font-size: .84rem; }
+.registro time { color: var(--tinta-3); font-size: .8rem; white-space: nowrap; }
+.vacio-chico { color: var(--tinta-3); margin: 0; }
+
+/* Píldora en la cabecera de Inicio: lleva al estado del sistema. */
+.pildora-salud { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--papel); border: 1px solid var(--linea); text-decoration: none; font-size: .84rem; font-weight: 600; color: var(--tinta-2); }
+.pildora-salud::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--verde)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c, var(--verde)) 18%, transparent); }
+.pildora-salud[data-estado="aviso"] { --c: #d97706; }
+.pildora-salud[data-estado="error"] { --c: var(--rojo); color: var(--rojo); }
+.pildora-salud:hover { border-color: var(--tinta-3); }
+.controles-inicio { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+@media (max-width: 760px) {
+  .piezas, .tarjetas-sistema { grid-template-columns: 1fr; }
+  .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cifras div:nth-child(3) { border-left: 0; }
+  .cifras div:nth-child(n + 3) { border-top: 1px solid rgba(255, 255, 255, .08); }
+  .pieza { grid-template-columns: auto minmax(0, 1fr); }
+  .pieza-estado { grid-column: 2; justify-self: start; }
+}

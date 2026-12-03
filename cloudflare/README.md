@@ -123,7 +123,7 @@ Registra el webhook. Reemplaza `TOKEN` y `SECRETO` por los valores del paso 5:
 curl "https://api.telegram.org/botTOKEN/setWebhook" \
   -d "url=https://mi.creathor.workers.dev/telegram/webhook" \
   -d "secret_token=SECRETO" \
-  -d 'allowed_updates=["message"]'
+  -d 'allowed_updates=["message","callback_query"]'
 ```
 
 Escríbele `/id` a tu bot. Te responde tu número de chat. Cárgalo y vuelve a publicar:
