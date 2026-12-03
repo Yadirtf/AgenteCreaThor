@@ -1,4 +1,4 @@
-// Agendar sin chat: día → hora → modalidad → datos (si no viene de una cotización) → listo.
+// Agendar sin chat: día → hora → medio → datos (si no viene de una cotización) → listo.
 (() => {
   const $ = (id) => document.getElementById(id);
   const form = $("agendar");
@@ -14,6 +14,7 @@
   const claveDia = fmt({ year: "numeric", month: "2-digit", day: "2-digit" });
 
   let porDia = new Map();
+  let medios = {};
   let diaElegido = null;
   let inicioElegido = null;
   let enviando = false;
@@ -71,7 +72,33 @@
     $("paso-hora").disabled = false;
   }
 
+  // Medios desde la API: a distancia primero; en persona solo para Villagarzón y Mocoa.
+  function pintarMedios(lista) {
+    const caja = $("modalidades");
+    if (caja.childElementCount) return;
+    medios = Object.fromEntries(lista.map((m) => [m.id, m]));
+    const grupo = (titulo, items) => {
+      const g = el("div", "");
+      g.className = "medios-grupo";
+      g.append(el("p", titulo));
+      for (const m of items) {
+        const input = Object.assign(document.createElement("input"), { type: "radio", name: "modalidad", value: m.id, checked: m.id === lista[0].id });
+        const tarjeta = document.createElement("span");
+        tarjeta.append(el("strong", m.nombre), el("small", m.detalle));
+        const label = document.createElement("label");
+        label.className = "modalidad";
+        label.append(input, tarjeta);
+        g.append(label);
+      }
+      return g;
+    };
+    caja.append(grupo("A distancia, desde donde estés", lista.filter((m) => !m.presencial)), grupo("En persona, si estás en la zona", lista.filter((m) => m.presencial)));
+  }
+
+  const otroMedio = () => new FormData(form).get("modalidad") === "otro";
+
   function datosCompletos() {
+    if (otroMedio() && !String(new FormData(form).get("preferencia") || "").trim()) return false;
     if (!pasoDatos) return true;
     const f = new FormData(form);
     return String(f.get("nombre") || "").trim() && String(f.get("telefono") || "").replace(/\D/g, "").length >= 7 && f.get("consentimiento");
@@ -80,6 +107,7 @@
   function actualizar() {
     const listoHora = Boolean(inicioElegido);
     $("paso-modalidad").disabled = !listoHora;
+    $("otro-medio").hidden = !otroMedio();
     if (pasoDatos) pasoDatos.disabled = !listoHora;
     $("resumen").textContent = listoHora ? `📅 ${fLarga.format(new Date(inicioElegido))}` : "";
     $("confirmar").disabled = !(listoHora && datosCompletos()) || enviando;
@@ -101,6 +129,7 @@
         body: JSON.stringify({
           inicio: inicioElegido,
           modalidad: f.get("modalidad"),
+          preferencia: f.get("preferencia") ?? "",
           cotizacion,
           nombre: f.get("nombre") ?? "",
           telefono: f.get("telefono") ?? "",
@@ -123,15 +152,15 @@
     }
   });
 
-  const MODALIDAD = { videollamada: "por videollamada", presencial_villagarzon: "presencial en Villagarzón", presencial_mocoa: "presencial en Mocoa" };
   const utc = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
   function mostrarListo(cita) {
     const inicio = new Date(cita.inicio);
     const fin = new Date(inicio.getTime() + 3600e3);
     const titulo = "Reunión con CreaThor";
-    const detalle = `Reunión ${MODALIDAD[cita.modalidad] ?? ""} para conversar sobre tu proyecto. Referencia ${cita.id}.`;
-    $("listo-texto").textContent = `${fLarga.format(inicio)} (hora de Colombia), ${MODALIDAD[cita.modalidad] ?? ""}.`;
+    const como = cita.como || medios[cita.modalidad]?.frase || "";
+    const detalle = `Reunión ${como} para conversar sobre tu proyecto. Referencia ${cita.id}.`;
+    $("listo-texto").textContent = `${fLarga.format(inicio)} (hora de Colombia), ${como}.`;
     $("google").href = `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: "TEMPLATE", text: titulo, dates: `${utc(inicio)}/${utc(fin)}`, details: detalle })}`;
     const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CreaThor//Agenda//ES", "BEGIN:VEVENT", `UID:${cita.id}@creathor`, `DTSTAMP:${utc(new Date())}`, `DTSTART:${utc(inicio)}`, `DTEND:${utc(fin)}`, `SUMMARY:${titulo}`, `DESCRIPTION:${detalle}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     $("ics").href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
@@ -144,7 +173,8 @@
     try {
       const r = await fetch("/api/agenda/espacios");
       if (!r.ok) throw new Error();
-      const { espacios } = await r.json();
+      const { espacios, modalidades } = await r.json();
+      pintarMedios(modalidades ?? []);
       porDia = new Map();
       for (const e of espacios) {
         const clave = claveDia.format(new Date(e.inicio));

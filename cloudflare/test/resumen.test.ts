@@ -24,7 +24,7 @@ describe("resumen diario", () => {
     );
     expect(texto).toContain("miércoles 2/12");
     expect(texto).toContain("1 cliente nuevo en 24 h");
-    expect(texto).toContain("9:00 a. m. · Carlos · presencial mocoa");
+    expect(texto).toContain("9:00 a. m. · Carlos · en persona en Mocoa");
     expect(texto).toContain("2 cotizados sin agendar");
     expect(texto).toContain("https://x/admin/");
   });

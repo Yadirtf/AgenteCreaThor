@@ -61,6 +61,32 @@
 .novedades-admin li { padding: 10px 12px; border-radius: 12px; background: var(--fondo); white-space: pre-line; font-size: .92rem; }
 .novedades-admin time { display: block; font-size: .74rem; color: var(--tinta-3); }
 
+/* Postventa en el proyecto */
+.postventa { display: contents; }
+.insignia { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #fdecec; color: var(--rojo); font-size: .72rem; font-weight: 700; vertical-align: 2px; }
+.solicitudes-admin { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.solicitud-admin { padding: 14px; border-radius: 14px; background: var(--fondo); border-left: 3px solid var(--oro-500); }
+.solicitud-admin[data-estado="en_curso"] { border-left-color: #7c3aed; }
+.solicitud-admin[data-estado="resuelta"] { border-left-color: var(--verde); opacity: .8; }
+.solicitud-cabeza { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.solicitud-cabeza time { color: var(--tinta-3); font-size: .8rem; white-space: nowrap; }
+.urgente { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--rojo); color: #fff; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.solicitud-admin p { margin: 6px 0 10px; white-space: pre-line; overflow-wrap: anywhere; }
+.solicitud-admin form { display: grid; gap: 8px; }
+.solicitud-admin textarea { border-radius: 12px; border: 1.5px solid var(--linea); padding: 10px 12px; font: inherit; resize: vertical; background: var(--papel); }
+.solicitud-admin textarea:focus { outline: none; border-color: var(--oro-500); }
+.solicitud-acciones { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.resena-admin { display: grid; gap: 8px; justify-items: start; }
+.estrellas-admin { color: var(--oro-500); font-size: 1.3rem; letter-spacing: 2px; }
+.estrellas-admin i { font-style: normal; color: var(--linea); }
+.resena-admin blockquote { margin: 0; font-size: 1.05rem; color: var(--tinta); }
+.resena-admin small { color: var(--tinta-3); }
+.interruptor { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+.interruptor input { appearance: none; width: 42px; height: 24px; border-radius: 999px; background: var(--linea); position: relative; cursor: pointer; transition: background .15s; }
+.interruptor input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: var(--sombra-1); transition: transform .15s; }
+.interruptor input:checked { background: var(--verde); }
+.interruptor input:checked::after { transform: translateX(18px); }
+
 @media (max-width: 1024px) { .proyectos-rejilla { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .hito-fila { grid-template-columns: minmax(0, 1fr) 64px 80px 34px; }

@@ -34,8 +34,8 @@ export class HerramientasFalsas implements HerramientasAgente {
     if (this.agendaCaida) return { disponible: false };
     return { disponible: true, espacios: [{ inicio: "2026-12-02T08:00:00-05:00", etiqueta: "miércoles 2/12 · 8:00 a. m." }] };
   }
-  async agendar(leadId: string, inicio: string): Promise<Resultado> {
-    this.anotar("agendar", [leadId, inicio]);
+  async agendar(leadId: string, inicio: string, modalidad = "videollamada", preferencia = ""): Promise<Resultado> {
+    this.anotar("agendar", [leadId, inicio, modalidad, preferencia]);
     return { disponible: true, cita: { id: "A-1", inicio } };
   }
   async escalarAHumano(leadId: string, motivo: string): Promise<Resultado> {

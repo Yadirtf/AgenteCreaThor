@@ -8,6 +8,8 @@ const aProyecto = (f: Fila): Proyecto => ({ ...f, hitos: JSON.parse(f.hitos) as 
 
 export interface ResumenProyecto extends Proyecto {
   cliente: string;
+  /** Solicitudes de soporte sin resolver. */
+  soporte_abiertas: number;
 }
 
 export class RepositorioProyectos {
@@ -43,11 +45,13 @@ export class RepositorioProyectos {
   async todos(): Promise<ResumenProyecto[]> {
     const { results } = await this.db
       .prepare(
-        `SELECT p.*, COALESCE(l.nombre, '') AS cliente FROM proyectos p LEFT JOIN leads l ON l.id = p.lead_id
+        `SELECT p.*, COALESCE(l.nombre, '') AS cliente,
+                (SELECT COUNT(*) FROM solicitudes s WHERE s.proyecto_id = p.id AND s.estado <> 'resuelta') AS soporte_abiertas
+         FROM proyectos p LEFT JOIN leads l ON l.id = p.lead_id
          ORDER BY CASE p.estado WHEN 'activo' THEN 0 WHEN 'pausado' THEN 1 ELSE 2 END, p.actualizado_en DESC LIMIT 200`,
       )
-      .all<Fila & { cliente: string }>();
-    return results.map((f) => ({ ...aProyecto(f), cliente: f.cliente }));
+      .all<Fila & { cliente: string; soporte_abiertas: number }>();
+    return results.map((f) => ({ ...aProyecto(f), cliente: f.cliente, soporte_abiertas: f.soporte_abiertas }));
   }
 
   async obtener(id: string): Promise<Proyecto | null> {

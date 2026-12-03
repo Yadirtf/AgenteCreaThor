@@ -21,9 +21,10 @@ describe("flujo guiado", () => {
     const h = new HerramientasFalsas();
     const { s, r } = await recorrer(new Flujo(h), undefined, [
       "Sí, autorizo", "hola, me llamo ana", "tengo un hotel", "HotelOS", "Sí", "Entre 100 y 499",
-      "Sin afán", "Más de 3 millones", "Sí", "3001234567", "Sí, agendar reunión", "miércoles 2/12 · 8:00 a. m.",
+      "Sin afán", "Más de 3 millones", "Sí", "3001234567", "Sí, agendar reunión", "Chat por WhatsApp", "miércoles 2/12 · 8:00 a. m.",
     ]);
     expect(r.mensajes[0]).toContain("Reunión agendada para el miércoles 2/12");
+    expect(r.mensajes[0]).toContain("por chat de WhatsApp");
     expect(s.paso).toBe("fin");
     const cot = h.llamadas.find(([n]) => n === "cotizar");
     expect(cot?.[1][2]).toEqual({ pagos: "si", usuarios: "150", urgencia: "normal" });
@@ -41,10 +42,20 @@ describe("flujo guiado", () => {
     const h = new HerramientasFalsas();
     h.agendaCaida = true;
     const flujo = new Flujo(h);
-    const { s } = await recorrer(flujo, undefined, ["si", "Ana", "hotel", "HotelOS", "No", "Menos de 100", "Sin afán", "Prefiero no decirlo", "No", "Omitir", "si"]);
+    const { s } = await recorrer(flujo, undefined, ["si", "Ana", "hotel", "HotelOS", "No", "Menos de 100", "Sin afán", "Prefiero no decirlo", "No", "Omitir", "si", "Videollamada"]);
     const r = await flujo.responder(s, "el jueves en la tarde");
     expect(r.mensajes[0]).toContain("Anotado");
     expect(h.llamadas.at(-1)?.[0]).toBe("escalar");
+  });
+
+  it("deja que el cliente proponga otro medio de reunión", async () => {
+    const h = new HerramientasFalsas();
+    const { r } = await recorrer(new Flujo(h), undefined, [
+      "si", "Ana", "hotel", "HotelOS", "No", "Menos de 100", "Sin afán", "Prefiero no decirlo", "No", "Omitir", "si",
+      "Otro medio", "Microsoft Teams", "miércoles 2/12 · 8:00 a. m.",
+    ]);
+    expect(r.mensajes[0]).toContain("por Microsoft Teams");
+    expect(h.llamadas.find(([n]) => n === "agendar")?.[1].slice(2)).toEqual(["otro", "Microsoft Teams"]);
   });
 
   it("extrae el nombre de una presentación", () => {

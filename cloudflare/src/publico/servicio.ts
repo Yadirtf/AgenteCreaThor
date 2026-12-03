@@ -1,5 +1,6 @@
 // Página pública de un servicio (/servicios/<id>): se arma con el catálogo vivo, así el
 // precio «desde» siempre coincide con lo que cotiza la asesora.
+import { cabecera } from "./navegacion";
 import { RepositorioServicios } from "../datos/servicios";
 import { formatearCop } from "../dominio/texto";
 import { html as respuestaHtml } from "../http/respuestas";
@@ -28,11 +29,7 @@ export async function verServicio({ env, params, url }: Contexto): Promise<Respo
   }).replace(/</g, "\\u003c");
 
   const cuerpo = html`
-<header class="cabecera"><div class="envoltura cabecera-fila">
-  <a class="marca" href="/" aria-label="CreaThor, inicio"><img src="/img/emblema-256.png" alt="" width="40" height="40"><span>Crea<b>Thor</b></span></a>
-  <nav class="menu" aria-label="Principal"><a href="/#servicios">Servicios</a><a href="/preguntas.html">Preguntas</a><a href="/agendar.html">Agendar</a></nav>
-  <a class="btn btn-oro btn-chico" href="/#chat">Cotizar ahora</a>
-</div></header>
+${cabecera("servicio")}
 <main>
   <section class="srv-heroe"><div class="envoltura srv-heroe-rejilla">
     <div>

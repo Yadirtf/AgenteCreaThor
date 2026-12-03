@@ -38,6 +38,7 @@ export interface CitaGuardada {
   id: string;
   inicio: string;
   modalidad: string;
+  notas: string;
   estado: string;
 }
 
@@ -123,7 +124,7 @@ export class Bandeja {
     const [lead, cotizaciones, citas, notas, sesion] = await this.db.batch([
       this.db.prepare("SELECT * FROM leads WHERE id = ?").bind(leadId),
       this.db.prepare("SELECT * FROM cotizaciones WHERE lead_id = ? ORDER BY creada_en DESC").bind(leadId),
-      this.db.prepare("SELECT id, inicio, modalidad, estado FROM citas WHERE lead_id = ? ORDER BY inicio DESC").bind(leadId),
+      this.db.prepare("SELECT id, inicio, modalidad, notas, estado FROM citas WHERE lead_id = ? ORDER BY inicio DESC").bind(leadId),
       this.db.prepare("SELECT id, texto, creada_en FROM notas WHERE lead_id = ? ORDER BY creada_en DESC").bind(leadId),
       this.db.prepare("SELECT datos FROM sesiones WHERE id >= ? AND id < ? ORDER BY actualizada DESC LIMIT 1").bind(prefijo, `${prefijo}~`),
     ]);
@@ -173,6 +174,8 @@ export class Bandeja {
       this.db.prepare("DELETE FROM seguimientos WHERE lead_id = ?").bind(leadId),
       this.db.prepare("DELETE FROM propuestas WHERE lead_id = ?").bind(leadId),
       this.db.prepare("DELETE FROM proyectos WHERE lead_id = ?").bind(leadId),
+      this.db.prepare("DELETE FROM solicitudes WHERE lead_id = ?").bind(leadId),
+      this.db.prepare("DELETE FROM resenas WHERE lead_id = ?").bind(leadId),
       this.db.prepare("DELETE FROM sesiones WHERE id >= ? AND id < ?").bind(prefijo, `${prefijo}~`),
     ]);
   }

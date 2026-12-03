@@ -6,7 +6,7 @@ import { explicacionCliente, formatearCop, nombrePdf } from "../dominio/texto";
 import { html, type Seguro } from "./plantilla";
 
 const PASOS = [
-  ["Reunión corta", "Virtual o presencial, para conocer tu proyecto a fondo."],
+  ["Reunión corta", "Por videollamada, llamada, WhatsApp o en persona: como prefieras."],
   ["Alcance claro", "Confirmamos juntos funcionalidades, entregas y fechas."],
   ["Propuesta formal", "Recibes el valor final y el plan de trabajo por escrito."],
 ] as const;

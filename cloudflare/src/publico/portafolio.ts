@@ -1,4 +1,5 @@
 // Portafolio público: página /portafolio y JSON para la sección de la portada.
+import { cabecera } from "./navegacion";
 import { RepositorioPortafolio, type Caso } from "../datos/portafolio";
 import { html as respuestaHtml, json } from "../http/respuestas";
 import type { Contexto } from "../http/rutas";
@@ -24,10 +25,7 @@ const tarjeta = (c: Caso) => html`
 export async function verPortafolio({ env, url }: Contexto): Promise<Response> {
   const casos = await new RepositorioPortafolio(env.DB).todos(true);
   const cuerpo = html`
-<header class="cabecera"><div class="envoltura cabecera-fila">
-  <a class="marca" href="/" aria-label="CreaThor, inicio"><img src="/img/emblema-256.png" alt="" width="40" height="40"><span>Crea<b>Thor</b></span></a>
-  <a class="btn btn-oro btn-chico cabecera-cta" href="/#chat">Cotizar ahora</a>
-</div></header>
+${cabecera("portafolio")}
 <section class="legal-cabecera"><div class="envoltura">
   <p class="antetitulo">Portafolio</p>
   <h1>Proyectos que ya están funcionando</h1>

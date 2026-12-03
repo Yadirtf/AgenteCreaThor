@@ -27,3 +27,57 @@
 .novedades p { margin: 4px 0 0; white-space: pre-line; color: var(--tinta); }
 
 @media (max-width: 600px) { .avance { flex-direction: column; align-items: stretch; gap: 12px; } }
+
+/* ---------- Postventa: soporte y reseña ---------- */
+.portal-aviso { margin: 16px 0 0; padding: 12px 16px; border-radius: 12px; background: #e9f7ee; color: #14532d; font-weight: 600; }
+.portal-aviso.error { background: #fdecec; color: #7f1d1d; }
+.portal-form { display: grid; gap: 16px; margin-top: 20px; }
+.portal-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.portal-form legend, .campo > span { display: block; font-weight: 700; font-size: .92rem; color: var(--marino-800); margin-bottom: 8px; }
+.campo i { font-style: normal; font-weight: 500; color: var(--tinta-suave); }
+.campo textarea, .campo input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--borde); background: var(--fondo-suave); font: inherit; color: var(--tinta); resize: vertical; }
+.campo textarea:focus, .campo input:focus { outline: none; border-color: var(--oro-500); background: #fff; box-shadow: 0 0 0 4px rgba(242, 178, 58, .18); }
+.campos-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+/* Tipo de solicitud: chips de radio (todo el chip es clicable). */
+.tipos { display: flex; flex-wrap: wrap; gap: 8px; }
+.tipos legend { width: 100%; }
+.tipos label { position: relative; }
+.tipos input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.tipos span { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--borde); background: #fff; font-weight: 600; font-size: .92rem; color: var(--tinta); transition: border-color .15s, background .15s; }
+.tipos input:checked + span { border-color: var(--marino-800); background: var(--marino-800); color: #fff; }
+.tipos input:focus-visible + span { outline: 3px solid var(--oro-400); outline-offset: 2px; }
+
+.portal-form-pie { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+.check { display: inline-flex; gap: 10px; align-items: flex-start; font-size: .92rem; color: var(--tinta); cursor: pointer; }
+.check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--marino-800); flex: none; }
+
+.sub { margin: 28px 0 0; font-size: 1rem; color: var(--marino-800); }
+.solicitudes { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.solicitud { --c: var(--oro-600); --f: #fff6e5; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--borde); background: #fff; }
+.solicitud[data-estado="en_curso"] { --c: #6d28d9; --f: #f1ebfe; }
+.solicitud[data-estado="resuelta"] { --c: #15803d; --f: #e9f7ee; }
+.solicitud-cabeza { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.solicitud-cabeza strong { color: var(--marino-800); font-size: .95rem; }
+.sello { flex: none; font-size: .74rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; color: var(--c); background: var(--f); }
+.solicitud p { margin: 6px 0 2px; white-space: pre-line; overflow-wrap: anywhere; }
+.solicitud small { color: var(--tinta-suave); font-size: .8rem; }
+.solicitud blockquote { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--fondo-suave); border-left: 3px solid var(--oro-500); white-space: pre-line; }
+
+/* Estrellas: de 5 a 1 en el HTML y al revés en pantalla, así «~» pinta las anteriores. */
+.calificar-estrellas { display: inline-flex; flex-direction: row-reverse; gap: 4px; }
+.calificar-estrellas input { position: absolute; opacity: 0; pointer-events: none; }
+.calificar-estrellas label { font-size: 2.2rem; line-height: 1; color: #d6dceb; cursor: pointer; transition: color .12s, transform .12s; }
+.calificar-estrellas label:hover, .calificar-estrellas label:hover ~ label,
+.calificar-estrellas input:checked ~ label { color: var(--oro-500); }
+.calificar-estrellas label:hover { transform: scale(1.12); }
+.calificar-estrellas input:focus-visible + label { outline: 3px solid var(--oro-400); outline-offset: 2px; border-radius: 6px; }
+.estrellas { color: var(--oro-500); font-size: 1.4rem; letter-spacing: 2px; }
+.estrellas i { font-style: normal; color: #d6dceb; }
+.resena-hecha .cita { font-size: 1.1rem; color: var(--marino-800); margin: 10px 0 4px; }
+.resena-hecha small { color: var(--tinta-suave); }
+
+@media (max-width: 600px) {
+  .campos-dos { grid-template-columns: 1fr; }
+  .portal-form-pie .btn { width: 100%; }
+}

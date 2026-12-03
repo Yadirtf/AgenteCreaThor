@@ -26,12 +26,18 @@ body { background: var(--fondo-suave); }
 .hora:hover { border-color: var(--oro-500); }
 .hora[aria-checked="true"] { background: linear-gradient(180deg, var(--oro-400), var(--oro-500)); border-color: transparent; color: var(--marino-900); }
 
-.modalidades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.modalidades { display: grid; gap: 16px; }
+.medios-grupo { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.medios-grupo > p { grid-column: 1 / -1; margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-suave); }
+.otro-medio { display: grid; gap: 6px; margin-top: 12px; font-weight: 600; font-size: .9rem; color: var(--tinta-suave); animation: aparecer .2s ease-out; }
+.otro-medio[hidden] { display: none; }
+.otro-medio input { height: 48px; border-radius: 14px; border: 1.5px solid var(--borde); padding: 0 14px; font: 1rem var(--fuente); color: var(--tinta); background: var(--fondo-suave); }
+.otro-medio input:focus { outline: none; border-color: var(--oro-500); background: #fff; }
 .modalidad { position: relative; cursor: pointer; }
 .modalidad input { position: absolute; opacity: 0; }
 .modalidad span { display: block; height: 100%; padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--borde); transition: border-color .15s, box-shadow .15s; }
 .modalidad strong { display: block; color: var(--marino-800); }
-.modalidad small { color: var(--tinta-suave); }
+.modalidad small { display: block; margin-top: 2px; line-height: 1.35; color: var(--tinta-suave); }
 .modalidad input:checked + span { border-color: var(--oro-500); box-shadow: 0 0 0 4px rgba(242, 178, 58, .18); }
 .modalidad input:focus-visible + span { outline: 3px solid var(--oro-400); outline-offset: 2px; }
 
@@ -59,6 +65,7 @@ body { background: var(--fondo-suave); }
 .nota { font-size: .88rem; }
 
 @media (max-width: 600px) {
-  .modalidades, .campos { grid-template-columns: 1fr; }
+  .medios-grupo { grid-template-columns: 1fr 1fr; }
+  .campos { grid-template-columns: 1fr; }
   .listo-acciones .btn { flex: 1 1 100%; }
 }

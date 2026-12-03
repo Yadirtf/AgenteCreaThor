@@ -1,22 +1,25 @@
 // API pública para agendar sin chat: espacios libres y reserva.
 import { dentroDelLimite, herramientas } from "../app";
 import { cotizacionPorEnlace } from "../datos/cotizaciones";
-import { MODALIDADES } from "../dominio/agenda";
+import { MODALIDADES, MODALIDADES_INFO } from "../dominio/modalidades";
 import { tokenSeguro } from "../dominio/texto";
 import { json, leerJson, mismoOrigen } from "../http/respuestas";
 import type { Contexto } from "../http/rutas";
 
 const DIAS_VISIBLES = 14;
+// La página pinta los medios desde aquí: una sola fuente para nombres y frases.
+const MEDIOS = MODALIDADES.map((id) => ({ id, ...MODALIDADES_INFO[id] }));
 
 export async function espacios({ env, ctx }: Contexto): Promise<Response> {
   const r = await herramientas(env, ctx).verDisponibilidad(DIAS_VISIBLES);
   if (!r.disponible) return json({ detail: "La agenda no está disponible en este momento" }, 503);
-  return json({ espacios: r.espacios, modalidades: MODALIDADES }, 200, { "Cache-Control": "no-store" });
+  return json({ espacios: r.espacios, modalidades: MEDIOS }, 200, { "Cache-Control": "no-store" });
 }
 
 interface Datos {
   inicio: string;
   modalidad: string;
+  preferencia: string;
   cotizacion: string;
   nombre: string;
   telefono: string;
@@ -28,6 +31,7 @@ function leer(c: Record<string, unknown>): Datos {
   return {
     inicio: texto(c.inicio, 40),
     modalidad: texto(c.modalidad, 40),
+    preferencia: texto(c.preferencia, 60),
     cotizacion: texto(c.cotizacion, 64),
     nombre: texto(c.nombre, 120),
     telefono: texto(c.telefono, 20).replace(/[^\d+]/g, ""),
@@ -55,7 +59,7 @@ export async function reservar({ req, env, ctx }: Contexto): Promise<Response> {
     if (!r.lead) return json({ detail: "No pudimos guardar tus datos, intenta de nuevo" }, 503);
   }
 
-  const r = await h.agendar(leadId, d.inicio, d.modalidad);
+  const r = await h.agendar(leadId, d.inicio, d.modalidad, d.modalidad === "otro" ? d.preferencia : "");
   if (r.cita) return json({ cita: r.cita }, 201);
   if (r.error === "Ese horario acaba de ser tomado") return json({ detail: "Alguien tomó ese horario hace un momento. Elige otro." }, 409);
   return json({ detail: String(r.error ?? "La agenda no está disponible en este momento") }, r.disponible === false ? 503 : 422);

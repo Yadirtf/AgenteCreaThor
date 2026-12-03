@@ -1,5 +1,4 @@
 /* Portafolio (/portafolio y la sección de la portada). */
-.cabecera-cta { margin-left: auto; }
 .portafolio { width: min(1100px, calc(100% - 32px)); margin: -40px auto 72px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
 .caso { background: #fff; border: 1px solid var(--borde); border-radius: 22px; padding: 28px; box-shadow: var(--sombra); display: flex; flex-direction: column; }
 .caso-sector { margin: 0 0 6px; color: var(--oro-600); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
@@ -11,3 +10,11 @@
 .caso-enlace { margin-top: auto; padding-top: 16px; color: var(--marino-600); font-weight: 700; text-decoration: none; }
 .caso-vacio { grid-column: 1 / -1; text-align: center; align-items: center; gap: 10px; }
 .casos-portada { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 40px; }
+
+/* Reseñas en la portada */
+.resenas-portada { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 40px; }
+.resena { margin: 0; padding: 26px; border-radius: 22px; background: #fff; border: 1px solid var(--borde); box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 12px; }
+.resena-estrellas { margin: 0; color: var(--oro-500); font-size: 1.25rem; letter-spacing: 3px; }
+.resena blockquote { margin: 0; color: var(--marino-800); font-size: 1.05rem; line-height: 1.55; flex: 1; }
+.resena figcaption { font-weight: 700; color: var(--marino-800); }
+.resena figcaption span { display: block; font-weight: 500; color: var(--tinta-suave); font-size: .9rem; }

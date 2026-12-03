@@ -9,7 +9,7 @@ export interface Contenido {
 const COMUNES: [string, string][] = [
   ["¿Cómo se calcula el precio?", "Un motor de reglas parte del precio base y suma ajustes según lo que necesitas (pagos en línea, número de usuarios, integraciones, urgencia). Cada ajuste se explica en tu cotización."],
   ["¿El código queda a mi nombre?", "Sí. Te entregamos el código fuente y la documentación del proyecto."],
-  ["¿Cómo son las reuniones?", "Por videollamada o en persona en Villagarzón o Mocoa (Putumayo). Tú eliges el día y la hora."],
+  ["¿Cómo son las reuniones?", "Como te quede mejor: videollamada (Google Meet u otra), llamada, chat por WhatsApp o el medio que prefieras. Si estás en Villagarzón o Mocoa (Putumayo), también en persona. Tú eliges el día y la hora."],
   ["¿Qué pasa después de la entrega?", "Te acompañamos con soporte después del lanzamiento. El plan de soporte se define en la propuesta formal."],
 ];
 

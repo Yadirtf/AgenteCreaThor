@@ -3,6 +3,7 @@ import { api } from "./api.js";
 import { avisar, copiar } from "./avisos.js";
 import { h, icono, montar } from "./dom.js";
 import { haceCuanto } from "./formato.js";
+import { montarPostventa } from "./proyecto_postventa.js";
 
 const ESTADOS_HITO = [["pendiente", "Por empezar"], ["en_curso", "En curso"], ["listo", "Listo"]];
 const ESTADOS = [["activo", "En marcha"], ["pausado", "En pausa"], ["terminado", "Terminado"]];
@@ -34,7 +35,7 @@ export function crearProyectos(contenedor, idInicial) {
     montar(lista, proyectos.map((p) => {
       const pct = avance(p.hitos);
       return h("button", { type: "button", class: "proyecto-item", "aria-current": String(p.id === elegido), onclick: () => { location.hash = `#/proyectos/${encodeURIComponent(p.id)}`; } },
-        h("strong", {}, p.nombre),
+        h("strong", {}, p.nombre, p.soporte_abiertas ? h("span", { class: "insignia", title: "Solicitudes de soporte sin resolver" }, `${p.soporte_abiertas} soporte`) : null),
         h("small", {}, `${p.cliente || "Cliente"} · ${ESTADOS.find(([e]) => e === p.estado)[1]} · ${pct} %`),
         h("span", { class: "barrita" }, h("span", { style: { width: `${pct}%` } })),
       );
@@ -59,6 +60,7 @@ export function crearProyectos(contenedor, idInicial) {
     const portal = `${origen}/proyecto/${p.enlace}`;
     const texto = h("textarea", { maxlength: "1500", placeholder: "Ej.: Terminamos las pantallas de pedidos; esta semana empezamos los pagos.", "aria-label": "Nueva novedad" });
     const publicar = h("button", { type: "submit", class: "btn btn-oro" }, "Publicar");
+    const postventa = h("div", { class: "postventa" });
     montar(detalle,
       h("section", { class: "tarjeta" },
         h("div", { class: "proyecto-cabecera" },
@@ -87,7 +89,12 @@ export function crearProyectos(contenedor, idInicial) {
         } }, texto, h("div", {}, h("span", {}, "Aparece de inmediato en su portal."), publicar)),
         h("ul", { class: "novedades-admin" }, p.novedades.map((n) => h("li", {}, h("time", { datetime: n.en }, haceCuanto(n.en)), n.texto))),
       ),
+      postventa,
     );
+    montarPostventa(postventa, p.id, (abiertas) => {
+      proyectos = proyectos.map((x) => (x.id === p.id ? { ...x, soporte_abiertas: abiertas } : x));
+      pintarLista();
+    });
   }
 
   async function cargar() {

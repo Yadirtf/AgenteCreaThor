@@ -1,5 +1,6 @@
 // Herramientas que el LLM puede pedir (formato «tools» de OpenAI).
 // El lead_id nunca lo decide el modelo: lo pone el Worker según la sesión.
+import { GUIA_MODALIDADES, MODALIDADES } from "../../dominio/modalidades";
 
 function funcion(nombre: string, descripcion: string, propiedades: Record<string, unknown>, requeridas: string[]) {
   return {
@@ -52,8 +53,12 @@ export const HERRAMIENTAS = [
   funcion("ver_disponibilidad", "Espacios libres de Yadir para una reunión (hora de Colombia).", { dias: { type: "integer", description: "Días hacia adelante, 1 a 14" } }, []),
   funcion(
     "agendar",
-    "Agenda la reunión en un espacio libre. inicio: el valor «inicio» ISO 8601 exacto que devolvió ver_disponibilidad. Requiere cliente registrado.",
-    { inicio: TEXTO, modalidad: { type: "string", enum: ["videollamada", "presencial_villagarzon", "presencial_mocoa"] } },
+    `Agenda la reunión en un espacio libre. inicio: el valor «inicio» ISO 8601 exacto que devolvió ver_disponibilidad. Requiere cliente registrado. ${GUIA_MODALIDADES}`,
+    {
+      inicio: TEXTO,
+      modalidad: { type: "string", enum: MODALIDADES },
+      preferencia: { type: "string", description: "Detalle del medio: cuál, si eligió «otro» (p. ej. Telegram, Teams), o el enlace o número que pidió usar" },
+    },
     ["inicio"],
   ),
   funcion(

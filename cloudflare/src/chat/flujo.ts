@@ -1,5 +1,6 @@
 // Conversación guiada (sin LLM): máquina de estados de la venta. Es el modo de respaldo:
 // funciona sin clave de LLM, cuando el LLM falla o cuando se acaba el tope diario.
+import { MODALIDAD_POR_DEFECTO, MODALIDADES, MODALIDADES_INFO, fraseModalidad } from "../dominio/modalidades";
 import { explicacionCliente, formatearCop, normalizar } from "../dominio/texto";
 import type { HerramientasAgente } from "../herramientas";
 import { elegida, esSi, extraerNombre, ofrecer, palabrasClave, pideHumano } from "./interpretacion";
@@ -19,6 +20,7 @@ const PRESUPUESTO: [string, string][] = [
   ["Más de 3 millones", "4000000"],
   ["Prefiero no decirlo", "0"],
 ];
+const MEDIOS: [string, string][] = MODALIDADES.map((m) => [MODALIDADES_INFO[m].nombre, m]);
 const QUE_SIGUE: [string, string][] = [["Sí, agendar reunión", "agendar"], [t.HABLAR_HUMANO, "humano"], ["Por ahora no", "fin"]];
 
 const requisitos = (s: Sesion) => (s.datos.requisitos ??= {}) as Record<string, string>;
@@ -174,10 +176,30 @@ async function cotizar(h: H, s: Sesion): Promise<Respuesta> {
 
 const cotizado: Manejador = async (h, s, texto) => {
   const eleccion = elegida(s, texto) ?? (esSi(texto) ? "agendar" : null);
-  if (eleccion === "agendar") return mostrarHorarios(h, s, new Respuesta());
+  if (eleccion === "agendar") {
+    s.paso = "modalidad";
+    return ofrecer(s, new Respuesta().decir(t.ELEGIR_MODALIDAD), MEDIOS);
+  }
   if (eleccion === "humano") return escalar(h, s, "El cliente pidió hablar con Yadir");
   s.paso = "fin";
   return new Respuesta().decir(t.DESPEDIDA).ofrecer(t.REINICIAR);
+};
+
+const modalidad: Manejador = async (h, s, texto) => {
+  const m = elegida(s, texto);
+  if (m === null) return repetir(s);
+  s.datos.modalidad = m;
+  if (m === "otro") {
+    s.paso = "modalidad_otra";
+    s.opciones = [];
+    return new Respuesta().decir(t.PREGUNTA_OTRO_MEDIO);
+  }
+  return mostrarHorarios(h, s, new Respuesta());
+};
+
+const modalidadOtra: Manejador = async (h, s, texto) => {
+  s.datos.preferencia = texto.trim().slice(0, 60);
+  return mostrarHorarios(h, s, new Respuesta());
 };
 
 async function mostrarHorarios(h: H, s: Sesion, r: Respuesta): Promise<Respuesta> {
@@ -194,11 +216,13 @@ async function mostrarHorarios(h: H, s: Sesion, r: Respuesta): Promise<Respuesta
 const horario: Manejador = async (h, s, texto) => {
   const inicioElegido = elegida(s, texto);
   if (inicioElegido === null) return repetir(s);
-  const res = await h.agendar(leadId(s), inicioElegido);
+  const modo = String(s.datos.modalidad ?? MODALIDAD_POR_DEFECTO);
+  const preferencia = String(s.datos.preferencia ?? "");
+  const res = await h.agendar(leadId(s), inicioElegido, modo, preferencia);
   if (res.cita) {
     s.paso = "fin";
     const etiqueta = s.opciones.find(([, v]) => v === inicioElegido)?.[0] ?? inicioElegido;
-    return new Respuesta().decir(t.llenar(t.CITA_OK, { etiqueta })).ofrecer(t.REINICIAR);
+    return new Respuesta().decir(t.llenar(t.CITA_OK, { etiqueta, como: fraseModalidad(modo, preferencia) })).ofrecer(t.REINICIAR);
   }
   if (!res.disponible) {
     s.paso = "horario_libre";
@@ -233,6 +257,8 @@ const PASOS: Partial<Record<Paso, Manejador>> = {
   decisor,
   telefono,
   cotizado,
+  modalidad,
+  modalidad_otra: modalidadOtra,
   horario,
   horario_libre: horarioLibre,
 };

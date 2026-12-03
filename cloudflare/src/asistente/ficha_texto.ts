@@ -1,4 +1,5 @@
 // La ficha de un cliente en un mensaje de Telegram: lo que necesitas saber antes de escribirle o reunirte.
+import { fraseModalidad } from "../dominio/modalidades";
 import type { Ficha } from "../datos/bandeja";
 import { etiquetaEspacio } from "../dominio/fechas";
 import { formatearCop } from "../dominio/texto";
@@ -28,7 +29,7 @@ export function textoFicha(f: Ficha, sitio: string, ahora = new Date()): string 
   const c = f.cotizaciones[0] ?? (u.precio_min_cop ? { servicio_nombre: String(u.servicio_nombre ?? u.servicio), precio_min_cop: u.precio_min_cop, precio_max_cop: u.precio_max_cop, semanas: u.semanas } : null);
   if (c) lineas.push(`🧾 ${c.servicio_nombre}: ${formatearCop(c.precio_min_cop)} a ${formatearCop(c.precio_max_cop)}${c.semanas ? ` · ${String(c.semanas)} semanas` : ""}`);
   const cita = f.citas.find((x) => x.estado === "agendada" && new Date(x.inicio) >= ahora);
-  if (cita) lineas.push(`📅 ${etiquetaEspacio(new Date(cita.inicio))} · ${cita.modalidad.replace(/_/g, " ")}`);
+  if (cita) lineas.push(`📅 ${etiquetaEspacio(new Date(cita.inicio))} · ${fraseModalidad(cita.modalidad, cita.notas)}`);
   for (const n of f.notas.slice(0, 3)) lineas.push(`📝 ${corto(n.texto, 160)}`);
   const dijo = f.conversacion.filter((x) => x.de === "cliente" && x.texto.length > 3).slice(-4);
   if (dijo.length) {

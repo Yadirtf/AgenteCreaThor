@@ -28,7 +28,7 @@ const MARGEN = 18;
 const LIMITE_INFERIOR = ALTO - 24;
 
 const PASOS = [
-  "Agendamos una reunión corta (virtual o presencial) para conocer tu proyecto a fondo.",
+  "Agendamos una reunión corta, por el medio que prefieras, para conocer tu proyecto a fondo.",
   "Confirmamos juntos el alcance, las funcionalidades y las fechas de entrega.",
   "Te enviamos la propuesta formal con el valor final y el plan de trabajo.",
 ];

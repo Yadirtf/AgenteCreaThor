@@ -10,7 +10,8 @@
     "db:local": "wrangler d1 migrations apply creathor --local",
     "db:remota": "wrangler d1 migrations apply creathor --remote",
     "test": "vitest run",
-    "tipos": "tsc --noEmit"
+    "tipos": "tsc --noEmit",
+    "cabecera": "ACTUALIZAR_CABECERA=1 vitest run test/cabecera.test.ts"
   },
   "dependencies": {
     "pdf-lib": "1.17.1",
