@@ -280,6 +280,22 @@ en ese dispositivo; cambiar la clave cierra todas las sesiones abiertas.
   página `/portafolio`.
 - **Resumen diario:** a las 7:00 a. m. llega a tu Telegram un resumen con clientes nuevos,
   reuniones del día y cotizados sin agendar.
+- **Exportar:** el botón de descarga de Clientes baja un CSV (abre directo en Excel) con los
+  filtros que estés viendo. Cada exportación y cada borrado queda en el registro de privacidad.
+- **Estado del sistema:** la píldora de Inicio lleva a `#/sistema`: Telegram, la IA (uso de
+  hoy), WhatsApp y las tareas automáticas, cada una con qué hacer si algo falla.
+
+### Tu panel de bolsillo en Telegram
+
+Desde tu chat con el bot (el de `TELEGRAM_CHAT_ID`; el menú de comandos se registra al desplegar):
+
+- `/hoy` cómo va el día · `/leads` últimos clientes · `/citas` reuniones de dos semanas.
+- `/lead Ana` la ficha de un cliente por nombre, teléfono o id · `/nota W-123 texto` guarda una nota.
+- **Preparación de reunión:** una hora antes de cada cita te llega la ficha del cliente con lo
+  que le contó a la asesora.
+- **Seguimiento con tu visto bueno:** el aviso de «cotizó y no agendó» trae un botón para
+  escribirle de tu parte (Telegram o WhatsApp) o, si llegó por la web, abrir WhatsApp con el
+  mensaje listo. Queda anotado en su ficha.
 
 Seguridad: cookie firmada (HMAC) `HttpOnly`, `Secure` y `SameSite=Strict`; máximo 8 intentos de
 clave cada 15 minutos por IP; las peticiones que cambian datos exigen el mismo origen y la
