@@ -63,3 +63,17 @@ export function numeroWhatsapp(telefono) {
   if (!d) return "";
   return d.length === 10 && d.startsWith("3") ? `57${d}` : d;
 }
+
+// Medio de una reunión. Debe coincidir con src/dominio/modalidades.ts.
+const MEDIOS = {
+  videollamada: "Videollamada",
+  llamada: "Llamada",
+  whatsapp: "Chat por WhatsApp",
+  presencial_villagarzon: "En persona · Villagarzón",
+  presencial_mocoa: "En persona · Mocoa",
+  otro: "Otro medio",
+};
+export function medioCita(c) {
+  if (c.modalidad === "otro" && c.notas) return `Por ${c.notas}`;
+  return MEDIOS[c.modalidad] ?? String(c.modalidad || "").replace(/_/g, " ");
+}

@@ -2,7 +2,7 @@
 
 export type Paso =
   | "consentimiento" | "nombre" | "necesidad" | "servicio" | "pagos" | "usuarios" | "urgencia"
-  | "presupuesto" | "decisor" | "telefono" | "cotizado" | "horario" | "horario_libre" | "fin";
+  | "presupuesto" | "decisor" | "telefono" | "cotizado" | "modalidad" | "modalidad_otra" | "horario" | "horario_libre" | "fin";
 
 export interface MensajeLLM {
   role: "system" | "user" | "assistant" | "tool";

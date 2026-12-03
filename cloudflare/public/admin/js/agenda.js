@@ -2,10 +2,9 @@
 import { api } from "./api.js";
 import { avisar, confirmar } from "./avisos.js";
 import { h, montar } from "./dom.js";
-import { dia, hora, mes, numeroDia } from "./formato.js";
+import { dia, hora, medioCita, mes, numeroDia } from "./formato.js";
 import { editorBloqueos, editorHorario } from "./agenda_editores.js";
 
-const MODALIDADES = { videollamada: "Videollamada", presencial_villagarzon: "Villagarzón", presencial_mocoa: "Mocoa" };
 const DIAS_VISIBLES = 21;
 
 export function crearAgenda(contenedor) {
@@ -53,7 +52,7 @@ export function crearAgenda(contenedor) {
       h("span", { class: "cita-fecha" }, h("small", {}, mes(c.inicio)), numeroDia(c.inicio)),
       h("div", { class: "cita-info" },
         h("a", { href: `#/clientes/${encodeURIComponent(c.lead_id)}` }, c.nombre),
-        h("small", {}, `${hora(c.inicio)} · ${MODALIDADES[c.modalidad] ?? c.modalidad}${cancelada ? " · cancelada" : ""}`),
+        h("small", {}, `${hora(c.inicio)} · ${medioCita(c)}${cancelada ? " · cancelada" : ""}`),
       ),
       !cancelada && h("button", { type: "button", class: "btn btn-suave btn-chico", onclick: () => cancelar(c) }, "Cancelar"),
     );

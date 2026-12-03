@@ -2,6 +2,7 @@
 // Aquí viven las salvaguardas que no dependen del modelo: consentimiento antes de guardar
 // datos, cliente registrado antes de cotizar o agendar, y lista blanca de requisitos.
 import { REQUISITOS_SOPORTADOS } from "../../dominio/cotizador";
+import { MODALIDAD_POR_DEFECTO } from "../../dominio/modalidades";
 import type { HerramientasAgente, Resultado } from "../../herramientas";
 import { leadId, type Sesion } from "../sesion";
 
@@ -44,7 +45,7 @@ export class Ejecutor {
         }
         case "agendar":
           if (!s.datos.registrado) return SIN_REGISTRO;
-          return await this.h.agendar(leadId(s), String(a.inicio ?? ""), String(a.modalidad || "videollamada"));
+          return await this.h.agendar(leadId(s), String(a.inicio ?? ""), String(a.modalidad || MODALIDAD_POR_DEFECTO), String(a.preferencia ?? ""));
         case "escalar_a_humano":
           if (!s.datos.registrado) return SIN_REGISTRO;
           return await this.h.escalarAHumano(leadId(s), String(a.motivo ?? "").slice(0, 300));

@@ -33,7 +33,7 @@ function cotizacion(e: Evento): string {
 const FORMATOS: Record<Evento["tipo"], (e: Evento) => string> = {
   "lead.calificado": leadCalificado,
   "cotizacion.generada": cotizacion,
-  "cita.agendada": (e) => `📅 Cita agendada · ${e.lead_id}\n${String(e.datos.inicio ?? "")} · ${String(e.datos.modalidad ?? "")}`,
+  "cita.agendada": (e) => `📅 Cita agendada · ${e.lead_id}\n${String(e.datos.inicio ?? "")} · ${String(e.datos.como ?? e.datos.modalidad ?? "")}`,
   "cita.cancelada": (e) => `❌ Cita cancelada · ${e.lead_id}\n${String(e.datos.inicio ?? "")}`,
 };
 

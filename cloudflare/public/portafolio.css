@@ -1,5 +1,4 @@
 /* Portafolio (/portafolio y la sección de la portada). */
-.cabecera-cta { margin-left: auto; }
 .portafolio { width: min(1100px, calc(100% - 32px)); margin: -40px auto 72px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
 .caso { background: #fff; border: 1px solid var(--borde); border-radius: 22px; padding: 28px; box-shadow: var(--sombra); display: flex; flex-direction: column; }
 .caso-sector { margin: 0 0 6px; color: var(--oro-600); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }

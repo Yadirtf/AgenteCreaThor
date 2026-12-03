@@ -3,7 +3,8 @@
 //
 // Cada herramienta devuelve un objeto. Si algo falla (p. ej. D1 no responde), devuelve
 // {disponible: false, alternativa} para que el agente sepa qué decir (degradación elegante).
-import { ANTICIPACION_MINIMA_MS, MODALIDADES, esHorarioLaboral, espaciosLibres, type Modalidad } from "./dominio/agenda";
+import { ANTICIPACION_MINIMA_MS, esHorarioLaboral, espaciosLibres } from "./dominio/agenda";
+import { MODALIDAD_POR_DEFECTO, esModalidad, fraseModalidad, type Modalidad } from "./dominio/modalidades";
 import { CATALOGO, type Catalogo } from "./dominio/catalogo";
 import { RepositorioServicios } from "./datos/servicios";
 import { CALCULADORA, type Calculadora, type Estimacion } from "./dominio/cotizador";
@@ -38,7 +39,7 @@ export interface HerramientasAgente {
   registrarLead(datos: Record<string, unknown> & { id: string }): Promise<Resultado>;
   actualizarLead(leadId: string, cambios: Record<string, unknown>): Promise<Resultado>;
   verDisponibilidad(dias?: number): Promise<Resultado>;
-  agendar(leadId: string, inicio: string, modalidad?: string): Promise<Resultado>;
+  agendar(leadId: string, inicio: string, modalidad?: string, preferencia?: string): Promise<Resultado>;
   escalarAHumano(leadId: string, motivo: string): Promise<Resultado>;
 }
 
@@ -210,7 +211,7 @@ export class Herramientas implements HerramientasAgente {
     }
   }
 
-  async agendar(leadId: string, inicio: string, modalidad = "videollamada"): Promise<Resultado> {
+  async agendar(leadId: string, inicio: string, modalidad: string = MODALIDAD_POR_DEFECTO, preferencia = ""): Promise<Resultado> {
     const fecha = new Date(inicio);
     if (Number.isNaN(fecha.getTime()) || !/(Z|[+-]\d{2}:?\d{2})$/.test(inicio.trim())) {
       return { disponible: true, error: "Fecha inválida: usa el valor «inicio» exacto de ver_disponibilidad" };
@@ -225,8 +226,9 @@ export class Herramientas implements HerramientasAgente {
     if (!esHorarioLaboral(fecha, disponibilidad) || fecha.getTime() < this.reloj().getTime() + ANTICIPACION_MINIMA_MS) {
       return { disponible: true, error: "Horario fuera de la disponibilidad" };
     }
-    const m: Modalidad = (MODALIDADES as readonly string[]).includes(modalidad) ? (modalidad as Modalidad) : "videollamada";
-    const cita = { id: idCorto("A"), lead_id: leadId, inicio: fecha, modalidad: m, estado: "agendada" as const, notas: "" };
+    const m: Modalidad = esModalidad(modalidad) ? modalidad : MODALIDAD_POR_DEFECTO;
+    const notas = preferencia.trim().slice(0, 200);
+    const cita = { id: idCorto("A"), lead_id: leadId, inicio: fecha, modalidad: m, estado: "agendada" as const, notas };
     try {
       await this.citas.reservar(cita);
     } catch (error) {
@@ -234,13 +236,13 @@ export class Herramientas implements HerramientasAgente {
       console.error("no se pudo agendar", String(error));
       return noDisponible("agenda");
     }
-    await this.publicar("cita.agendada", leadId, { cita_id: cita.id, inicio: isoBogota(fecha), modalidad: m });
+    await this.publicar("cita.agendada", leadId, { cita_id: cita.id, inicio: isoBogota(fecha), modalidad: m, como: fraseModalidad(m, notas) });
     try {
       await this.aplicarAlLead(leadId, (l) => ({ ...l, etapa: avanzar(l.etapa, "cita_agendada") }));
     } catch (error) {
       console.error("no se pudo actualizar la etapa del lead", String(error));
     }
-    return { disponible: true, cita: { id: cita.id, inicio: isoBogota(fecha), etiqueta: etiquetaEspacio(fecha), modalidad: m } };
+    return { disponible: true, cita: { id: cita.id, inicio: isoBogota(fecha), etiqueta: etiquetaEspacio(fecha), modalidad: m, como: fraseModalidad(m, notas) } };
   }
 
   async escalarAHumano(leadId: string, motivo: string): Promise<Resultado> {

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Agenda una reunión · CreaThor</title>
-  <meta name="description" content="Elige el día y la hora para conversar con el ingeniero de CreaThor sobre tu proyecto. Virtual o presencial, sin compromiso.">
+  <meta name="description" content="Elige el día y la hora para conversar con el ingeniero de CreaThor sobre tu proyecto. Por videollamada, llamada, WhatsApp o en persona, sin compromiso.">
   <meta name="theme-color" content="#0a1633">
   <link rel="canonical" href="https://mi.creathor.workers.dev/agendar.html">
   <meta property="og:title" content="Agenda una reunión con CreaThor">
-  <meta property="og:description" content="Elige día y hora en segundos. Virtual o presencial, sin compromiso.">
+  <meta property="og:description" content="Elige día, hora y el medio que prefieras. Sin compromiso.">
   <meta property="og:image" content="https://mi.creathor.workers.dev/img/compartir.jpg">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
@@ -20,14 +20,20 @@
   <script src="/agendar.js" defer></script>
 </head>
 <body>
-  <header class="cabecera">
+  <!-- cabecera: generada por src/publico/navegacion.ts (npm run cabecera) -->
+  <header class="cabecera" id="cabecera">
     <div class="envoltura cabecera-fila">
-      <a class="marca" href="/" aria-label="CreaThor, inicio">
-        <img src="/img/emblema-256.png" alt="" width="40" height="40">
-        <span>Crea<b>Thor</b></span>
-      </a>
+      <a class="marca" href="/" aria-label="CreaThor, inicio"><img src="/img/emblema-256.png" alt="" width="40" height="40"><span>Crea<b>Thor</b></span></a>
+      <button class="menu-boton" type="button" aria-controls="menu-principal" aria-expanded="false" hidden><span class="menu-icono" aria-hidden="true"></span><span class="menu-boton-texto">Menú</span></button>
+      <nav class="menu" id="menu-principal" aria-label="Principal">
+        <a href="/#servicios">Servicios</a><a href="/portafolio">Portafolio</a><a href="/#proceso">Cómo trabajamos</a><a href="/preguntas.html">Preguntas</a><a href="/cotizar.html">Cotizador</a><a href="/agendar.html" aria-current="page">Agendar</a>
+        <a href="/en/" hreflang="en" lang="en" class="idioma">English</a>
+      </nav>
+      <a class="btn btn-oro btn-chico cabecera-cta" href="/#chat" data-abrir-chat>Cotizar ahora</a>
     </div>
   </header>
+  <script src="/cabecera.js" defer></script>
+  <!-- /cabecera -->
 
   <main class="agendar">
     <section class="agendar-intro">
@@ -49,11 +55,8 @@
 
       <fieldset class="paso" id="paso-modalidad" disabled>
         <legend><span class="num">3</span>¿Cómo prefieres?</legend>
-        <div class="modalidades" role="radiogroup" aria-label="Modalidad">
-          <label class="modalidad"><input type="radio" name="modalidad" value="videollamada" checked><span><strong>Videollamada</strong><small>Desde donde estés</small></span></label>
-          <label class="modalidad"><input type="radio" name="modalidad" value="presencial_villagarzon"><span><strong>Villagarzón</strong><small>Presencial</small></span></label>
-          <label class="modalidad"><input type="radio" name="modalidad" value="presencial_mocoa"><span><strong>Mocoa</strong><small>Presencial</small></span></label>
-        </div>
+        <div class="modalidades" id="modalidades" role="radiogroup" aria-label="Medio de la reunión"></div>
+        <label class="otro-medio" id="otro-medio" hidden>¿Cuál medio?<input name="preferencia" maxlength="60" placeholder="Teams, Telegram, correo…"></label>
       </fieldset>
 
       <fieldset class="paso" id="paso-datos" disabled>

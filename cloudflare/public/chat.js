@@ -191,7 +191,7 @@
   }
 
   lanzador.addEventListener("click", abrir);
-  document.querySelectorAll("[data-abrir-chat]").forEach((b) => b.addEventListener("click", abrir));
+  document.querySelectorAll("[data-abrir-chat]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); abrir(); }));
   $("cerrar-chat").addEventListener("click", cerrar);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && chat.classList.contains("abierto")) cerrar(); });
   // /#chat abre el chat directamente (lo usan los enlaces de la cotización).

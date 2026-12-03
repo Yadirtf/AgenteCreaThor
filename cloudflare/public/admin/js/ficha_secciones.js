@@ -2,9 +2,8 @@
 import { api } from "./api.js";
 import { avisar, copiar } from "./avisos.js";
 import { h, icono, montar } from "./dom.js";
-import { fechaCompleta, fechaCorta, haceCuanto, mes, numeroDia, pesos } from "./formato.js";
+import { fechaCompleta, fechaCorta, haceCuanto, medioCita, mes, numeroDia, pesos } from "./formato.js";
 
-const MODALIDADES = { videollamada: "Videollamada", presencial_villagarzon: "Presencial · Villagarzón", presencial_mocoa: "Presencial · Mocoa" };
 const sinId = (regla) => regla.replace(/^[A-Z]+\d+:\s*/, "");
 
 export function seccionResumen(f) {
@@ -59,7 +58,7 @@ function cotizacion(c) {
 function cita(c) {
   return h("div", { class: `cita${c.estado === "cancelada" ? " cancelada" : ""}` },
     h("span", { class: "cita-fecha" }, h("small", {}, mes(c.inicio)), numeroDia(c.inicio)),
-    h("div", {}, h("strong", {}, fechaCompleta(c.inicio)), h("small", { class: "nada" }, ` · ${MODALIDADES[c.modalidad] ?? c.modalidad}`)),
+    h("div", {}, h("strong", {}, fechaCompleta(c.inicio)), h("small", { class: "nada" }, ` · ${medioCita(c)}`)),
   );
 }
 

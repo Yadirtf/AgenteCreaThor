@@ -36,8 +36,7 @@ export const DISPONIBILIDAD_POR_DEFECTO: Disponibilidad = { horario: HORARIO_POR
 
 export const ANTICIPACION_MINIMA_MS = 2 * 3600 * 1000;
 const DURACION_CITA_MS = 3600 * 1000;
-export const MODALIDADES = ["videollamada", "presencial_villagarzon", "presencial_mocoa"] as const;
-export type Modalidad = (typeof MODALIDADES)[number];
+export { MODALIDADES, type Modalidad } from "./modalidades";
 
 const bloqueado = (inicio: Date, bloqueos: Bloqueo[]) =>
   bloqueos.some((b) => inicio.getTime() < b.hasta.getTime() && inicio.getTime() + DURACION_CITA_MS > b.desde.getTime());

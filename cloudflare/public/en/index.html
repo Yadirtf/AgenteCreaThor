@@ -58,21 +58,20 @@
 <body>
   <a class="saltar" href="#contenido">Skip to content</a>
 
+  <!-- cabecera: generada por src/publico/navegacion.ts (npm run cabecera) -->
   <header class="cabecera" id="cabecera">
     <div class="envoltura cabecera-fila">
-      <a class="marca" href="#inicio" aria-label="CreaThor, home">
-        <img src="/img/emblema-256.png" alt="" width="40" height="40">
-        <span>Crea<b>Thor</b></span>
-      </a>
-      <nav class="menu" aria-label="Main">
-        <a href="#servicios">Services</a>
-        <a href="#proceso">How we work</a>
-        <a href="#confianza">Guarantees</a>
+      <a class="marca" href="/en/" aria-label="CreaThor, home"><img src="/img/emblema-256.png" alt="" width="40" height="40"><span>Crea<b>Thor</b></span></a>
+      <button class="menu-boton" type="button" aria-controls="menu-principal" aria-expanded="false" hidden><span class="menu-icono" aria-hidden="true"></span><span class="menu-boton-texto">Menu</span></button>
+      <nav class="menu" id="menu-principal" aria-label="Main">
+        <a href="/en/#servicios">Services</a><a href="/en/#proceso">How we work</a><a href="/en/#confianza">Guarantees</a>
         <a href="/" hreflang="es" lang="es" class="idioma">Español</a>
       </nav>
-      <button class="btn btn-oro btn-chico" type="button" data-abrir-chat>Get a quote</button>
+      <a class="btn btn-oro btn-chico cabecera-cta" href="/en/#chat" data-abrir-chat>Get a quote</a>
     </div>
   </header>
+  <script src="/cabecera.js" defer></script>
+  <!-- /cabecera -->
 
   <main id="contenido">
     <!-- ============ Hero ============ -->

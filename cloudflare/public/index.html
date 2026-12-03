@@ -60,24 +60,20 @@
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
+  <!-- cabecera: generada por src/publico/navegacion.ts (npm run cabecera) -->
   <header class="cabecera" id="cabecera">
     <div class="envoltura cabecera-fila">
-      <a class="marca" href="#inicio" aria-label="CreaThor, inicio">
-        <img src="img/emblema-256.png" alt="" width="40" height="40">
-        <span>Crea<b>Thor</b></span>
-      </a>
-      <nav class="menu" aria-label="Principal">
-        <a href="#servicios">Servicios</a>
-        <a href="#proceso">Cómo trabajamos</a>
-        <a href="#confianza">Garantías</a>
-        <a href="/preguntas.html">Preguntas</a>
-        <a href="/cotizar.html">Cotizador</a>
-        <a href="/agendar.html">Agendar</a>
+      <a class="marca" href="/" aria-label="CreaThor, inicio"><img src="/img/emblema-256.png" alt="" width="40" height="40"><span>Crea<b>Thor</b></span></a>
+      <button class="menu-boton" type="button" aria-controls="menu-principal" aria-expanded="false" hidden><span class="menu-icono" aria-hidden="true"></span><span class="menu-boton-texto">Menú</span></button>
+      <nav class="menu" id="menu-principal" aria-label="Principal">
+        <a href="/#servicios">Servicios</a><a href="/portafolio">Portafolio</a><a href="/#proceso">Cómo trabajamos</a><a href="/preguntas.html">Preguntas</a><a href="/cotizar.html">Cotizador</a><a href="/agendar.html">Agendar</a>
         <a href="/en/" hreflang="en" lang="en" class="idioma">English</a>
       </nav>
-      <button class="btn btn-oro btn-chico" type="button" data-abrir-chat>Cotizar ahora</button>
+      <a class="btn btn-oro btn-chico cabecera-cta" href="/#chat" data-abrir-chat>Cotizar ahora</a>
     </div>
   </header>
+  <script src="/cabecera.js" defer></script>
+  <!-- /cabecera -->
 
   <main id="contenido">
     <!-- ============ Héroe ============ -->

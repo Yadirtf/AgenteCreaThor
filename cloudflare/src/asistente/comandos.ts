@@ -1,4 +1,5 @@
 // Comandos del ingeniero en Telegram: un panel de bolsillo sin abrir la web.
+import { fraseModalidad } from "../dominio/modalidades";
 import { leerResumen, textoResumen } from "../avisos/resumen";
 import { Bandeja } from "../datos/bandeja";
 import { RepositorioCitas } from "../datos/citas";
@@ -32,7 +33,7 @@ const COMANDOS: Record<string, Comando> = {
     const citas = await new RepositorioCitas(db).entre(ahora, new Date(ahora.getTime() + 14 * 86_400_000));
     const activas = citas.filter((c) => c.estado === "agendada").slice(0, 10);
     if (!activas.length) return "No tienes reuniones en las próximas dos semanas.";
-    return activas.map((c) => `📅 ${etiquetaEspacio(c.inicio)} · ${c.nombre} · ${c.modalidad.replace(/_/g, " ")}\n   /lead ${c.lead_id}`).join("\n");
+    return activas.map((c) => `📅 ${etiquetaEspacio(c.inicio)} · ${c.nombre} · ${fraseModalidad(c.modalidad, c.notas)}\n   /lead ${c.lead_id}`).join("\n");
   },
 
   async lead(db, argumento, sitio, ahora) {
