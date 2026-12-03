@@ -22,7 +22,7 @@ describe("cabecera compartida", () => {
 
   it("marca la página actual y cambia de idioma", () => {
     const es = cabecera("agendar").valor;
-    expect(es).toContain('<a href="/agendar.html" aria-current="page">Agendar</a>');
+    expect(es).toContain('<a href="/agendar" aria-current="page">Agendar</a>');
     expect(es).toContain('href="/en/"');
     const en = cabecera("inicio", "en").valor;
     expect(en).toContain("Get a quote");

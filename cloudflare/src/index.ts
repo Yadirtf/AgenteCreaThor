@@ -16,10 +16,11 @@ import { mensajesNuevos } from "./publico/chat_nuevos";
 import { enviarCotizacion, estimarPublico, opcionesCotizador } from "./publico/cotizar";
 import { descargarPdf, verCotizacion } from "./publico/cotizacion";
 import { casosPublicados, verPortafolio } from "./publico/portafolio";
+import { verCiudad, verQueNecesito } from "./publico/descubrir";
 import { responderPropuesta, verPropuesta } from "./publico/propuesta";
 import { dejarResena, pedirSoporte, resenasPublicas } from "./publico/postventa";
 import { verProyecto } from "./publico/proyecto";
-import { verServicio } from "./publico/servicio";
+import { verServicio, verServicioEn } from "./publico/servicio";
 
 async function chat({ req, env, ctx, url }: Contexto): Promise<Response> {
   if (!mismoOrigen(req)) return json({ detail: "Origen no permitido" }, 403);
@@ -50,6 +51,9 @@ const rutas = rutasAdmin(new Rutas())
   .agregar("POST", "/api/cotizar/estimar", estimarPublico)
   .agregar("POST", "/api/cotizar/enviar", enviarCotizacion)
   .agregar("GET", "/servicios/:id", verServicio)
+  .agregar("GET", "/en/services/:id", verServicioEn)
+  .agregar("GET", "/que-necesito", verQueNecesito)
+  .agregar("GET", "/desarrollo-de-software/:id", verCiudad)
   .agregar("GET", "/portafolio", verPortafolio)
   .agregar("GET", "/api/portafolio", casosPublicados)
   .agregar("GET", "/p/:token", verPropuesta)

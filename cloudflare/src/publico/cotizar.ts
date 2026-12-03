@@ -1,4 +1,4 @@
-// Cotizador rápido (/cotizar.html): precio orientativo al instante y, si el cliente quiere,
+// Cotizador rápido (/cotizar): precio orientativo al instante y, si el cliente quiere,
 // la cotización formal con su enlace y PDF, sin pasar por el chat.
 import { dentroDelLimite, herramientas } from "../app";
 import { RepositorioServicios } from "../datos/servicios";

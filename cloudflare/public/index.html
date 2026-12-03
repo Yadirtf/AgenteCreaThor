@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CreaThor · Ingeniería de software segura</title>
-  <meta name="description" content="CreaThor: empresa colombiana de desarrollo de software. Apps Android, páginas y sistemas web seguros y a la medida, para clientes en Colombia y el exterior. Cotiza en minutos.">
+  <title>Desarrollo de software y apps Android en Colombia | CreaThor</title>
+  <meta name="description" content="Empresa de desarrollo de software en Putumayo (Mocoa y Villagarzón) para toda Colombia: apps Android, programas de inventario y ventas, y sistemas a la medida. Precio explicado en minutos.">
   <meta name="google-site-verification" content="7TQ_84Atz6kUrYmJ6fmeuhqdGoVADKvZwUzqpKy5rLI">
   <meta name="theme-color" content="#0a1633">
   <link rel="canonical" href="https://mi.creathor.workers.dev/">
@@ -44,16 +44,35 @@
   {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
+    "@id": "https://mi.creathor.workers.dev/#empresa",
     "name": "CreaThor",
-    "description": "Empresa colombiana de desarrollo de software: apps Android, páginas y sistemas web a la medida, para clientes en Colombia y el exterior.",
+    "alternateName": ["Crea Thor", "CreaThor Ingeniería de Software"],
+    "description": "Empresa de desarrollo de software en Putumayo, Colombia: apps Android, programas de inventario y ventas, y sistemas web a la medida para clientes en Colombia y el exterior.",
     "url": "https://mi.creathor.workers.dev/",
     "logo": "https://mi.creathor.workers.dev/img/icono-512.png",
     "image": "https://mi.creathor.workers.dev/img/compartir.jpg",
     "telephone": "+57 318 475 0620",
-    "address": { "@type": "PostalAddress", "addressRegion": "Putumayo", "addressCountry": "CO" },
-    "areaServed": [{ "@type": "Country", "name": "Colombia" }, "Latinoamérica", "Mundial"],
+    "address": { "@type": "PostalAddress", "addressLocality": "Villagarzón", "addressRegion": "Putumayo", "addressCountry": "CO" },
+    "areaServed": [
+      { "@type": "City", "name": "Villagarzón" },
+      { "@type": "City", "name": "Mocoa" },
+      { "@type": "AdministrativeArea", "name": "Putumayo" },
+      { "@type": "Country", "name": "Colombia" },
+      "Latinoamérica"
+    ],
+    "priceRange": "Desde $4.000.000 COP",
+    "currenciesAccepted": "COP",
     "availableLanguage": ["es", "en"],
-    "knowsAbout": ["Desarrollo de software", "Apps Android", "Desarrollo web", "Software a la medida"]
+    "contactPoint": { "@type": "ContactPoint", "telephone": "+57 318 475 0620", "contactType": "sales", "availableLanguage": ["es", "en"] },
+    "knowsAbout": ["Desarrollo de software", "Desarrollo de aplicaciones móviles", "Apps Android", "Software a la medida", "Sistemas de inventario", "Sistemas de ventas", "CRM", "Desarrollo web"],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Servicios de desarrollo de software",
+      "itemListElement": [
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "App Android", "url": "https://mi.creathor.workers.dev/servicios/app-android" }, "price": 4000000, "priceCurrency": "COP" },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Desarrollo de software a la medida", "url": "https://mi.creathor.workers.dev/servicios/desarrollo-medida" }, "price": 5000000, "priceCurrency": "COP" }
+      ]
+    }
   }
   </script>
 </head>
@@ -66,7 +85,7 @@
       <a class="marca" href="/" aria-label="CreaThor, inicio"><img src="/img/emblema-256.png" alt="" width="40" height="40"><span>Crea<b>Thor</b></span></a>
       <button class="menu-boton" type="button" aria-controls="menu-principal" aria-expanded="false" hidden><span class="menu-icono" aria-hidden="true"></span><span class="menu-boton-texto">Menú</span></button>
       <nav class="menu" id="menu-principal" aria-label="Principal">
-        <a href="/#servicios">Servicios</a><a href="/portafolio">Portafolio</a><a href="/#proceso">Cómo trabajamos</a><a href="/preguntas.html">Preguntas</a><a href="/cotizar.html">Cotizador</a><a href="/agendar.html">Agendar</a>
+        <a href="/#servicios">Servicios</a><a href="/portafolio">Portafolio</a><a href="/#proceso">Cómo trabajamos</a><a href="/preguntas">Preguntas</a><a href="/cotizar">Cotizador</a><a href="/agendar">Agendar</a>
         <a href="/en/" hreflang="en" lang="en" class="idioma">English</a>
       </nav>
       <a class="btn btn-oro btn-chico cabecera-cta" href="/#chat" data-abrir-chat>Cotizar ahora</a>
@@ -80,9 +99,10 @@
     <section class="heroe" id="inicio">
       <div class="envoltura heroe-rejilla">
         <div class="heroe-texto">
-          <p class="antetitulo">Ingeniería de software</p>
-          <h1>Software <span class="oro">seguro</span> que hace crecer tu negocio.</h1>
-          <p class="bajada">Desarrollamos aplicaciones móviles y web confiables y a tu medida.
+          <p class="antetitulo">Empresa de desarrollo de software</p>
+          <h1>Apps y software <span class="oro">seguros</span> que hacen crecer tu negocio.</h1>
+          <p class="bajada">Desarrollamos aplicaciones Android, programas y sistemas web a tu medida,
+            desde el Putumayo para toda Colombia.
             Habla con nuestra asesora y recibe un precio orientativo, explicado punto por punto,
             en menos de 3 minutos.</p>
           <div class="acciones">
@@ -124,13 +144,13 @@
           <article class="servicio">
             <span class="servicio-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
             <h3><a class="servicio-enlace" href="/servicios/app-android">App Android</a></h3>
-            <p>Aplicación nativa, segura y publicada en Play Store.</p>
+            <p>Aplicación para celular, nativa, segura y publicada en Play Store con tu marca.</p>
             <p class="precio"><small>Desde</small> $4.000.000 <span class="ver-mas" aria-hidden="true">Ver detalle →</span></p>
           </article>
           <article class="servicio">
             <span class="servicio-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5 6.8 15M17.2 9l2.6-1.5"/><circle cx="12" cy="12" r="4"/></svg></span>
             <h3><a class="servicio-enlace" href="/servicios/desarrollo-medida">Desarrollo a medida</a></h3>
-            <p>Sistemas para tus procesos: inventario, facturación, operación y más.</p>
+            <p>Programas y sistemas web para tu negocio: inventario, ventas, clientes, citas y más.</p>
             <p class="precio"><small>Desde</small> $5.000.000 <span class="ver-mas" aria-hidden="true">Ver detalle →</span></p>
           </article>
           <article class="servicio servicio-cta">
@@ -139,6 +159,28 @@
             <button class="btn btn-oro" type="button" data-abrir-chat>Recibir recomendación</button>
           </article>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ Palabras sencillas y ciudades (ayuda a quien no conoce el nombre técnico) ============ -->
+    <section class="seccion seccion-suave" id="necesidades" aria-labelledby="t-necesidades">
+      <div class="envoltura">
+        <p class="antetitulo">¿No sabes cómo se llama?</p>
+        <h2 id="t-necesidades">Cuéntanos qué quieres resolver, con tus palabras</h2>
+        <p class="intro">No necesitas saber de tecnología. Si buscas quién te haga una aplicación,
+          un programa para el negocio o un sistema para dejar el cuaderno y el Excel, empieza por aquí:</p>
+        <ul class="frases">
+          <li><a href="/servicios/app-android">Una aplicación para el celular</a></li>
+          <li><a href="/servicios/desarrollo-medida">Un programa de inventario</a></li>
+          <li><a href="/servicios/desarrollo-medida">Controlar ventas y caja</a></li>
+          <li><a href="/servicios/app-android">Pedidos y domicilios desde el celular</a></li>
+          <li><a href="/servicios/desarrollo-medida">Lista de clientes y seguimiento</a></li>
+          <li><a href="/servicios/desarrollo-medida">Citas y turnos en línea</a></li>
+          <li><a href="/que-necesito">Ver todas las opciones →</a></li>
+        </ul>
+        <p class="donde">Ingeniero de software en <a href="/desarrollo-de-software/villagarzon">Villagarzón</a>
+          y <a href="/desarrollo-de-software/mocoa">Mocoa</a>: nos reunimos en persona. En el resto del
+          <a href="/desarrollo-de-software/putumayo">Putumayo</a>, de Colombia y del exterior, por videollamada o WhatsApp.</p>
       </div>
     </section>
 
@@ -216,7 +258,7 @@
     <div class="envoltura pie-fila">
       <span class="marca marca-pie"><img src="img/emblema-256.png" alt="" width="28" height="28"><span>Crea<b>Thor</b></span></span>
       <!-- Si la empresa está constituida, agrega aquí la razón social y el NIT. -->
-      <p>Ingeniería de software · Putumayo, Colombia · <a href="/privacidad.html">Política de privacidad y tratamiento de datos</a> (Ley 1581 de 2012). · <a class="idioma" href="/en/" hreflang="en" lang="en">English</a></p>
+      <p>Desarrollo de software · <a href="/desarrollo-de-software/villagarzon">Villagarzón</a> · <a href="/desarrollo-de-software/mocoa">Mocoa</a> · <a href="/desarrollo-de-software/putumayo">Putumayo</a>, Colombia · <a href="/que-necesito">¿Qué necesito?</a> · <a href="/privacidad">Política de privacidad y tratamiento de datos</a> (Ley 1581 de 2012). · <a class="idioma" href="/en/" hreflang="en" lang="en">English</a></p>
     </div>
   </footer>
 
@@ -246,7 +288,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7z"/></svg>
       </button>
     </form>
-    <p class="chat-pie">🔒 Conversación privada · <a href="/privacidad.html">Ley 1581 de 2012</a></p>
+    <p class="chat-pie">🔒 Conversación privada · <a href="/privacidad">Ley 1581 de 2012</a></p>
   </section>
   <script src="chat.js"></script>
   <script src="portada.js" defer></script>

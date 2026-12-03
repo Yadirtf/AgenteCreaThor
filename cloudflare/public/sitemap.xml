@@ -1,34 +1,77 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://mi.creathor.workers.dev/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mi.creathor.workers.dev/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mi.creathor.workers.dev/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mi.creathor.workers.dev/"/>
   </url>
   <url>
     <loc>https://mi.creathor.workers.dev/en/</loc>
     <lastmod>2026-12-03</lastmod>
-  </url>
-  <url>
-    <loc>https://mi.creathor.workers.dev/privacidad.html</loc>
-    <lastmod>2026-12-02</lastmod>
-  </url>
-  <url>
-    <loc>https://mi.creathor.workers.dev/cotizar.html</loc>
-  </url>
-  <url>
-    <loc>https://mi.creathor.workers.dev/agendar.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mi.creathor.workers.dev/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mi.creathor.workers.dev/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mi.creathor.workers.dev/"/>
   </url>
   <url>
     <loc>https://mi.creathor.workers.dev/servicios/app-android</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mi.creathor.workers.dev/servicios/app-android"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mi.creathor.workers.dev/en/services/app-android"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mi.creathor.workers.dev/servicios/app-android"/>
+  </url>
+  <url>
+    <loc>https://mi.creathor.workers.dev/en/services/app-android</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mi.creathor.workers.dev/servicios/app-android"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mi.creathor.workers.dev/en/services/app-android"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mi.creathor.workers.dev/servicios/app-android"/>
   </url>
   <url>
     <loc>https://mi.creathor.workers.dev/servicios/desarrollo-medida</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mi.creathor.workers.dev/servicios/desarrollo-medida"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mi.creathor.workers.dev/en/services/desarrollo-medida"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mi.creathor.workers.dev/servicios/desarrollo-medida"/>
   </url>
   <url>
-    <loc>https://mi.creathor.workers.dev/preguntas.html</loc>
+    <loc>https://mi.creathor.workers.dev/en/services/desarrollo-medida</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mi.creathor.workers.dev/servicios/desarrollo-medida"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mi.creathor.workers.dev/en/services/desarrollo-medida"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mi.creathor.workers.dev/servicios/desarrollo-medida"/>
+  </url>
+  <url>
+    <loc>https://mi.creathor.workers.dev/que-necesito</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://mi.creathor.workers.dev/desarrollo-de-software/mocoa</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://mi.creathor.workers.dev/desarrollo-de-software/villagarzon</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://mi.creathor.workers.dev/desarrollo-de-software/putumayo</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://mi.creathor.workers.dev/preguntas</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://mi.creathor.workers.dev/cotizar</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://mi.creathor.workers.dev/agendar</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://mi.creathor.workers.dev/privacidad</loc>
     <lastmod>2026-12-02</lastmod>
   </url>
 </urlset>

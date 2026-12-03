@@ -81,12 +81,12 @@ export function paginaCotizacion(c: CotizacionPublica, origen: string) {
       <p>Agenda una reunión sin compromiso en segundos. El valor final se confirma contigo.</p>
     </div>
     <div class="cierre-acciones">
-      <a class="btn btn-oro" href="/agendar.html?c=${c.enlace}">${ICONO.calendario}Elegir día y hora</a>
+      <a class="btn btn-oro" href="/agendar?c=${c.enlace}">${ICONO.calendario}Elegir día y hora</a>
       <a class="btn btn-whatsapp" href="${whatsapp}" target="_blank" rel="noopener">${ICONO.whatsapp}Preguntar por WhatsApp</a>
     </div>
   </section>
 
-  <p class="letra-pequena">Valor de referencia calculado con la información de tu conversación. No es una factura ni una cuenta de cobro. Tus datos se tratan según nuestra <a href="/privacidad.html">política de privacidad</a>.</p>
+  <p class="letra-pequena">Valor de referencia calculado con la información de tu conversación. No es una factura ni una cuenta de cobro. Tus datos se tratan según nuestra <a href="/privacidad">política de privacidad</a>.</p>
 </main>`;
 
   return {
