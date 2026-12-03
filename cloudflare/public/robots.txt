@@ -5,5 +5,7 @@ Disallow: /telegram/
 Disallow: /whatsapp/
 Disallow: /admin/
 Disallow: /c/
+Disallow: /p/
+Disallow: /proyecto/
 
 Sitemap: https://mi.creathor.workers.dev/sitemap.xml
