@@ -5,6 +5,7 @@ import { h, icono, montar } from "./dom.js";
 import { ETAPAS, colorEtapa, haceCuanto, iniciales, nombreCanal, nombreEtapa, numeroWhatsapp } from "./formato.js";
 import { seccionConversacion } from "./conversacion.js";
 import { seccionNotas, seccionResumen } from "./ficha_secciones.js";
+import { seccionPropuesta } from "./propuesta.js";
 
 let pedidoActual = 0;
 
@@ -62,6 +63,7 @@ function pintar(contenedor, f, eventos) {
   const pestanas = h("div", { class: "pestanas", role: "tablist" });
   const PESTANAS = [
     ["resumen", "Resumen", null, () => seccionResumen(f)],
+    ["propuesta", "Propuesta", null, () => seccionPropuesta(f, eventos)],
     ["conversacion", "Conversación", f.conversacion.filter((x) => x.de === "cliente").length, () => seccionConversacion(f)],
     ["notas", "Notas", f.notas.length, () => seccionNotas(f, eventos)],
   ];

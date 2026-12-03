@@ -1,0 +1,51 @@
+/* Propuesta formal (/p/<token>). Se apoya en cotizacion.css; aquí lo propio y la versión impresa. */
+.vista-previa { margin: 0; padding: 10px 20px; text-align: center; background: var(--oro-400); color: var(--marino-900); font-weight: 700; font-size: .9rem; }
+.para { margin: 8px 0 0; color: #c9d3ea; font-size: 1.05rem; }
+.vence { font-size: 1.2rem !important; }
+.texto-largo { white-space: pre-line; color: var(--tinta); margin: 10px 0 0; }
+.propuesta svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.alcance { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.alcance li { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--fondo-suave); font-weight: 600; color: var(--marino-800); }
+.alcance svg { color: #16a34a; margin-top: 1px; }
+
+.hitos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: none; }
+.hitos li { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--borde); }
+.hitos .num { margin: 0; width: 34px; height: 34px; }
+.hito-texto strong, .hito-pago strong { display: block; color: var(--marino-800); }
+.hito-texto small, .hito-pago small { color: var(--tinta-suave); }
+.hito-pago { text-align: right; font-variant-numeric: tabular-nums; }
+
+.decision { align-items: flex-start; }
+.aceptar { flex: 1 1 360px; display: grid; gap: 14px; }
+.aceptar .autorizo { margin: 0; color: #dce3f3; font-size: .95rem; }
+.aceptar .autorizo input { accent-color: var(--oro-500); }
+.aceptar .error { color: #fecaca; text-align: left; margin: 0; }
+.rechazar { flex-basis: 100%; color: #aab6d3; font-size: .88rem; }
+.rechazar summary { cursor: pointer; width: max-content; }
+.rechazar form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.rechazar textarea { flex: 1 1 260px; border-radius: 12px; border: 0; padding: 10px 12px; font: inherit; color: var(--tinta); }
+.decision-hecha { background: linear-gradient(160deg, #0f5132, #0a3622); }
+
+@media (max-width: 640px) {
+  .alcance { grid-template-columns: 1fr; }
+  .hitos li { grid-template-columns: auto 1fr; }
+  .hito-pago { grid-column: 2; text-align: left; }
+}
+
+/* Guardar en PDF: documento limpio, sin botones ni fondos oscuros. */
+@media print {
+  @page { margin: 16mm; }
+  body { background: #fff; }
+  .barra, .acciones, .decision, .vista-previa, .cierre-acciones, .rechazar { display: none !important; }
+  .cotz { width: 100%; padding: 0; }
+  .cotz-heroe { margin: 0; padding: 0 0 12px; color: var(--marino-900); background: none; box-shadow: none; border-bottom: 3px solid var(--oro-500); }
+  .cotz-heroe .antetitulo, .para, .etiqueta, .moneda, .tiempo small { color: var(--tinta-suave); }
+  .tarjeta-precio { background: none; border: 1px solid var(--borde); }
+  .rango { color: var(--marino-800); }
+  .bloque { break-inside: avoid; border: 0; padding: 16px 0 0; }
+  .alcance li, .hitos li { break-inside: avoid; }
+  .cierre { color: var(--marino-900); background: none; padding: 16px 0 0; }
+  .cierre h2 { color: var(--marino-800); }
+  .cierre p { color: var(--tinta); }
+}

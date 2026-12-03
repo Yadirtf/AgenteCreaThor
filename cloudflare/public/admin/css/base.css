@@ -93,7 +93,7 @@ dialog::backdrop { background: rgba(4, 10, 26, .55); backdrop-filter: blur(3px);
 @media (max-width: 760px) {
   .armazon { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
   .riel { order: 2; flex-direction: row; justify-content: space-around; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
-  .riel-marca { display: none; }
+  .riel .riel-marca { display: none; }
   .riel .salir { margin-top: 0; }
   .contenido { order: 1; }
   .avisos { bottom: calc(80px + env(safe-area-inset-bottom)); }

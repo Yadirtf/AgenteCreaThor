@@ -17,6 +17,8 @@ import { mensajesNuevos } from "./publico/chat_nuevos";
 import { enviarCotizacion, estimarPublico, opcionesCotizador } from "./publico/cotizar";
 import { descargarPdf, verCotizacion } from "./publico/cotizacion";
 import { casosPublicados, verPortafolio } from "./publico/portafolio";
+import { responderPropuesta, verPropuesta } from "./publico/propuesta";
+import { verProyecto } from "./publico/proyecto";
 import { verServicio } from "./publico/servicio";
 
 const SITIO_POR_DEFECTO = "https://mi.creathor.workers.dev";
@@ -51,6 +53,9 @@ const rutas = rutasAdmin(new Rutas())
   .agregar("GET", "/servicios/:id", verServicio)
   .agregar("GET", "/portafolio", verPortafolio)
   .agregar("GET", "/api/portafolio", casosPublicados)
+  .agregar("GET", "/p/:token", verPropuesta)
+  .agregar("POST", "/p/:token/responder", responderPropuesta)
+  .agregar("GET", "/proyecto/:token", verProyecto)
   .agregar("GET", "/c/:token", verCotizacion)
   .agregar("GET", "/c/:token/:archivo", descargarPdf)
   .agregar("POST", "/telegram/webhook", ({ req, env, ctx }) => webhookTelegram(req, env, ctx))

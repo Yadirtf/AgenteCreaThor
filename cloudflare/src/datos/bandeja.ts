@@ -156,6 +156,8 @@ export class Bandeja {
       this.db.prepare("DELETE FROM citas WHERE lead_id = ?").bind(leadId),
       this.db.prepare("DELETE FROM notas WHERE lead_id = ?").bind(leadId),
       this.db.prepare("DELETE FROM seguimientos WHERE lead_id = ?").bind(leadId),
+      this.db.prepare("DELETE FROM propuestas WHERE lead_id = ?").bind(leadId),
+      this.db.prepare("DELETE FROM proyectos WHERE lead_id = ?").bind(leadId),
       this.db.prepare("DELETE FROM sesiones WHERE id >= ? AND id < ?").bind(prefijo, `${prefijo}~`),
     ]);
   }

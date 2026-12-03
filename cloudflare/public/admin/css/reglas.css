@@ -37,5 +37,5 @@
 .sim-fila b.baja { color: #86efac; }
 .sim-reglas { margin: 4px 0 0; padding-left: 18px; font-size: .8rem; color: var(--tinta-2); display: grid; gap: 3px; }
 
-@media (max-width: 1100px) { .reglas-rejilla { grid-template-columns: minmax(0, 1fr); } .simulador { position: static; order: -1; } }
+@media (max-width: 1100px) { .reglas-rejilla { grid-template-columns: minmax(0, 1fr); } .simulador { position: static; } }
 @media (max-width: 760px) { .regla-cabecera { flex-wrap: wrap; } .regla-texto { order: 3; flex-basis: 100%; margin-left: 0; } .regla-cabecera .interruptor { margin-left: auto; } }
