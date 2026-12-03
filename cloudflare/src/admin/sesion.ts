@@ -9,10 +9,12 @@ export const LARGO_MINIMO_CLAVE = 12;
 const texto = new TextEncoder();
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
+/** Decodifica solo la forma canónica: otra escritura de los mismos bytes (bits de relleno) se rechaza. */
 function desdeB64url(valor: string): Uint8Array | null {
   try {
     const bin = atob(valor.replace(/-/g, "+").replace(/_/g, "/"));
-    return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return b64url(bytes) === valor ? bytes : null;
   } catch {
     return null;
   }
