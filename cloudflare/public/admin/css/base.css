@@ -58,6 +58,8 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .btn-whatsapp { background: linear-gradient(180deg, #25c460, #0f9046); color: #fff; box-shadow: 0 6px 16px rgba(37, 196, 96, .28); }
 .btn-suave { background: var(--papel); border-color: var(--linea); color: var(--tinta); }
 .btn-suave:hover { border-color: var(--tinta-3); }
+.btn-oscuro { background: var(--marino-800); color: #fff; }
+.btn-oscuro:hover { background: var(--marino-900); }
 .btn-peligro { background: var(--rojo); color: #fff; }
 .btn-icono { width: 40px; padding: 0; }
 .btn[disabled] { opacity: .55; pointer-events: none; }

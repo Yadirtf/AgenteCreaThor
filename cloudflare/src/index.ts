@@ -13,6 +13,7 @@ import { valor, type Env } from "./entorno";
 import { json, leerJson, mismoOrigen } from "./http/respuestas";
 import { Rutas, type Contexto } from "./http/rutas";
 import { espacios, reservar } from "./publico/agendar";
+import { mensajesNuevos } from "./publico/chat_nuevos";
 import { descargarPdf, verCotizacion } from "./publico/cotizacion";
 import { casosPublicados, verPortafolio } from "./publico/portafolio";
 import { verServicio } from "./publico/servicio";
@@ -37,6 +38,7 @@ async function chat({ req, env, ctx, url }: Contexto): Promise<Response> {
 
 const rutas = rutasAdmin(new Rutas())
   .agregar("POST", "/api/chat", chat)
+  .agregar("GET", "/api/chat/:sesion/nuevos", mensajesNuevos)
   .agregar("GET", "/health", ({ env }) =>
     json({ estado: "ok", chat: valor(env.LLM_API_KEY) ? "llm" : "guiado", avisos: env.AVISOS ? "cola" : "directo", panel: valor(env.ADMIN_CLAVE) ? "activo" : "apagado" }),
   )

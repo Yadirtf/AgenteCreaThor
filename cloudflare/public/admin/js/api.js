@@ -37,6 +37,8 @@ export const api = {
   agregarNota: (id, texto) => pedir("POST", `${lead(id)}/notas`, { texto }),
   borrarNota: (id, nota) => pedir("DELETE", `${lead(id)}/notas/${encodeURIComponent(nota)}`),
   borrarCliente: (id) => pedir("DELETE", lead(id)),
+  controlChat: (id, activo) => pedir("PUT", `${lead(id)}/control`, { activo }),
+  responderChat: (id, texto) => pedir("POST", `${lead(id)}/mensajes`, { texto }),
   agenda: (dias) => pedir("GET", `/api/admin/agenda?dias=${dias}`),
   guardarHorario: (horario) => pedir("PUT", "/api/admin/agenda/horario", { horario }),
   bloquear: (datos) => pedir("POST", "/api/admin/agenda/bloqueos", datos),

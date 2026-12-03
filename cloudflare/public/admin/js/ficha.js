@@ -3,7 +3,8 @@ import { api } from "./api.js";
 import { avisar, confirmar, copiar } from "./avisos.js";
 import { h, icono, montar } from "./dom.js";
 import { ETAPAS, colorEtapa, haceCuanto, iniciales, nombreCanal, nombreEtapa, numeroWhatsapp } from "./formato.js";
-import { seccionConversacion, seccionNotas, seccionResumen } from "./ficha_secciones.js";
+import { seccionConversacion } from "./conversacion.js";
+import { seccionNotas, seccionResumen } from "./ficha_secciones.js";
 
 let pedidoActual = 0;
 
@@ -34,7 +35,7 @@ function mensajeWhatsapp(f) {
 function pintar(contenedor, f, eventos) {
   const l = f.lead;
   const numero = numeroWhatsapp(l.telefono);
-  let pestana = l.pidio_humano && f.conversacion.length ? "conversacion" : "resumen";
+  let pestana = (l.pidio_humano || f.atendida) && f.conversacion.length ? "conversacion" : "resumen";
 
   const etapas = h("div", { class: "etapas", role: "group", "aria-label": "Etapa del cliente" });
   const pintarEtapas = () =>

@@ -59,6 +59,19 @@
 .globo { max-width: 78%; padding: 9px 13px; border-radius: 16px; white-space: pre-line; font-size: .92rem; overflow-wrap: anywhere; }
 .globo.agente { align-self: flex-start; background: var(--fondo); border-bottom-left-radius: 5px; }
 .globo.cliente { align-self: flex-end; background: var(--marino-700); color: #fff; border-bottom-right-radius: 5px; }
+.globo.ingeniero { align-self: flex-end; background: #fff3d6; color: var(--tinta); border-bottom-right-radius: 5px; box-shadow: inset -3px 0 0 var(--oro-500); }
+.chat-panel { margin-top: 18px; }
+.chat-panel .conversacion { margin-top: 10px; max-height: min(62vh, 640px); overflow-y: auto; }
+.control-chat { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 16px; background: var(--papel); border: 1px solid var(--linea); }
+.estado-chat { display: inline-flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 600; color: var(--tinta-2); }
+.estado-chat::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tinta-3); }
+.estado-chat.tuyo { color: var(--tinta); }
+.estado-chat.tuyo::before { background: var(--verde); box-shadow: 0 0 0 4px rgba(22, 163, 74, .16); }
+.redactor { position: sticky; bottom: 0; margin-top: 10px; display: flex; gap: 8px; align-items: flex-end; padding: 8px; border-radius: 18px; background: var(--papel); border: 1.5px solid var(--linea); box-shadow: var(--sombra-2, 0 8px 24px rgba(10, 22, 51, .08)); }
+.redactor:focus-within { border-color: var(--oro-500); }
+.redactor textarea { flex: 1; min-height: 44px; max-height: 180px; resize: vertical; border: 0; padding: 10px 12px; background: none; font: inherit; }
+.redactor textarea:focus { outline: none; }
+.redactor[hidden] { display: none; }
 .separador-dia { align-self: center; margin: 10px 0 4px; font-size: .74rem; font-weight: 700; color: var(--tinta-3); text-transform: uppercase; letter-spacing: .08em; }
 
 .notas-form { margin-top: 18px; display: grid; gap: 10px; }
