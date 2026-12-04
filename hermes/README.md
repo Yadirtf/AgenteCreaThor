@@ -4,6 +4,8 @@
 > [guía, sección 10](../docs/guia-instalacion.md) y [ADR 0010](../docs/adr/0010-canal-whatsapp-propio.md)).
 > Hermes es una alternativa que usa las mismas herramientas por MCP.
 
+> Versión 100 % por consola (sin Docker): ver [`consola/`](../consola/README.md).
+
 El sistema funciona sin Hermes: el chat web usa la conversación guiada del gateway.
 Hermes agrega conversación natural con un LLM y el canal de WhatsApp, usando **las mismas
 herramientas** a través del servidor MCP del gateway (`http://localhost:8080/mcp/`).
