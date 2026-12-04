@@ -75,7 +75,7 @@ hermes profile create creathor --clone
 cp consola/hermes/SOUL.md ~/.hermes/profiles/creathor/SOUL.md
 cp -r consola/hermes/skills/creathor-asesor ~/.hermes/profiles/creathor/skills/
 cat consola/hermes/skills/creathor-asesor/SKILL.md | head -40
-creathor mcp add creathor --command ~/AgenteCreaThor/.venv/bin/creathor-mcp
+creathor mcp add creathor --command "$PWD/.venv/bin/creathor-mcp"   # ejecútalo dentro de la carpeta del repo
 creathor mcp test creathor
 ```
 (Presionar Enter cuando pregunte `Enable all 6 tools?`.)

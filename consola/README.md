@@ -119,14 +119,14 @@ Un perfil es una instancia aislada de Hermes (su propia config, personalidad, sk
 
 ```bash
 hermes profile create creathor --clone
-cp ~/AgenteCreaThor/consola/hermes/SOUL.md ~/.hermes/profiles/creathor/SOUL.md
-cp -r ~/AgenteCreaThor/consola/hermes/skills/creathor-asesor ~/.hermes/profiles/creathor/skills/
+cp consola/hermes/SOUL.md ~/.hermes/profiles/creathor/SOUL.md
+cp -r consola/hermes/skills/creathor-asesor ~/.hermes/profiles/creathor/skills/
 ```
 
 ### 6. Conectar el sistema experto como servidor MCP
 
 ```bash
-creathor mcp add creathor --command ~/AgenteCreaThor/.venv/bin/creathor-mcp
+creathor mcp add creathor --command "$PWD/.venv/bin/creathor-mcp"   # ejecútalo dentro de la carpeta del repo
 ```
 
 Hermes se conecta, muestra las 6 herramientas y pregunta `Enable all 6 tools? [Y/n/select]`:
@@ -168,6 +168,7 @@ cat ~/creathor-datos/cotizaciones/COT-*.md | tail -25
 | Síntoma | Solución |
 |---|---|
 | `hermes: command not found` | `source ~/.bashrc` o abre otra terminal |
+| `missing executable .../creathor-mcp` | La ruta no coincide con tu carpeta: `creathor mcp remove creathor` y repite el `mcp add` dentro de la carpeta del repo |
 | `mcp test` falla | Corre `uv sync --package creathor-consola` y revisa que exista `~/AgenteCreaThor/.venv/bin/creathor-mcp` |
 | El agente no usa las herramientas | Abre el chat con `-s creathor-asesor`; dentro del chat `/reload mcp` |
 | Error 401 del modelo | Revisa la key: `creathor setup model` |
