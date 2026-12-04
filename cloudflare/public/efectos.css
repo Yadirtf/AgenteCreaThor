@@ -1,0 +1,67 @@
+/* Efectos de scroll de la portada.
+   Todo es mejora progresiva: sin JavaScript, o con «reducir movimiento» activado en el equipo,
+   la página se ve completa y quieta. efectos.js añade la clase .fx a <html> solo cuando conviene
+   animar. Solo se animan transform y opacity (no provocan reflujo) para mantener 60 fps. */
+
+/* ---------- Manifiesto: estilo base (también sin efectos) ---------- */
+.manifiesto { position: relative; color: #fff; background: radial-gradient(900px 520px at 30% 50%, rgba(43, 95, 217, .28), transparent 70%), var(--marino-900); }
+.manifiesto-fijo { position: relative; overflow: hidden; padding: 110px 0; }
+.manifiesto-fijo .envoltura { position: relative; z-index: 1; }
+.manifiesto-texto { margin: 0; max-width: 1000px; font-size: clamp(1.6rem, 4.2vw, 3.4rem); font-weight: 800; line-height: 1.2; letter-spacing: -.025em; }
+.manifiesto-texto em { font-style: normal; color: var(--oro-400); }
+.manifiesto-sello { position: absolute; right: -8%; top: 50%; width: min(600px, 80vw); height: auto; opacity: .07; transform: translateY(-50%); pointer-events: none; }
+@media (max-width: 600px) {
+  .manifiesto-fijo { padding: 80px 0; }
+  .manifiesto-texto { font-size: clamp(1.4rem, 6.4vw, 1.8rem); }
+  .manifiesto-sello { right: -30%; }
+}
+
+/* ---------- Barra de lectura (la crea efectos.js) ---------- */
+.barra-lectura { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 25; pointer-events: none; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--oro-600), var(--oro-400)); box-shadow: 0 0 12px rgba(242, 178, 58, .6); }
+
+/* ---------- Héroe con profundidad: el texto sube y se desvanece, el emblema se acerca ---------- */
+.fx .heroe-texto { transform: translate3d(0, calc(var(--p, 0) * -80px), 0); opacity: calc(1 - var(--p, 0) * 1.25); }
+.fx .heroe-emblema { transform: translate3d(0, calc(var(--p, 0) * 120px), 0) scale(calc(1 + var(--p, 0) * .25)) rotate(calc(var(--p, 0) * -12deg)); }
+.fx .heroe .halo { transform: scale(calc(1 + var(--p, 0) * .8)); opacity: calc(1 - var(--p, 0) * .5); }
+.fx .heroe-texto, .fx .heroe-emblema, .fx .heroe .halo { will-change: transform, opacity; }
+
+/* ---------- Aparición suave al entrar en pantalla ---------- */
+.fx [data-rev] {
+  opacity: 0; transform: translate3d(0, 32px, 0);
+  transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .9s cubic-bezier(.2, .7, .2, 1);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.fx [data-rev="3d"] { transform: perspective(900px) translate3d(0, 60px, 0) rotateX(16deg); transform-origin: 50% 100%; }
+.fx [data-rev].visto { opacity: 1; transform: none; }
+
+/* ---------- Titulares que aparecen palabra por palabra ---------- */
+.fx .palabra { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
+.fx .palabra > span { display: inline-block; transform: translate3d(0, 110%, 0); transition: transform .8s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i, 0) * 50ms); }
+.fx .visto .palabra > span { transform: none; }
+
+/* ---------- Manifiesto fijado: se ilumina palabra por palabra mientras bajas ---------- */
+.fx .manifiesto { height: 260vh; height: 260svh; }
+.fx .manifiesto-fijo { position: sticky; top: 68px; height: calc(100vh - 68px); height: calc(100svh - 68px); display: grid; align-items: center; padding: 0; }
+.fx .mp { opacity: .14; transition: opacity .4s ease; }
+.fx .mp.encendida { opacity: 1; }
+.fx .manifiesto-sello { opacity: calc(.04 + var(--p, 0) * .1); transform: translateY(-50%) rotate(calc(var(--p, 0) * 50deg)) scale(calc(.8 + var(--p, 0) * .4)); will-change: transform, opacity; }
+@media (max-width: 600px) { .fx .manifiesto { height: 220vh; height: 220svh; } }
+
+/* ---------- Proceso: una línea dorada avanza y enciende cada paso ---------- */
+.fx .pasos { position: relative; padding-top: 30px; }
+.fx .pasos::before, .fx .pasos::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 4px; background: var(--borde); }
+.fx .pasos::after { background: linear-gradient(90deg, var(--oro-600), var(--oro-400)); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+.fx .pasos li { transition: border-color .35s, box-shadow .35s, transform .5s cubic-bezier(.2, .7, .2, 1); }
+.fx .pasos li:not(.activo) { transform: translate3d(0, 14px, 0); }
+.fx .pasos .num { transform: scale(.7); opacity: .45; filter: grayscale(1); transition: transform .5s cubic-bezier(.3, 1.6, .5, 1), opacity .3s, filter .3s, box-shadow .3s; }
+.fx .pasos li.activo { border-color: rgba(242, 178, 58, .65); box-shadow: var(--sombra); }
+.fx .pasos li.activo .num { transform: none; opacity: 1; filter: none; box-shadow: 0 0 0 6px rgba(242, 178, 58, .18); }
+@media (max-width: 600px) {
+  .fx .pasos { padding-top: 0; padding-left: 24px; }
+  .fx .pasos::before, .fx .pasos::after { right: auto; bottom: 0; width: 4px; height: auto; }
+  .fx .pasos::after { transform-origin: 50% 0; transform: scaleY(var(--p, 0)); }
+}
+
+/* ---------- Llamado final: la tarjeta se acerca y el emblema gira a su sitio ---------- */
+.fx .llamado-caja { transform: scale(calc(.86 + var(--p, 1) * .14)); opacity: calc(.35 + var(--p, 1) * .65); will-change: transform, opacity; }
+.fx .llamado-caja > img { transform: rotate(calc((1 - var(--p, 1)) * -120deg)) scale(calc(.6 + var(--p, 1) * .4)); }
