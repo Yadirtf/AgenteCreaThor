@@ -1,7 +1,7 @@
 # Raíz del monorepo: workspace de uv. No es un paquete en sí; agrupa
 # librerías compartidas (libs/*) y microservicios (services/*).
 [tool.uv.workspace]
-members = ["libs/*", "services/*"]
+members = ["libs/*", "services/*", "consola"]
 
 [dependency-groups]
 dev = [
@@ -30,7 +30,7 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM", "N", "RUF"]
 ignore = ["RUF001", "RUF002", "RUF003", "N818"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["motor_inferencia", "comun", "contratos", "catalogo", "cotizador", "crm", "agenda", "notificaciones", "gateway", "operador"]
+known-first-party = ["motor_inferencia", "comun", "contratos", "catalogo", "cotizador", "crm", "agenda", "notificaciones", "gateway", "operador", "creathor_consola"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "S105", "S106"]  # assert y tokens de prueba son válidos en pruebas
@@ -49,7 +49,7 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers --import-mode=importlib"
-testpaths = ["libs", "services", "tests"]
+testpaths = ["libs", "services", "tests", "consola"]
 markers = [
   "integracion: pruebas que necesitan Docker (testcontainers)",
 ]
