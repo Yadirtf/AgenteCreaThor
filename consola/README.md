@@ -70,7 +70,19 @@ hermes setup model
 
 Elige **OpenRouter**, pega tu API key (`sk-or-...`, la misma `OPENROUTER_API_KEY` del proyecto) y
 elige un modelo económico con buen uso de herramientas (p. ej. `openai/gpt-4o-mini`).
-Alternativa sin asistente: `hermes auth add openrouter --api-key sk-or-...` y luego `hermes model`.
+Alternativa sin asistente: `hermes auth add openrouter --api-key sk-or-...`.
+
+**Importante:** si el asistente se cancela después de guardar la key, Hermes se queda con su modelo
+por defecto (`anthropic/claude-opus-4.6`, muy caro) y responde `HTTP 402: Prompt tokens limit
+exceeded`. Fija un modelo económico por consola:
+
+```bash
+hermes config set model.provider openrouter
+hermes config set model.default openai/gpt-4o-mini
+hermes config get model.default
+```
+
+Hazlo **antes** del paso 5 para que el perfil `creathor` copie este modelo.
 
 Prueba rápida y diagnóstico:
 
@@ -85,7 +97,6 @@ hermes doctor
 curl -LsSf https://astral.sh/uv/install.sh | sh && source ~/.bashrc   # uv, si no lo tienes
 git clone https://github.com/Yadirtf/AgenteCreaThor.git ~/AgenteCreaThor
 cd ~/AgenteCreaThor
-git checkout claude/project-thread-hfpsdz    # rama de la versión por consola (o main cuando se fusione)
 uv sync --package creathor-consola
 ```
 
@@ -108,14 +119,14 @@ Un perfil es una instancia aislada de Hermes (su propia config, personalidad, sk
 
 ```bash
 hermes profile create creathor --clone
-cp ~/AgenteCreaThor/consola/hermes/SOUL.md ~/.hermes/profiles/creathor/SOUL.md
-cp -r ~/AgenteCreaThor/consola/hermes/skills/creathor-asesor ~/.hermes/profiles/creathor/skills/
+cp consola/hermes/SOUL.md ~/.hermes/profiles/creathor/SOUL.md
+cp -r consola/hermes/skills/creathor-asesor ~/.hermes/profiles/creathor/skills/
 ```
 
 ### 6. Conectar el sistema experto como servidor MCP
 
 ```bash
-creathor mcp add creathor --command ~/AgenteCreaThor/.venv/bin/creathor-mcp
+creathor mcp add creathor --command "$PWD/.venv/bin/creathor-mcp"   # ejecútalo dentro de la carpeta del repo
 ```
 
 Hermes se conecta, muestra las 6 herramientas y pregunta `Enable all 6 tools? [Y/n/select]`:
@@ -157,9 +168,11 @@ cat ~/creathor-datos/cotizaciones/COT-*.md | tail -25
 | Síntoma | Solución |
 |---|---|
 | `hermes: command not found` | `source ~/.bashrc` o abre otra terminal |
+| `missing executable .../creathor-mcp` | La ruta no coincide con tu carpeta: `creathor mcp remove creathor` y repite el `mcp add` dentro de la carpeta del repo |
 | `mcp test` falla | Corre `uv sync --package creathor-consola` y revisa que exista `~/AgenteCreaThor/.venv/bin/creathor-mcp` |
 | El agente no usa las herramientas | Abre el chat con `-s creathor-asesor`; dentro del chat `/reload mcp` |
 | Error 401 del modelo | Revisa la key: `creathor setup model` |
+| Error 402 `Prompt tokens limit exceeded` | Modelo caro o sin saldo: `creathor config set model.default openai/gpt-4o-mini`; si sigue, carga saldo en openrouter.ai/settings/credits |
 | Quiero ver todos los servicios del YAML | `creathor mcp add creathor --command ... --env CREATHOR_SERVICIOS=*` |
 | Empezar la agenda en limpio | `rm ~/creathor-datos/agenda.db` |
 
