@@ -158,3 +158,25 @@ describe("servicios en dos idiomas", () => {
     expect(pagina).toContain('<meta property="og:locale" content="en_US">');
   });
 });
+
+describe("efectos de scroll de la portada", () => {
+  it("se cargan en las dos portadas y el manifiesto está escrito en el HTML (los buscadores lo leen)", () => {
+    for (const archivo of ["index.html", "en/index.html"]) {
+      const pagina = publico(archivo);
+      expect(pagina, archivo).toContain('<script src="/efectos.js" defer></script>');
+      expect(pagina, archivo).toContain('<link rel="stylesheet" href="/efectos.css">');
+      expect(pagina, archivo).toMatch(/<p class="manifiesto-texto">[^<]+<em>/);
+    }
+  });
+
+  it("solo ocultan o mueven algo bajo .fx, que efectos.js no pone con «reducir movimiento»", () => {
+    const css = publico("efectos.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const reglas = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+    for (const [, selector, cuerpo] of reglas) {
+      if (/opacity:\s*0[;\s]|translate|rotate|scale\(/.test(cuerpo!) && !selector!.includes("manifiesto-sello") && !selector!.includes("barra-lectura")) {
+        expect(selector!.trim(), selector).toMatch(/^\.fx /);
+      }
+    }
+    expect(publico("efectos.js")).toContain("prefers-reduced-motion: reduce");
+  });
+});

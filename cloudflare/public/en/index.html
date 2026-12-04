@@ -38,6 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/sitio.css">
+  <link rel="stylesheet" href="/efectos.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -141,6 +142,17 @@
       </div>
     </section>
 
+    <!-- ============ Manifesto (lights up word by word as you scroll) ============ -->
+    <section class="manifiesto" aria-label="Our promise">
+      <div class="manifiesto-fijo">
+        <img class="manifiesto-sello" src="/img/emblema.webp" alt="" width="420" height="420" loading="lazy" decoding="async">
+        <div class="envoltura">
+          <p class="antetitulo">Our promise</p>
+          <p class="manifiesto-texto">Your business doesn't need more complications. It needs software that is <em>clear</em>, <em>secure</em> and built <em>around you</em>, with a price you understand before you start and an engineer who answers when you need them.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ Process ============ -->
     <section class="seccion seccion-suave" id="proceso" aria-labelledby="t-proceso">
       <div class="envoltura">
@@ -228,5 +240,6 @@
     <p class="chat-pie">🔒 Private conversation · <a href="/privacidad" hreflang="es">Data policy</a></p>
   </section>
   <script src="/chat.js"></script>
+  <script src="/efectos.js" defer></script>
 </body>
 </html>
