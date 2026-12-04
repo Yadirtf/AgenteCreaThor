@@ -85,8 +85,13 @@ describe("portada", () => {
     expect(portada).toContain('href="/que-necesito"');
   });
 
+  it("declara el nombre del sitio para que Google no muestre «Cloudflare»", () => {
+    const [sitio] = jsonLd(portada);
+    expect(sitio).toMatchObject({ "@type": "WebSite", name: "CreaThor", url: `${SITIO}/` });
+  });
+
   it("los datos estructurados son JSON válido con la ciudad", () => {
-    const [empresa] = jsonLd(portada);
+    const [, empresa] = jsonLd(portada);
     expect(empresa!["@type"]).toBe("ProfessionalService");
     expect(JSON.stringify(empresa)).toContain("Villagarzón");
     expect(JSON.stringify(empresa)).toContain("Mocoa");
