@@ -39,8 +39,10 @@ servidores MCP, y funciona con muchos proveedores de modelos."
 ```bash
 hermes setup model
 ```
-(Elegir OpenRouter, pegar la key **sin mostrarla**: pausa o difumina ese momento; elegir el modelo.)
+(Elegir OpenRouter, pegar la key **sin mostrarla**: pausa o difumina ese momento.)
 ```bash
+hermes config set model.provider openrouter
+hermes config set model.default openai/gpt-4o-mini
 hermes chat -Q -q "Responde solo: Hermes listo"
 hermes doctor
 ```
@@ -54,7 +56,7 @@ responde y con `doctor` que la instalación está sana."
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh && source ~/.bashrc
 git clone https://github.com/Yadirtf/AgenteCreaThor.git ~/AgenteCreaThor
-cd ~/AgenteCreaThor && git checkout claude/project-thread-hfpsdz
+cd ~/AgenteCreaThor
 uv sync --package creathor-consola
 head -30 services/cotizador/src/cotizador/conocimiento/reglas_precio.yaml
 .venv/bin/creathor-experto cotizar app-android --usuarios 600 --integraciones 3 --pagos --urgente
